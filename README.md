@@ -1,6 +1,6 @@
 # EasyTools
 
-EasyTools est une plateforme d’outils quotidiens gratuits. La première tranche, EasyPDF, fusionne des PDF directement dans le navigateur : aucun fichier n’est téléversé.
+EasyTools est une plateforme d’outils quotidiens gratuits. EasyPDF fusionne et divise des PDF directement dans le navigateur : aucun fichier n’est téléversé.
 
 ## Prérequis
 
@@ -15,7 +15,10 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Ouvrir <http://localhost:3000/fr/outils/fusionner-pdf>.
+Ouvrir l’un des outils :
+
+- Fusionner : <http://localhost:3000/fr/outils/fusionner-pdf>
+- Diviser : <http://localhost:3000/fr/outils/diviser-pdf>
 
 ## Vérification
 

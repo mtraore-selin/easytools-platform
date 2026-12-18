@@ -36,4 +36,22 @@ export const mergePdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
-export const tools = [mergePdfTool] as const;
+export const splitPdfTool = {
+  id: "split-pdf",
+  category: "pdf",
+  path: "/fr/outils/diviser-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: {
+    maxFiles: 1,
+    maxFileBytes: 25 * 1024 * 1024,
+    maxTotalBytes: 25 * 1024 * 1024,
+    maxPages: 200,
+  },
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.splitPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const tools = [mergePdfTool, splitPdfTool] as const;

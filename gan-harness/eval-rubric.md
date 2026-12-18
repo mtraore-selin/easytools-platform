@@ -1,11 +1,13 @@
-# Grille d’évaluation — EasyPDF tranche 1
+# Grille d’évaluation — EasyPDF tranches 1 et 2
 
 Seuil de passage : 7/10, avec zéro défaut critique de sécurité, confidentialité ou fonctionnement.
 
 ## Fonctionnalité — 35 %
 
 - Fusion exacte de plusieurs documents et respect de l’ordre.
+- Division exacte en deux parties contiguës sans page perdue, dupliquée ou réordonnée.
 - Téléchargement d’un PDF réouvrable.
+- Téléchargement explicite des deux fichiers issus de la division.
 - Erreurs compréhensibles pour les entrées invalides.
 
 ## Confidentialité et robustesse — 25 %

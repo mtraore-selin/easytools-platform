@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import "./styles.css";
@@ -17,10 +18,14 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body>
         <a className="skip-link" href="#contenu">Aller au contenu</a>
         <header className="site-header">
-          <a className="brand" href="/fr/outils/fusionner-pdf" aria-label="EasyPDF, accueil">
+          <Link className="brand" href="/fr/outils/fusionner-pdf" aria-label="EasyPDF, accueil">
             <span className="brand-mark" aria-hidden="true">E</span>
             <span>Easy<span>PDF</span></span>
-          </a>
+          </Link>
+          <nav className="tool-nav" aria-label="Outils PDF">
+            <Link href="/fr/outils/fusionner-pdf">Fusionner</Link>
+            <Link href="/fr/outils/diviser-pdf">Diviser</Link>
+          </nav>
           <span className="header-badge">100 % local</span>
         </header>
         {children}
