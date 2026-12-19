@@ -1,11 +1,15 @@
 import { mergePdfTool } from "@easytools/tool-manifest";
 import { PDFDocument } from "pdf-lib";
 
+import type { MergedPageSource } from "../../number-pdf/domain/merged-page-source";
+import { containsSignature } from "../../pdf-shared/contains-signature";
+
 export const MERGE_LIMITS = mergePdfTool.limits;
 
 export interface SelectionValidation {
   readonly errors: string[];
   readonly pageCount: number;
+  readonly sources?: readonly MergedPageSource[];
 }
 
 const PDF_SIGNATURE = "%PDF-";
@@ -21,8 +25,10 @@ function fileSizeError(file: File): string {
 
 export async function validateSelection(
   files: readonly File[],
+  forNumbering = false,
 ): Promise<SelectionValidation> {
   const errors: string[] = [];
+  const sources: MergedPageSource[] = [];
   let pageCount = 0;
 
   if (files.length < 2) errors.push("Ajoutez au moins deux fichiers PDF.");
@@ -48,8 +54,18 @@ export async function validateSelection(
     }
 
     try {
-      const document = await PDFDocument.load(await file.arrayBuffer());
-      pageCount += document.getPageCount();
+      const document = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
+      const count = document.getPageCount();
+      if (forNumbering) {
+        if (containsSignature(document)) {
+          errors.push(`${file.name} contient une signature numérique. Conservez le fichier original.`);
+        } else if (count === 0) {
+          errors.push(`${file.name} ne contient aucune page.`);
+        } else {
+          sources.push({ name: file.name, firstPage: pageCount + 1, lastPage: pageCount + count });
+        }
+      }
+      pageCount += count;
     } catch {
       errors.push(`${file.name} est chiffré, endommagé ou non pris en charge.`);
     }
@@ -59,7 +75,7 @@ export async function validateSelection(
     errors.push(`La sélection contient ${pageCount} pages ; la limite est de 200.`);
   }
 
-  return { errors, pageCount };
+  return forNumbering ? { errors, pageCount, sources } : { errors, pageCount };
 }
 
 export function createOutputName(date = new Date()): string {

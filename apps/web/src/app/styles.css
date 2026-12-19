@@ -96,6 +96,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .merge-privacy { align-items: baseline; color: var(--success); display: flex; font-size: .86rem; font-weight: 650; gap: .45rem; margin-top: .9rem; }
 .merge-privacy p { margin: 0; }
 .merge-workspace .document-warning { margin: .25rem 0 0; }
+.merge-numbering { grid-column: 1 / -1; min-width: 0; }
+.merge-numbering .sign-workspace { padding-inline: 0; }
+.merged-page-controls { min-width: 0; }
+.merge-mask-options { display: grid; gap: .3rem; }
+.merge-mask-options label { align-items: center; background: var(--white); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; display: flex; gap: .55rem; min-height: 44px; padding: .5rem .65rem; }
+.merge-mask-options label:has(input:checked) { background: var(--mint); border-color: var(--success); }
+.merge-mask-options input { accent-color: var(--success); flex: 0 0 auto; margin: 0; }
+.merged-page-note { font-size: .88rem; margin: .45rem 0 0; }
+.merged-page-details { border-top: 1px solid var(--line); padding-top: .55rem; }
+.merged-page-details summary { cursor: pointer; font-weight: 650; }
+.merged-page-extra { display: grid; gap: .65rem; margin-top: .65rem; }
+.merged-page-controls .status:empty { min-height: 0; padding: 0; }
+.merged-page-controls .primary-actions { margin-top: .5rem; }
+.merge-actions { flex-wrap: wrap; }
+.merge-actions .cancel-button { min-height: 52px; height: auto; }
 .privacy-note { align-items: center; background: var(--mint); border-radius: 14px 14px 0 0; color: var(--success); display: flex; gap: .85rem; margin: 0 1.25rem; padding: .9rem 1.25rem; }
 .privacy-note p { font-size: .85rem; margin: .1rem 0 0; }
 .privacy-icon { align-items: center; border: 1px solid currentColor; border-radius: 50%; display: flex; flex: 0 0 auto; height: 28px; justify-content: center; width: 28px; }
@@ -221,6 +236,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .watermark-preview-note { margin-top: .65rem; }
 .watermark-paper { cursor: default; }
 .watermark-overlay { outline: none; }
+.page-number-paper { container-type: inline-size; }
+.page-number-overlay { color: #000; font-family: Helvetica, Arial, sans-serif; line-height: 1; position: absolute; pointer-events: none; }
+.page-mask-settings { border: 0; margin: 0; min-width: 0; padding: 0; }
+.page-mask-settings legend { font-weight: 700; }
+.page-mask-settings p, .page-mask-instructions p { font-size: .88rem; margin: .25rem 0; }
+.page-mask-preset { margin-top: .55rem; }
+.page-mask-entry { border: 1px solid var(--line); border-radius: 8px; margin-top: .8rem; padding: .6rem; }
+.page-mask-entry summary { cursor: pointer; margin-top: .55rem; }
+.page-mask-edges { display: grid; gap: .35rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .35rem; }
+.page-mask-edges input { accent-color: var(--accent-dark); display: block; min-height: 30px; width: 100%; }
+.page-mask-instructions { background: var(--white); border-radius: 8px; margin-top: .65rem; padding: .6rem; }
+.page-mask-overlay { background: #fff; pointer-events: none; position: absolute; }
+.page-mask-overlay.is-draft { background: rgb(52 120 246 / 20%); outline: 1px dashed #3478f6; }
+.page-mask-drawing { cursor: crosshair; inset: 0; position: absolute; touch-action: none; }
 .download-button small { color: #cbd4e4; font-weight: 500; overflow-wrap: anywhere; }
 .how-it-works { border-top: 1px solid var(--line); margin: 0 auto; max-width: 1156px; padding: 1.65rem 0 2.25rem; width: calc(100% - 2rem); }
 .how-it-works h2 { font-size: clamp(1.22rem, 2.5vw, 1.55rem); letter-spacing: -.02em; margin: 0 0 1rem; }
