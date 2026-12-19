@@ -25,6 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <nav className="tool-nav" aria-label="Outils PDF">
             <Link href="/fr/outils/fusionner-pdf">Fusionner</Link>
             <Link href="/fr/outils/diviser-pdf">Diviser</Link>
+            <Link href="/fr/outils/compresser-pdf">Compresser</Link>
           </nav>
           <span className="header-badge">100 % local</span>
         </header>

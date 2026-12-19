@@ -1,6 +1,6 @@
 # EasyTools
 
-EasyTools est une plateforme d’outils quotidiens gratuits. EasyPDF fusionne et divise des PDF directement dans le navigateur : aucun fichier n’est téléversé.
+EasyTools est une plateforme d’outils quotidiens gratuits. EasyPDF fusionne, divise et compresse des PDF directement dans le navigateur, sans téléversement.
 
 ## Prérequis
 
@@ -19,6 +19,9 @@ Ouvrir l’un des outils :
 
 - Fusionner : <http://localhost:3000/fr/outils/fusionner-pdf>
 - Diviser : <http://localhost:3000/fr/outils/diviser-pdf>
+- Compresser : <http://localhost:3000/fr/outils/compresser-pdf>
+
+La compression standard optimise la structure du PDF et conserve les images telles quelles. Le mode fort réduit aussi le poids des JPEG compatibles, avec une possible perte de netteté. Les deux modes s’exécutent dans le navigateur. Pour un fichier d’archivage, conservez l’original afin de préserver son profil de conformité.
 
 ## Vérification
 
