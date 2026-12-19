@@ -51,7 +51,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .brand { align-items: center; color: var(--ink); display: flex; font-size: 1.28rem; font-weight: 800; gap: .65rem; text-decoration: none; }
 .brand > span:last-child > span { color: var(--accent); }
 .brand-mark { align-items: center; background: var(--accent-dark); border-radius: 10px 4px 10px 4px; color: white; display: flex; height: 36px; justify-content: center; transform: rotate(-3deg); width: 36px; }
-.tool-nav { display: flex; gap: .35rem; }
+.tool-nav { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; }
 .tool-nav a { border-radius: 8px; color: var(--ink); font-size: .9rem; font-weight: 700; padding: .55rem .75rem; text-decoration: none; }
 .tool-nav a:hover { background: white; color: var(--accent-dark); }
 .header-badge { background: var(--mint); border-radius: 999px; color: var(--success); font-size: .78rem; font-weight: 750; padding: .42rem .8rem; text-transform: uppercase; }
@@ -122,6 +122,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .compression-modes label { align-items: center; cursor: pointer; display: flex; font-weight: 700; gap: .55rem; min-height: 44px; }
 .compression-modes input { accent-color: var(--accent-dark); margin: 0; }
 .compression-modes p { color: var(--muted); font-size: .9rem; margin: 0 0 .25rem 1.4rem; }
+.remove-selection-label { display: block; font-weight: 750; margin-bottom: .35rem; }
+.remove-selection-input { border: 1px solid #aeb8cc; border-radius: 8px; color: var(--ink); min-height: 44px; padding: .55rem; width: 100%; }
+.remove-selection-input[aria-invalid="true"] { border-color: var(--accent-dark); }
 .download-button small { color: #cbd4e4; font-weight: 500; overflow-wrap: anywhere; }
 .how-it-works { background: var(--navy); color: white; padding: 5rem max(1.25rem, calc((100vw - 1000px) / 2)); }
 .how-it-works h2 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.04em; margin: .5rem 0 2.5rem; }
@@ -134,7 +137,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 @media (max-width: 680px) {
   .header-badge { display: none; }
   .site-header { flex-wrap: wrap; padding-bottom: .65rem; padding-top: .65rem; }
-  .tool-nav { order: 3; width: 100%; }
+  .tool-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); order: 3; width: 100%; }
   .tool-nav a { flex: 1; text-align: center; }
   .hero { padding-top: 3.5rem; }
   .privacy-note { margin: 0 .6rem; }
