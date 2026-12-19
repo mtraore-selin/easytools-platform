@@ -208,6 +208,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .sign-sliders legend { font-weight: 700; }
 .sign-sliders label { display: grid; font-size: .9rem; gap: .15rem; }
 .sign-sliders input { accent-color: var(--accent-dark); margin: 0; min-height: 30px; width: 100%; }
+.watermark-controls { align-self: start; display: grid; gap: .75rem; margin: 0; }
+.watermark-controls > legend { font-weight: 750; padding: 0 .35rem; }
+.watermark-controls .sign-sliders { margin: 0; }
+.watermark-range { align-items: center; display: grid; gap: .55rem; grid-template-columns: minmax(0, 1fr) 3.35rem; }
+.watermark-range span { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: end; }
+.watermark-pages { border: 0; margin: 0; min-width: 0; padding: 0; }
+.watermark-pages legend { font-weight: 650; }
+.watermark-pages label { align-items: center; display: flex; gap: .45rem; min-height: 44px; }
+.watermark-pages input { accent-color: var(--accent-dark); }
+.watermark-controls .error-panel, .watermark-preview-note { font-size: .88rem; margin: 0; }
+.watermark-preview-note { margin-top: .65rem; }
+.watermark-paper { cursor: default; }
+.watermark-overlay { outline: none; }
 .download-button small { color: #cbd4e4; font-weight: 500; overflow-wrap: anywhere; }
 .how-it-works { border-top: 1px solid var(--line); margin: 0 auto; max-width: 1156px; padding: 1.65rem 0 2.25rem; width: calc(100% - 2rem); }
 .how-it-works h2 { font-size: clamp(1.22rem, 2.5vw, 1.55rem); letter-spacing: -.02em; margin: 0 0 1rem; }
