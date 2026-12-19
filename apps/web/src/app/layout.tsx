@@ -26,6 +26,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             <Link href="/fr/outils/fusionner-pdf">Fusionner</Link>
             <Link href="/fr/outils/diviser-pdf">Diviser</Link>
             <Link href="/fr/outils/compresser-pdf">Compresser</Link>
+            <Link href="/fr/outils/supprimer-pages-pdf">Supprimer des pages</Link>
+            <Link href="/fr/outils/extraire-pages-pdf">Extraire des pages</Link>
           </nav>
           <span className="header-badge">100 % local</span>
         </header>

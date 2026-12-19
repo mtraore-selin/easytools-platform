@@ -1,0 +1,24 @@
+/// <reference lib="webworker" />
+
+import { extractPdfPages, inspectPdf, removePdfPages } from "../domain/remove-pdf";
+import type { RemoveWorkerRequest, RemoveWorkerResponse } from "./WorkerPdfRemoveEngine";
+
+const worker = self as unknown as DedicatedWorkerGlobalScope;
+
+worker.addEventListener("message", async ({ data }: MessageEvent<RemoveWorkerRequest>) => {
+  try {
+    if (data.type === "inspect") {
+      const pageCount = await inspectPdf(data.file, data.mode);
+      worker.postMessage({ type: "inspected", pageCount } satisfies RemoveWorkerResponse);
+    } else if (data.type === "extract") {
+      const buffer = await extractPdfPages(data.file, data.pages);
+      worker.postMessage({ type: "extracted", buffer } satisfies RemoveWorkerResponse, [buffer]);
+    } else {
+      const buffer = await removePdfPages(data.file, data.pages);
+      worker.postMessage({ type: "removed", buffer } satisfies RemoveWorkerResponse, [buffer]);
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "L’opération PDF a échoué.";
+    worker.postMessage({ type: "error", message } satisfies RemoveWorkerResponse);
+  }
+});

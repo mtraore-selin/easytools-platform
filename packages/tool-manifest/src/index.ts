@@ -72,4 +72,35 @@ export const compressPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
-export const tools = [mergePdfTool, splitPdfTool, compressPdfTool] as const;
+export const removePdfTool = {
+  id: "remove-pdf-pages",
+  category: "pdf",
+  path: "/fr/outils/supprimer-pages-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: {
+    maxFiles: 1,
+    maxFileBytes: 25 * 1024 * 1024,
+    maxTotalBytes: 25 * 1024 * 1024,
+    maxPages: 200,
+  },
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.removePdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const extractPdfTool = {
+  id: "extract-pdf-pages",
+  category: "pdf",
+  path: "/fr/outils/extraire-pages-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.extractPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool] as const;
