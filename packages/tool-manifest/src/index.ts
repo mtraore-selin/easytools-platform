@@ -142,4 +142,17 @@ export const signPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
-export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool, reorderPdfTool, rotatePdfTool, signPdfTool] as const;
+export const watermarkPdfTool = {
+  id: "watermark-pdf",
+  category: "pdf",
+  path: "/fr/outils/ajouter-filigrane-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.watermarkPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool, reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool] as const;

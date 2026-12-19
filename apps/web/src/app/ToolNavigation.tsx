@@ -2,7 +2,7 @@
 
 import {
   compressPdfTool, extractPdfTool, mergePdfTool, removePdfTool, reorderPdfTool,
-  rotatePdfTool, signPdfTool, splitPdfTool,
+  rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
 } from "@easytools/tool-manifest";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,6 +25,7 @@ const groups = [
       { tool: reorderPdfTool, label: "Réorganiser les pages" },
       { tool: rotatePdfTool, label: "Faire pivoter les pages" },
       { tool: signPdfTool, label: "Signer un PDF" },
+      { tool: watermarkPdfTool, label: "Ajouter un filigrane" },
     ],
   },
 ] as const;
