@@ -32,7 +32,8 @@ test("réorganise les pages au clavier et télécharge le PDF dans le nouvel ord
   await expect(position).toBeVisible();
   await position.fill("1");
   await position.press("Enter");
-  await expect(page.getByRole("status")).toContainText("Page 4 déplacée en position 1.");
+  const workspace = page.getByRole("region", { name: "Choisissez votre PDF" });
+  await expect(workspace.getByRole("status")).toHaveText("Page 4 déplacée en position 1.");
   await expect(list.getByRole("listitem").first()).toHaveAttribute("data-page", "4");
   expect(await page.evaluate(() => window.document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
