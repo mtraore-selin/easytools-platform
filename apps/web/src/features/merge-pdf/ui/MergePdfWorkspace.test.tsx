@@ -22,6 +22,22 @@ describe("MergePdfWorkspace", () => {
     expect(screen.getByText(/aucun fichier ne quitte votre appareil/i)).toBeVisible();
   });
 
+  it("signale un fichier survolant la zone puis l’ajoute au dépôt", async () => {
+    render(<MergePdfWorkspace />);
+    const zone = screen.getByText("Glissez vos PDF ici").closest(".drop-zone")!;
+    const dataTransfer = { types: ["Files"], files: [await pdfFile("alpha.pdf")] };
+    fireEvent.dragOver(zone, { dataTransfer });
+    expect(screen.getByText("Relâchez pour ajouter vos fichiers")).toBeVisible();
+    fireEvent.dragLeave(zone);
+    expect(screen.getByText("Glissez vos PDF ici")).toBeVisible();
+
+    fireEvent.dragOver(zone, { dataTransfer });
+    fireEvent.drop(zone, { dataTransfer });
+    expect(screen.getByText("Glissez vos PDF ici")).toBeVisible();
+    expect(screen.getByText("alpha.pdf")).toBeVisible();
+    expect(screen.getByRole("button", { name: /fusionner/i })).toBeDisabled();
+  });
+
   it("permet d'ajouter, réordonner et retirer des fichiers", async () => {
     const user = userEvent.setup();
     render(<MergePdfWorkspace />);
