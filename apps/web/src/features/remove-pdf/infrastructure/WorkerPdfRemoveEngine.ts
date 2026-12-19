@@ -2,13 +2,15 @@ import type { PdfPageOperation } from "../domain/remove-pdf";
 
 export type RemoveWorkerRequest =
   | { readonly type: "inspect"; readonly file: File; readonly mode?: PdfPageOperation }
-  | { readonly type: PdfPageOperation; readonly file: File; readonly pages: readonly number[] };
+  | { readonly type: Exclude<PdfPageOperation, "rotate">; readonly file: File; readonly pages: readonly number[] }
+  | { readonly type: "rotate"; readonly file: File; readonly rotations: readonly number[] };
 
 export type RemoveWorkerResponse =
   | { readonly type: "inspected"; readonly pageCount: number }
   | { readonly type: "removed"; readonly buffer: ArrayBuffer }
   | { readonly type: "extracted"; readonly buffer: ArrayBuffer }
   | { readonly type: "reordered"; readonly buffer: ArrayBuffer }
+  | { readonly type: "rotated"; readonly buffer: ArrayBuffer }
   | { readonly type: "error"; readonly message: string };
 
 function request(
@@ -87,5 +89,15 @@ export async function reorderPagesInWorker(
 ): Promise<ArrayBuffer> {
   const result = await request({ type: "reorder", file, pages }, signal);
   if (result.type !== "reordered") throw new Error("La réorganisation des pages a échoué.");
+  return result.buffer;
+}
+
+export async function rotatePagesInWorker(
+  file: File,
+  rotations: readonly number[],
+  signal: AbortSignal,
+): Promise<ArrayBuffer> {
+  const result = await request({ type: "rotate", file, rotations }, signal);
+  if (result.type !== "rotated") throw new Error("La rotation des pages a échoué.");
   return result.buffer;
 }

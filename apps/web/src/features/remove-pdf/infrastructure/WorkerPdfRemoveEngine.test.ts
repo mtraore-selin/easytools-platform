@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { extractPagesInWorker, inspectPdfInWorker, removePagesInWorker, reorderPagesInWorker, type RemoveWorkerResponse } from "./WorkerPdfRemoveEngine";
+import { extractPagesInWorker, inspectPdfInWorker, removePagesInWorker, reorderPagesInWorker, rotatePagesInWorker, type RemoveWorkerResponse } from "./WorkerPdfRemoveEngine";
 
 class FakeWorker extends EventTarget {
   static current: FakeWorker | undefined;
@@ -99,6 +99,25 @@ describe("WorkerPdfRemoveEngine", () => {
     await expect(inspectPdfInWorker(new File([], "document.pdf"), AbortSignal.abort()))
       .rejects.toMatchObject({ name: "AbortError" });
     expect(FakeWorker.current).toBeUndefined();
+  });
+
+  it("transmet le mode d’inspection et les rotations au Worker", async () => {
+    vi.stubGlobal("Worker", FakeWorker);
+    const file = new File([], "document.pdf");
+    const signal = new AbortController().signal;
+    const inspecting = inspectPdfInWorker(file, signal, "rotate");
+    const inspector = FakeWorker.current!;
+    expect(inspector.postMessage).toHaveBeenCalledWith({ type: "inspect", file, mode: "rotate" });
+    inspector.respond({ type: "inspected", pageCount: 1 });
+    await expect(inspecting).resolves.toBe(1);
+
+    const rotating = rotatePagesInWorker(file, [90], signal);
+    const worker = FakeWorker.current!;
+    const buffer = new ArrayBuffer(16);
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: "rotate", file, rotations: [90] });
+    worker.respond({ type: "rotated", buffer });
+    await expect(rotating).resolves.toBe(buffer);
+    expect(worker.terminate).toHaveBeenCalledOnce();
   });
 
   it("propage une erreur métier", async () => {

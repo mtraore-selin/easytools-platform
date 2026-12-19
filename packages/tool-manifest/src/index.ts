@@ -116,4 +116,17 @@ export const reorderPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
-export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool, reorderPdfTool] as const;
+export const rotatePdfTool = {
+  id: "rotate-pdf-pages",
+  category: "pdf",
+  path: "/fr/outils/pivoter-pages-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.rotatePdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool, reorderPdfTool, rotatePdfTool] as const;

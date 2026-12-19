@@ -146,6 +146,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .reorder-jump input { width: 5rem; }
 .reorder-jump button[type="submit"] { background: var(--navy); color: white; }
 .reorder-jump button[type="submit"]:hover { background: #1d2b4d; }
+.rotate-toolbar { flex-wrap: wrap; margin: .75rem 0; }
+.rotate-toolbar span { font-size: 1.15rem; }
+.rotate-preview { align-items: center; display: inline-flex; height: 40px; justify-content: center; width: 40px; }
+.rotate-preview span { align-items: center; background: var(--mint); border: 1px solid var(--success); border-radius: 4px; color: var(--success); display: inline-flex; font-weight: 750; height: 34px; justify-content: center; width: 25px; }
+.rotate-page-label { display: flex; flex: 1 1 auto; flex-direction: column; }
+.rotate-page-label small { color: var(--muted); }
 .download-button small { color: #cbd4e4; font-weight: 500; overflow-wrap: anywhere; }
 .how-it-works { background: var(--navy); color: white; padding: 5rem max(1.25rem, calc((100vw - 1000px) / 2)); }
 .how-it-works h2 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.04em; margin: .5rem 0 2.5rem; }
