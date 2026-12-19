@@ -16,7 +16,8 @@ test("garde le dépôt visible et permet de choisir un outil au clavier", async 
   await tools.press("Enter");
   await expect(tools).toHaveAttribute("aria-expanded", "true");
   const directory = page.locator("#tool-directory");
-  await expect(directory.getByRole("link")).toHaveCount(10);
+  await expect(directory.getByRole("link")).toHaveCount(11);
+  await expect(directory.getByRole("link", { name: "Extraire des images" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Ajouter un filigrane" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Numéroter les pages" })).toBeVisible();
   const active = directory.getByRole("link", { name: "Fusionner des PDF" });
