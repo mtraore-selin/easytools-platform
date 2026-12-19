@@ -1,7 +1,7 @@
-import { PDFDocument } from "pdf-lib";
+import { degrees, PDFDocument, PDFName } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 
-import { extractPdfPages, inspectPdf, removePdfPages, reorderPdfPages } from "./remove-pdf";
+import { extractPdfPages, inspectPdf, removePdfPages, reorderPdfPages, rotatePdfPages } from "./remove-pdf";
 
 async function createFile(widths: readonly number[]) {
   const document = await PDFDocument.create();
@@ -10,6 +10,17 @@ async function createFile(widths: readonly number[]) {
 }
 
 describe("remove-pdf", () => {
+  it("refuse de réécrire un PDF 2.0 avec le moteur de rotation", async () => {
+    const document = await PDFDocument.create();
+    document.addPage();
+    const bytes = new Uint8Array(await document.save());
+    bytes.set(new TextEncoder().encode("%PDF-2.0"));
+    await expect(inspectPdf(new File([bytes], "v2.pdf"), "rotate")).rejects.toThrow("version du PDF");
+    document.catalog.set(PDFName.of("Version"), PDFName.of("2.0"));
+    const file = new File([new Uint8Array(await document.save())], "catalogue-v2.pdf");
+    await expect(rotatePdfPages(file, [90])).rejects.toThrow("version du PDF");
+  });
+
   it("compte les pages et conserve les pages restantes dans leur ordre", async () => {
     const source = await createFile([100, 200, 300, 400, 500]);
     await expect(inspectPdf(source)).resolves.toBe(5);
@@ -68,5 +79,48 @@ describe("remove-pdf", () => {
     const source = await createFile([100]);
     await expect(inspectPdf(source, "reorder")).rejects.toThrow(/au moins deux pages/);
     await expect(reorderPdfPages(source, [1])).rejects.toThrow(/au moins deux pages/);
+  });
+
+  it("applique les rotations relatives sans changer l’ordre ni les dimensions", async () => {
+    const document = await PDFDocument.create();
+    const first = document.addPage([100, 500]);
+    first.setRotation(degrees(270));
+    document.addPage([200, 500]);
+    const last = document.addPage([300, 500]);
+    last.setRotation(degrees(180));
+    document.setTitle("Document de test");
+    const field = document.getForm().createTextField("nom");
+    field.setText("Camille");
+    field.addToPage(first);
+    const source = new File([new Uint8Array(await document.save())], "source.pdf");
+
+    const output = await PDFDocument.load(await rotatePdfPages(source, [90, 270, 0]));
+    expect(output.getPages().map((page) => page.getRotation().angle)).toEqual([0, 270, 180]);
+    expect(output.getPages().map((page) => page.getSize())).toEqual([
+      { width: 100, height: 500 }, { width: 200, height: 500 }, { width: 300, height: 500 },
+    ]);
+    expect(output.getTitle()).toBe("Document de test");
+    expect(output.getForm().getTextField("nom").getText()).toBe("Camille");
+  });
+
+  it("accepte un PDF d’une seule page en rotation", async () => {
+    const source = await createFile([100]);
+    await expect(inspectPdf(source, "rotate")).resolves.toBe(1);
+    const output = await PDFDocument.load(await rotatePdfPages(source, [180]));
+    expect(output.getPage(0).getRotation().angle).toBe(180);
+  });
+
+  it.each([[], [0], [0, 0, 0], [0, -90], [0, 360], [0, 90.5], Array(2)].map((rotations) => ({ rotations })))(
+    "refuse les rotations incomplètes ou invalides $rotations", async ({ rotations }) => {
+      await expect(rotatePdfPages(await createFile([100, 200]), rotations)).rejects.toThrow(/rotation valide/);
+    },
+  );
+
+  it("refuse de réécrire un document portant une signature numérique", async () => {
+    const document = await PDFDocument.create();
+    document.addPage();
+    document.context.register(document.context.obj({ Type: "Sig" }));
+    const source = new File([new Uint8Array(await document.save())], "signe.pdf");
+    await expect(rotatePdfPages(source, [90])).rejects.toThrow("signature numérique");
   });
 });

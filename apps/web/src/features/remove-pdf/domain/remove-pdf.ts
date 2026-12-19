@@ -1,11 +1,12 @@
 import { removePdfTool } from "@easytools/tool-manifest";
-import { EncryptedPDFError, PDFDocument } from "pdf-lib";
+import { degrees, EncryptedPDFError, PDFDocument, PDFName } from "pdf-lib";
 
+import { containsSignature } from "../../pdf-shared/contains-signature";
 import type { PageSelectionMode } from "./page-selection";
 
 const { maxFileBytes, maxPages } = removePdfTool.limits;
 
-export type PdfPageOperation = PageSelectionMode | "reorder";
+export type PdfPageOperation = PageSelectionMode | "reorder" | "rotate";
 
 async function openPdf(file: File, mode: PdfPageOperation): Promise<PDFDocument> {
   if (file.size > maxFileBytes) {
@@ -13,9 +14,11 @@ async function openPdf(file: File, mode: PdfPageOperation): Promise<PDFDocument>
   }
   let document: PDFDocument;
   let pageCount: number;
+  let header: string;
   try {
     const bytes = await file.arrayBuffer();
-    if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") {
+    header = new TextDecoder().decode(bytes.slice(0, 8));
+    if (!header.startsWith("%PDF-")) {
       throw new Error("En-tête PDF invalide.");
     }
     document = await PDFDocument.load(bytes, { updateMetadata: false, throwOnInvalidObject: true });
@@ -28,9 +31,21 @@ async function openPdf(file: File, mode: PdfPageOperation): Promise<PDFDocument>
     throw new Error("Impossible de lire le PDF et de compter ses pages.");
   }
   if (pageCount === 0) throw new Error("Le PDF doit contenir au moins une page.");
-  if (mode !== "extract" && pageCount < 2) throw new Error("Le PDF doit contenir au moins deux pages.");
+  if ((mode === "remove" || mode === "reorder") && pageCount < 2) {
+    throw new Error("Le PDF doit contenir au moins deux pages.");
+  }
   if (pageCount > maxPages) {
     throw new Error(`Ce PDF contient ${pageCount} pages. La limite est de ${maxPages} pages.`);
+  }
+  if (mode === "rotate") {
+    // pdf-lib serializes the whole document with a PDF 1.7 header.
+    const version = document.catalog.lookup(PDFName.of("Version"));
+    if (/^%PDF-[2-9]/.test(header) || (version instanceof PDFName && /^[2-9]/.test(version.decodeText()))) {
+      throw new Error("Cette version du PDF n’est pas compatible avec la rotation.");
+    }
+    if (containsSignature(document)) {
+      throw new Error("Ce PDF contient une signature numérique. Conservez le fichier original.");
+    }
   }
   return document;
 }
@@ -91,4 +106,25 @@ export async function reorderPdfPages(file: File, pages: readonly number[]): Pro
     throw new Error(`Indiquez chaque page une seule fois, de 1 à ${pageCount}.`);
   }
   return copyPages(source, ordered.map((page) => page - 1), "Impossible de créer le PDF réorganisé.");
+}
+
+export async function rotatePdfPages(file: File, rotations: readonly number[]): Promise<ArrayBuffer> {
+  const source = await openPdf(file, "rotate");
+  const pages = source.getPages();
+  const allowed = [0, 90, 180, 270];
+  if (rotations.length !== pages.length || pages.some((_, index) => !allowed.includes(rotations[index]))) {
+    throw new Error("Indiquez une rotation valide pour chaque page.");
+  }
+  try {
+    pages.forEach((page, index) => {
+      const delta = rotations[index];
+      if (delta === 0) return;
+      const sum = page.getRotation().angle + delta;
+      page.setRotation(degrees(((sum % 360) + 360) % 360));
+    });
+    const bytes = await source.save({ addDefaultPage: false, updateFieldAppearances: false });
+    return new Uint8Array(bytes).buffer;
+  } catch {
+    throw new Error("Impossible de créer le PDF avec les pages pivotées.");
+  }
 }
