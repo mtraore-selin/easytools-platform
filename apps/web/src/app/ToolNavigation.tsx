@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  compressPdfTool, extractPdfTool, mergePdfTool, removePdfTool, reorderPdfTool,
+  compressPdfTool, extractPdfTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
   rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
 } from "@easytools/tool-manifest";
 import Link from "next/link";
@@ -26,6 +26,7 @@ const groups = [
       { tool: rotatePdfTool, label: "Faire pivoter les pages" },
       { tool: signPdfTool, label: "Signer un PDF" },
       { tool: watermarkPdfTool, label: "Ajouter un filigrane" },
+      { tool: numberPdfTool, label: "Numéroter les pages" },
     ],
   },
 ] as const;

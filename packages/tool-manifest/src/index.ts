@@ -155,4 +155,20 @@ export const watermarkPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
-export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool, reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool] as const;
+export const numberPdfTool = {
+  id: "number-pdf-pages",
+  category: "pdf",
+  path: "/fr/outils/numeroter-pages-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.numberPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const tools = [
+  mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
+  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool,
+] as const;
