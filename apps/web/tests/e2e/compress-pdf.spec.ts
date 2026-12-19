@@ -47,7 +47,8 @@ test("conserve un PDF déjà optimisé", async ({ page }) => {
     name: "compact.pdf", mimeType: "application/pdf", buffer: await fixture(true),
   });
   await page.getByRole("button", { name: "Compresser le PDF" }).click();
-  await expect(page.getByRole("status")).toContainText("Aucun gain de taille");
+  const workspace = page.getByRole("region", { name: "Choisissez votre PDF" });
+  await expect(workspace.getByRole("status")).toContainText("Aucun gain de taille");
   await expect(page.getByRole("link", { name: "Télécharger le PDF compressé" })).toHaveCount(0);
 });
 
