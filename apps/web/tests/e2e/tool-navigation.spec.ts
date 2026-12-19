@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+
+test("garde le dépôt visible et permet de choisir un outil au clavier", async ({ page }, testInfo) => {
+  const width = testInfo.project.name === "mobile" ? 390 : 1440;
+  const height = testInfo.project.name === "mobile" ? 844 : 900;
+  await page.setViewportSize({ width, height });
+  await page.goto("/fr/outils/fusionner-pdf");
+  await expect(page.locator("[data-ready='true']")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Fusionner des PDF", level: 1 })).toBeVisible();
+  const upload = page.getByText("Choisir des fichiers PDF", { exact: true });
+  await expect(upload).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await page.screenshot({ path: testInfo.outputPath("merge.png"), animations: "disabled" });
+
+  const tools = page.getByRole("button", { name: "Tous les outils" });
+  await tools.press("Enter");
+  await expect(tools).toHaveAttribute("aria-expanded", "true");
+  const directory = page.locator("#tool-directory");
+  await expect(directory.getByRole("link")).toHaveCount(8);
+  const active = directory.getByRole("link", { name: "Fusionner des PDF" });
+  await expect(active).toHaveAttribute("aria-current", "page");
+  await page.keyboard.press("Tab");
+  await expect(active).toBeFocused();
+  const bounds = await directory.boundingBox();
+  expect(bounds?.x).toBeGreaterThanOrEqual(0);
+  expect((bounds?.x ?? width) + (bounds?.width ?? width)).toBeLessThanOrEqual(width);
+  await page.screenshot({ path: testInfo.outputPath("tools.png"), animations: "disabled" });
+  await page.keyboard.press("Escape");
+  await expect(tools).toBeFocused();
+  await expect(directory).toBeHidden();
+
+  await tools.click();
+  await page.getByText("Aucun fichier ne quitte votre appareil.").click();
+  await expect(directory).toBeHidden();
+  await tools.click();
+  await directory.getByRole("link", { name: "Extraire des pages" }).click();
+  await expect(page).toHaveURL(/\/fr\/outils\/extraire-pages-pdf$/);
+  await expect(directory).toBeHidden();
+});

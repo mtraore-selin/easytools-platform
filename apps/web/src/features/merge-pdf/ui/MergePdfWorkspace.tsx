@@ -59,9 +59,10 @@ export function MergePdfWorkspace({
 }: MergePdfWorkspaceProps = {}) {
   const [files, setFiles] = useState<SelectedFile[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
-  const [status, setStatus] = useState("En attente de vos fichiers.");
+  const [status, setStatus] = useState("Ajoutez au moins deux PDF pour commencer.");
   const [isMerging, setIsMerging] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const abortController = useRef<AbortController | null>(null);
   const workspace = useRef<HTMLElement | null>(null);
 
@@ -152,39 +153,36 @@ export function MergePdfWorkspace({
 
   return (
     <section
-      className="workspace"
+      className="workspace merge-workspace"
       aria-labelledby="workspace-title"
       data-ready="false"
       ref={workspace}
     >
-      <div className="privacy-note">
-        <span className="privacy-icon" aria-hidden="true">✓</span>
-        <div>
-          <strong>Traitement privé et local</strong>
-          <p>Aucun fichier ne quitte votre appareil.</p>
-        </div>
-      </div>
-
       <div className="workspace-card">
         <h2 id="workspace-title">Choisissez vos PDF</h2>
-        <p className="workspace-intro">
-          Jusqu’à 50 fichiers, 25 Mo par fichier, 100 Mo au total et 200 pages.
-        </p>
-        <p className="document-warning">
-          La fusion ne nettoie pas le contenu actif : utilisez uniquement des PDF de confiance.
-        </p>
-
         <div
           className="drop-zone"
-          onDragOver={(event) => event.preventDefault()}
+          data-drag-over={dragOver}
+          onDragOver={(event) => {
+            event.preventDefault();
+            if (!isMerging && event.dataTransfer.types.includes("Files")) {
+              event.dataTransfer.dropEffect = "copy";
+              setDragOver(true);
+            }
+          }}
+          onDragLeave={(event) => {
+            if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+              setDragOver(false);
+            }
+          }}
           onDrop={(event) => {
             event.preventDefault();
-            if (event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
+            setDragOver(false);
+            if (!isMerging && event.dataTransfer.files.length) addFiles(event.dataTransfer.files);
           }}
         >
           <span className="drop-zone-mark" aria-hidden="true">PDF</span>
-          <p><strong>Déposez vos fichiers ici</strong></p>
-          <p className="muted">ou sélectionnez-les depuis votre appareil</p>
+          <p><strong>{dragOver ? "Relâchez pour ajouter vos fichiers" : "Glissez vos PDF ici"}</strong></p>
           <label className="file-button">
             Choisir des fichiers PDF
             <input
@@ -198,6 +196,7 @@ export function MergePdfWorkspace({
             />
           </label>
         </div>
+        <p className="workspace-intro merge-limits">50 fichiers · 25 Mo par fichier · 100 Mo et 200 pages au total</p>
 
         {files.length > 0 && (
           <div className="selection" aria-labelledby="selection-title">
@@ -279,6 +278,13 @@ export function MergePdfWorkspace({
             </button>
           )}
         </div>
+        <div className="merge-privacy">
+          <span aria-hidden="true">✓</span>
+          <p>Aucun fichier ne quitte votre appareil.</p>
+        </div>
+        <p className="document-warning">
+          Utilisez uniquement des PDF de confiance. Le contenu actif peut être conservé.
+        </p>
       </div>
     </section>
   );
