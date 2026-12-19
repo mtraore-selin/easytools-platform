@@ -1,13 +1,14 @@
-import type { PageSelectionMode } from "../domain/page-selection";
+import type { PdfPageOperation } from "../domain/remove-pdf";
 
 export type RemoveWorkerRequest =
-  | { readonly type: "inspect"; readonly file: File; readonly mode?: PageSelectionMode }
-  | { readonly type: PageSelectionMode; readonly file: File; readonly pages: readonly number[] };
+  | { readonly type: "inspect"; readonly file: File; readonly mode?: PdfPageOperation }
+  | { readonly type: PdfPageOperation; readonly file: File; readonly pages: readonly number[] };
 
 export type RemoveWorkerResponse =
   | { readonly type: "inspected"; readonly pageCount: number }
   | { readonly type: "removed"; readonly buffer: ArrayBuffer }
   | { readonly type: "extracted"; readonly buffer: ArrayBuffer }
+  | { readonly type: "reordered"; readonly buffer: ArrayBuffer }
   | { readonly type: "error"; readonly message: string };
 
 function request(
@@ -52,9 +53,9 @@ function request(
 export async function inspectPdfInWorker(
   file: File,
   signal: AbortSignal,
-  mode: PageSelectionMode = "remove",
+  mode: PdfPageOperation = "remove",
 ): Promise<number> {
-  const result = await request(mode === "extract" ? { type: "inspect", file, mode } : { type: "inspect", file }, signal);
+  const result = await request(mode === "remove" ? { type: "inspect", file } : { type: "inspect", file, mode }, signal);
   if (result.type !== "inspected") throw new Error("Impossible de compter les pages.");
   return result.pageCount;
 }
@@ -76,5 +77,15 @@ export async function removePagesInWorker(
 ): Promise<ArrayBuffer> {
   const result = await request({ type: "remove", file, pages }, signal);
   if (result.type !== "removed") throw new Error("La suppression des pages a échoué.");
+  return result.buffer;
+}
+
+export async function reorderPagesInWorker(
+  file: File,
+  pages: readonly number[],
+  signal: AbortSignal,
+): Promise<ArrayBuffer> {
+  const result = await request({ type: "reorder", file, pages }, signal);
+  if (result.type !== "reordered") throw new Error("La réorganisation des pages a échoué.");
   return result.buffer;
 }

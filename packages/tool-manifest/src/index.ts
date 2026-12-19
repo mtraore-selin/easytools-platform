@@ -103,4 +103,17 @@ export const extractPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
-export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool] as const;
+export const reorderPdfTool = {
+  id: "reorder-pdf-pages",
+  category: "pdf",
+  path: "/fr/outils/reorganiser-pages-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.reorderPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool, reorderPdfTool] as const;

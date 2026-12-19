@@ -1,7 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 
-import { extractPdfPages, inspectPdf, removePdfPages } from "./remove-pdf";
+import { extractPdfPages, inspectPdf, removePdfPages, reorderPdfPages } from "./remove-pdf";
 
 async function createFile(widths: readonly number[]) {
   const document = await PDFDocument.create();
@@ -48,5 +48,25 @@ describe("remove-pdf", () => {
 
   it.each([[], [0], [1.5], [4]].map((pages) => ({ pages })))("refuse les extractions invalides $pages", async ({ pages }) => {
     await expect(extractPdfPages(await createFile([100, 200, 300]), pages)).rejects.toThrow();
+  });
+
+  it("réorganise toutes les pages dans l’ordre demandé", async () => {
+    const source = await createFile([100, 200, 300, 400]);
+    await expect(inspectPdf(source, "reorder")).resolves.toBe(4);
+    const output = await PDFDocument.load(await reorderPdfPages(source, [4, 2, 1, 3]));
+    expect(output.getPages().map((page) => page.getWidth())).toEqual([400, 200, 100, 300]);
+  });
+
+  it.each([[], [2, 1], [1, 2, 2], [1, 2, 4], [1, 2, 2.5], [1, 2, 0], Array(3)].map((pages) => ({ pages })))(
+    "refuse les ordres incomplets, répétés ou hors limites $pages",
+    async ({ pages }) => {
+      await expect(reorderPdfPages(await createFile([100, 200, 300]), pages)).rejects.toThrow(/chaque page une seule fois/);
+    },
+  );
+
+  it("réserve la réorganisation aux documents de deux pages ou plus", async () => {
+    const source = await createFile([100]);
+    await expect(inspectPdf(source, "reorder")).rejects.toThrow(/au moins deux pages/);
+    await expect(reorderPdfPages(source, [1])).rejects.toThrow(/au moins deux pages/);
   });
 });
