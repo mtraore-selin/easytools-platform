@@ -129,4 +129,17 @@ export const rotatePdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
-export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool, reorderPdfTool, rotatePdfTool] as const;
+export const signPdfTool = {
+  id: "sign-pdf",
+  category: "pdf",
+  path: "/fr/outils/signer-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.signPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const tools = [mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool, reorderPdfTool, rotatePdfTool, signPdfTool] as const;

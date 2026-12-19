@@ -30,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             <Link href="/fr/outils/extraire-pages-pdf">Extraire des pages</Link>
             <Link href="/fr/outils/reorganiser-pages-pdf">Réorganiser les pages</Link>
             <Link href="/fr/outils/pivoter-pages-pdf">Faire pivoter</Link>
+            <Link href="/fr/outils/signer-pdf">Signer un PDF</Link>
           </nav>
           <span className="header-badge">100 % local</span>
         </header>
