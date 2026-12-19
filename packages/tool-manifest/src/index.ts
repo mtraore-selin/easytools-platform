@@ -168,7 +168,20 @@ export const numberPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const extractPdfImagesTool = {
+  id: "extract-pdf-images",
+  category: "pdf",
+  path: "/fr/outils/extraire-images-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.extractPdfImages.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
-  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool,
+  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool,
 ] as const;
