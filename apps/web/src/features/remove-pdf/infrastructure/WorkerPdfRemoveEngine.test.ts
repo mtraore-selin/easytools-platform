@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { extractPagesInWorker, inspectPdfInWorker, removePagesInWorker, type RemoveWorkerResponse } from "./WorkerPdfRemoveEngine";
+import { extractPagesInWorker, inspectPdfInWorker, removePagesInWorker, reorderPagesInWorker, type RemoveWorkerResponse } from "./WorkerPdfRemoveEngine";
 
 class FakeWorker extends EventTarget {
   static current: FakeWorker | undefined;
@@ -73,6 +73,25 @@ describe("WorkerPdfRemoveEngine", () => {
     controller.abort();
     await expect(pending).rejects.toMatchObject({ name: "AbortError" });
     expect(FakeWorker.current?.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("transmet le mode d’inspection et l’ordre de sortie au Worker", async () => {
+    vi.stubGlobal("Worker", FakeWorker);
+    const file = new File([], "document.pdf");
+    const signal = new AbortController().signal;
+    const inspecting = inspectPdfInWorker(file, signal, "reorder");
+    const inspector = FakeWorker.current!;
+    expect(inspector.postMessage).toHaveBeenCalledWith({ type: "inspect", file, mode: "reorder" });
+    inspector.respond({ type: "inspected", pageCount: 3 });
+    await expect(inspecting).resolves.toBe(3);
+
+    const reordering = reorderPagesInWorker(file, [3, 1, 2], signal);
+    const worker = FakeWorker.current!;
+    const buffer = new ArrayBuffer(16);
+    expect(worker.postMessage).toHaveBeenCalledWith({ type: "reorder", file, pages: [3, 1, 2] });
+    worker.respond({ type: "reordered", buffer });
+    await expect(reordering).resolves.toBe(buffer);
+    expect(worker.terminate).toHaveBeenCalledOnce();
   });
 
   it("n’ouvre pas de Worker si le signal est déjà annulé", async () => {
