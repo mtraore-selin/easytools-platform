@@ -31,6 +31,7 @@ describe("Numérotation après fusion", () => {
     vi.resetAllMocks();
     vi.mocked(inspectNumberPdfInWorker).mockResolvedValue(4);
     vi.mocked(openPdfPreview).mockResolvedValue({
+      pageCount: 4,
       render: vi.fn().mockResolvedValue({ width: 400, height: 500, convertToPdfPoint: (x: number, y: number) => [x, 500 - y] }),
       close,
     });

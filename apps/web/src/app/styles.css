@@ -263,6 +263,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .extracted-text textarea { border: 1px solid var(--line); border-radius: 8px; color: var(--ink); display: block; font: inherit; margin-top: .75rem; padding: .8rem; resize: vertical; width: 100%; }
 .extracted-text textarea:focus-visible { outline: 3px solid #3478f6; outline-offset: 3px; }
 .extracted-text .status:empty { display: none; }
+.compare-workspace { max-width: 1080px; }
+.compare-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.compare-file, .compare-previews figure { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-width: 0; padding: .8rem; }
+.compare-file input { font-weight: 400; min-height: 44px; min-width: 0; width: 100%; }
+.compare-file input::file-selector-button { background: var(--white); border: 1px solid #aeb8cc; border-radius: 6px; cursor: pointer; margin-right: .55rem; min-height: 40px; padding: .35rem .65rem; }
+.compare-results { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1rem; }
+.compare-results h3 { margin: 0 0 .65rem; }
+.compare-highlight { align-items: center; display: flex; gap: .45rem; min-height: 44px; }
+.compare-highlight input { accent-color: var(--accent-dark); }
+.compare-previews figure { margin: 0; }
+.compare-previews figcaption { font-weight: 700; margin-bottom: .45rem; }
+.compare-previews canvas { border-radius: 3px; display: block; height: auto; width: 100%; }
+.compare-previews canvas[hidden] { display: none; }
+.compare-overlay-frame { position: relative; }
+.compare-overlay { inset: 0; pointer-events: none; position: absolute; }
 .how-it-works { border-top: 1px solid var(--line); margin: 0 auto; max-width: 1156px; padding: 1.65rem 0 2.25rem; width: calc(100% - 2rem); }
 .how-it-works h2 { font-size: clamp(1.22rem, 2.5vw, 1.55rem); letter-spacing: -.02em; margin: 0 0 1rem; }
 .how-it-works ol { display: grid; gap: .9rem 2rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding-inline-start: 1.3rem; }

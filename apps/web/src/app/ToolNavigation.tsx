@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
+  comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
   rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
 } from "@easytools/tool-manifest";
 import Link from "next/link";
@@ -18,6 +18,7 @@ const groups = [
       { tool: extractPdfImagesTool, label: "Extraire des images" },
       { tool: extractPdfTextTool, label: "Extraire le texte" },
       { tool: compressPdfTool, label: "Compresser un PDF" },
+      { tool: comparePdfTool, label: "Comparer deux PDF" },
     ],
   },
   {

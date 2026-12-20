@@ -1,4 +1,7 @@
+import { comparePdfTool } from "@easytools/tool-manifest";
 import type { PDFDocumentLoadingTask } from "pdfjs-dist/types/src/display/api";
+
+import { assertUnencryptedPdf, waitForPdf } from "../../pdf-shared/local-extraction-pdf";
 
 const MAX_PREVIEW_EDGE = 1200;
 
@@ -9,7 +12,8 @@ export interface PdfPreviewPage {
 }
 
 export interface PdfPreview {
-  render(pageNumber: number, canvas: HTMLCanvasElement, signal: AbortSignal): Promise<PdfPreviewPage>;
+  readonly pageCount: number;
+  render(pageNumber: number, canvas: HTMLCanvasElement, signal: AbortSignal, maxEdge?: number): Promise<PdfPreviewPage>;
   close(): void;
 }
 
@@ -17,23 +21,14 @@ function abortError(): DOMException {
   return new DOMException("Aperçu annulé.", "AbortError");
 }
 
-async function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
-  let onAbort: (() => void) | undefined;
-  try {
-    const aborted = new Promise<never>((_, reject) => {
-      onAbort = () => reject(signal.reason ?? abortError());
-      if (signal.aborted) onAbort();
-      else signal.addEventListener("abort", onAbort, { once: true });
-    });
-    return await Promise.race([work, aborted]);
-  } finally {
-    if (onAbort) signal.removeEventListener("abort", onAbort);
-  }
-}
-
-export async function openPdfPreview(file: File, signal: AbortSignal): Promise<PdfPreview> {
-  const [pdfjs, bytes] = await untilAborted(Promise.all([import("pdfjs-dist"), file.arrayBuffer()]), signal);
+export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare"): Promise<PdfPreview> {
+  const comparing = purpose === "compare";
+  if (comparing && file.size > comparePdfTool.limits.maxFileBytes) throw new Error("Le PDF dépasse la limite de 25 Mo.");
+  const [pdfjs, bytes] = await waitForPdf(Promise.all([import("pdfjs-dist"), file.arrayBuffer()]), signal);
   signal.throwIfAborted();
+  if (comparing && new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") {
+    throw new Error("Ce fichier n’est pas un PDF valide.");
+  }
   const port = new Worker(new URL("./pdf-preview.worker.ts", import.meta.url), { type: "module" });
   const lifetime = new AbortController();
   const decoder = pdfjs.PDFWorker.create({ port });
@@ -77,10 +72,15 @@ export async function openPdfPreview(file: File, signal: AbortSignal): Promise<P
       maxImageSize: 24_000_000,
       canvasMaxAreaInBytes: 32 * 1024 * 1024,
     });
-    const pdf = await untilAborted(task.promise, lifetime.signal);
+    const pdf = await waitForPdf(task.promise, lifetime.signal);
+    if (comparing) {
+      await assertUnencryptedPdf(pdf, lifetime.signal);
+      if (pdf.numPages > comparePdfTool.limits.maxPages) throw new Error("Le PDF dépasse la limite de 200 pages.");
+    }
 
     return {
-      async render(pageNumber, canvas, renderSignal) {
+      pageCount: pdf.numPages,
+      async render(pageNumber, canvas, renderSignal, maxEdge = MAX_PREVIEW_EDGE) {
         lifetime.signal.throwIfAborted();
         renderSignal.throwIfAborted();
         active?.abort(abortError());
@@ -89,13 +89,13 @@ export async function openPdfPreview(file: File, signal: AbortSignal): Promise<P
         active = current;
         const pending = previous.then(async () => {
           combined.throwIfAborted();
-          const page = await untilAborted(pdf.getPage(pageNumber), combined);
+          const page = await waitForPdf(pdf.getPage(pageNumber), combined);
           const source = page.getViewport({ scale: 1 });
           const largestEdge = Math.max(source.width, source.height);
           if (!Number.isFinite(largestEdge) || largestEdge <= 0 || source.width <= 0 || source.height <= 0) {
             throw new Error("Les dimensions de cette page ne permettent pas de l’afficher.");
           }
-          const viewport = page.getViewport({ scale: Math.min(1, MAX_PREVIEW_EDGE / largestEdge) });
+          const viewport = page.getViewport({ scale: Math.min(1, maxEdge / largestEdge) });
           const width = Math.max(1, Math.round(viewport.width));
           const height = Math.max(1, Math.round(viewport.height));
           const scaleX = width / viewport.width;
@@ -114,6 +114,7 @@ export async function openPdfPreview(file: File, signal: AbortSignal): Promise<P
             throw error;
           } finally {
             combined.removeEventListener("abort", cancel);
+            if (comparing) page.cleanup();
           }
         });
         previous = pending.catch(() => undefined);
@@ -123,6 +124,7 @@ export async function openPdfPreview(file: File, signal: AbortSignal): Promise<P
     };
   } catch (error) {
     close(error);
+    if (comparing && error instanceof pdfjs.PasswordException) throw new Error("Choisissez un PDF non chiffré.");
     throw error;
   }
 }
