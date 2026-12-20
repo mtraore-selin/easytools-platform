@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { convertJpgToPng } from "../infrastructure/convert-jpg-to-png";
+import { imageFormats, type ImageFormat } from "../domain/image-formats";
+import { convertImage } from "../infrastructure/convert-image";
 
 interface Conversion {
   readonly url: string;
@@ -11,7 +12,10 @@ interface Conversion {
   readonly height: number;
 }
 
-export function JpgToPngWorkspace() {
+export function ImageConversionWorkspace({ sourceFormat }: { readonly sourceFormat: ImageFormat }) {
+  const targetFormat = sourceFormat === "jpg" ? "png" : "jpg";
+  const sourceType = imageFormats[sourceFormat];
+  const targetLabel = imageFormats[targetFormat].label;
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<Conversion | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,13 +46,13 @@ export function JpgToPngWorkspace() {
     setBusy(true);
     setError("");
     setResult(null);
-    setStatus("Conversion du JPG…");
+    setStatus(`Conversion du ${sourceType.label}…`);
     try {
-      const { blob, width, height } = await convertJpgToPng(source, controller.signal);
+      const { blob, width, height } = await convertImage(source, sourceFormat, controller.signal);
       controller.signal.throwIfAborted();
-      const basename = source.name.replace(/\.(jpg|jpeg)$/i, "").slice(0, 130) || "image";
-      setResult({ url: URL.createObjectURL(blob), name: `${basename}.png`, width, height });
-      setStatus("Votre PNG est prêt.");
+      const basename = source.name.replace(sourceType.extension, "").slice(0, 130) || "image";
+      setResult({ url: URL.createObjectURL(blob), name: `${basename}.${targetFormat}`, width, height });
+      setStatus(`Votre ${targetLabel} est prêt.`);
     } catch (reason) {
       if (!controller.signal.aborted) {
         setStatus("");
@@ -61,19 +65,19 @@ export function JpgToPngWorkspace() {
   }
 
   return (
-    <section className="workspace" aria-labelledby="jpg-to-png-workspace-title" ref={workspace} data-ready="false">
+    <section className="workspace" aria-labelledby="image-conversion-title" ref={workspace} data-ready="false">
       <div className="workspace-card">
-        <h2 id="jpg-to-png-workspace-title">Choisissez une image JPG</h2>
+        <h2 id="image-conversion-title">Choisissez une image {sourceType.label}</h2>
         <p className="workspace-intro">25 Mo, 16 millions de pixels et 8 192 pixels par côté maximum.</p>
         <div className={file ? "reorder-file" : "drop-zone"}
           onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
             event.preventDefault();
             void convert(event.dataTransfer.files);
           }}>
-          {file ? <p className="loaded-document">{file.name}</p> : <p>Déposez un JPG ici</p>}
+          {file ? <p className="loaded-document">{file.name}</p> : <p>Déposez un {sourceType.label} ici</p>}
           <label className="file-button">
-            {file ? "Changer d’image" : "Choisir un fichier JPG"}
-            <input className="sr-only" type="file" accept=".jpg,.jpeg,image/jpeg" disabled={busy}
+            {file ? "Changer d’image" : `Choisir un fichier ${sourceType.label}`}
+            <input className="sr-only" type="file" accept={sourceType.accept} disabled={busy}
               onChange={(event) => {
                 void convert(event.currentTarget.files);
                 event.currentTarget.value = "";
@@ -83,12 +87,12 @@ export function JpgToPngWorkspace() {
         {error && <p className="error-panel" role="alert">{error}</p>}
         <p className="status" role="status">{status}</p>
         {result && (
-          <section aria-labelledby="png-result-title" className="image-conversion-result">
-            <h3 id="png-result-title">Aperçu du PNG</h3>
+          <section aria-labelledby="image-conversion-result-title" className="image-conversion-result">
+            <h3 id="image-conversion-result-title">Aperçu du {targetLabel}</h3>
             <p className="muted">{result.width} × {result.height} px</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- The image is a local object URL. */}
             <img src={result.url} alt="Image convertie" width={result.width} height={result.height} />
-            <a className="download-button" href={result.url} download={result.name}>Télécharger le PNG</a>
+            <a className="download-button" href={result.url} download={result.name}>Télécharger le {targetLabel}</a>
           </section>
         )}
       </div>

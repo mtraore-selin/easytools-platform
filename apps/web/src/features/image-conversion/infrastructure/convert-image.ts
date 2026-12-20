@@ -1,6 +1,8 @@
 import { jpgToPngTool } from "@easytools/tool-manifest";
 
+import { imageFormats, type ImageFormat } from "../domain/image-formats";
 import { readJpegDimensions } from "../domain/jpeg-dimensions";
+import { readPngDimensions } from "../domain/png-dimensions";
 
 const { maxFileBytes, maxPixels } = jpgToPngTool.limits;
 const maxEdge = 8192;
@@ -11,15 +13,17 @@ function assertSize(width: number, height: number): void {
   }
 }
 
-export async function convertJpgToPng(file: File, signal: AbortSignal) {
+export async function convertImage(file: File, source: ImageFormat, signal: AbortSignal) {
   signal.throwIfAborted();
   if (file.size > maxFileBytes) throw new Error("L’image dépasse la limite de 25 Mo.");
-  const { width, height } = readJpegDimensions(new Uint8Array(await file.arrayBuffer()));
+  const { width, height } = source === "png"
+    ? readPngDimensions(new Uint8Array(await file.slice(0, 33).arrayBuffer()))
+    : readJpegDimensions(new Uint8Array(await file.arrayBuffer()));
   signal.throwIfAborted();
   assertSize(width, height);
 
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error("Impossible de lire ce JPG. Il est peut-être endommagé ou incompatible.");
+    throw new Error(`Impossible de lire ce ${imageFormats[source].label}. Il est peut-être endommagé ou incompatible.`);
   });
   const canvas = document.createElement("canvas");
   try {
@@ -29,10 +33,15 @@ export async function convertJpgToPng(file: File, signal: AbortSignal) {
     canvas.height = bitmap.height;
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) throw new Error("Impossible de convertir l’image dans ce navigateur.");
+    const target = source === "png" ? imageFormats.jpg : imageFormats.png;
+    if (source === "png") {
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     context.drawImage(bitmap, 0, 0);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, target.mime, source === "png" ? .92 : undefined));
     signal.throwIfAborted();
-    if (blob?.type !== "image/png") throw new Error("Impossible de créer le PNG.");
+    if (blob?.type !== target.mime) throw new Error(`Impossible de créer le ${target.label}.`);
     return { blob, width: canvas.width, height: canvas.height };
   } finally {
     bitmap.close();

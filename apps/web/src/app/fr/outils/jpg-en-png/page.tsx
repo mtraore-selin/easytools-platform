@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JpgToPngWorkspace } from "../../../../features/jpg-to-png/ui/JpgToPngWorkspace";
+import { ImageConversionWorkspace } from "../../../../features/image-conversion/ui/ImageConversionWorkspace";
 
 export const metadata: Metadata = {
   title: { absolute: "Convertir un JPG en PNG · EasyImage" },
@@ -13,7 +13,7 @@ export default function JpgToPngPage() {
         <h1 id="page-title">Convertir un JPG en PNG</h1>
         <p className="hero-copy">Importez une image JPG ou JPEG et téléchargez-la en PNG. Tout se passe dans votre navigateur.</p>
       </section>
-      <JpgToPngWorkspace />
+      <ImageConversionWorkspace sourceFormat="jpg" />
     </main>
   );
 }

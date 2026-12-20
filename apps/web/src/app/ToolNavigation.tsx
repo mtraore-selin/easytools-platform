@@ -2,7 +2,7 @@
 
 import {
   comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool, getToolCategory, jpgToPngTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
-  ocrPdfTool, protectPdfTool, redactPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
+  ocrPdfTool, pngToJpgTool, protectPdfTool, redactPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
 } from "@easytools/tool-manifest";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -37,18 +37,27 @@ const groups = [
   },
   {
     title: "Images",
-    items: [{ tool: jpgToPngTool, label: "Convertir un JPG en PNG" }],
+    items: [
+      { tool: jpgToPngTool, label: "Convertir un JPG en PNG" },
+      { tool: pngToJpgTool, label: "Convertir un PNG en JPG" },
+    ],
   },
 ] as const;
 
-const shortcuts = [
+const pdfShortcuts = [
   { tool: mergePdfTool, label: "Fusionner" },
   { tool: compressPdfTool, label: "Compresser" },
   { tool: signPdfTool, label: "Signer" },
 ] as const;
 
+const imageShortcuts = [
+  { tool: jpgToPngTool, label: "JPG en PNG" },
+  { tool: pngToJpgTool, label: "PNG en JPG" },
+] as const;
+
 export function ToolNavigation() {
   const pathname = usePathname();
+  const shortcuts = getToolCategory(pathname) === "pdf" ? pdfShortcuts : imageShortcuts;
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const expanded = openedOn !== null && openedOn === pathname;
   const menu = useRef<HTMLDivElement>(null);
@@ -65,13 +74,13 @@ export function ToolNavigation() {
 
   return (
     <nav className="tool-nav" aria-label="Outils EasyTools">
-      {getToolCategory(pathname) === "pdf" && <div className="tool-shortcuts">
+      <div className="tool-shortcuts">
         {shortcuts.map(({ tool, label }) => (
           <Link key={tool.id} href={tool.path} prefetch={false}
             aria-current={pathname === tool.path ? "page" : undefined}
             onNavigate={() => setOpenedOn(null)}>{label}</Link>
         ))}
-      </div>}
+      </div>
       <div className="tool-menu" ref={menu}
         onBlur={(event) => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpenedOn(null);

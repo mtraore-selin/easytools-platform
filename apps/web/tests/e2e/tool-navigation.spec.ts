@@ -16,8 +16,9 @@ test("garde le dépôt visible et permet de choisir un outil au clavier", async 
   await tools.press("Enter");
   await expect(tools).toHaveAttribute("aria-expanded", "true");
   const directory = page.locator("#tool-directory");
-  await expect(directory.getByRole("link")).toHaveCount(17);
+  await expect(directory.getByRole("link")).toHaveCount(18);
   await expect(directory.getByRole("link", { name: "Convertir un JPG en PNG" })).toBeVisible();
+  await expect(directory.getByRole("link", { name: "Convertir un PNG en JPG" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Extraire des images" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Extraire le texte" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Comparer deux PDF" })).toBeVisible();

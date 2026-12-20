@@ -267,10 +267,23 @@ export const jpgToPngTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const pngToJpgTool = {
+  id: "png-to-jpg",
+  category: "image",
+  path: "/fr/outils/png-en-jpg",
+  executionMode: "local",
+  acceptedMimeTypes: ["image/png"],
+  limits: jpgToPngTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.pngToJpg.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
-  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool,
+  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
