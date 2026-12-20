@@ -233,8 +233,21 @@ export const protectPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const ocrPdfTool = {
+  id: "ocr-pdf",
+  category: "pdf",
+  path: "/fr/outils/ocr-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.ocrPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
-  comparePdfTool, redactPdfTool, protectPdfTool,
+  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool,
 ] as const;

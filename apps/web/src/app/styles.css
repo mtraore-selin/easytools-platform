@@ -291,6 +291,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .protect-passwords .muted { font-size: .88rem; margin: 0; }
 .protect-show-passwords { align-items: center; display: flex; gap: .45rem; min-height: 44px; }
 .protect-show-passwords input { accent-color: var(--accent-dark); }
+.ocr-language { margin-top: 1rem; }
 .how-it-works { border-top: 1px solid var(--line); margin: 0 auto; max-width: 1156px; padding: 1.65rem 0 2.25rem; width: calc(100% - 2rem); }
 .how-it-works h2 { font-size: clamp(1.22rem, 2.5vw, 1.55rem); letter-spacing: -.02em; margin: 0 0 1rem; }
 .how-it-works ol { display: grid; gap: .9rem 2rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding-inline-start: 1.3rem; }

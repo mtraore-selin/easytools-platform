@@ -15,6 +15,7 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "frame-ancestors 'none'",
 ].join("; ");
+const wasmWorkerContentSecurityPolicy = contentSecurityPolicy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'");
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -36,12 +37,15 @@ const nextConfig: NextConfig = {
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
       ],
     }, {
-      // Allow qpdf to compile WebAssembly in a worker while keeping the page policy unchanged.
+      // Permit WASM in the worker response only.
       source: "/_next/static/chunks/turbopack-worker-:chunk",
       headers: [{
         key: "Content-Security-Policy",
-        value: contentSecurityPolicy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"),
+        value: wasmWorkerContentSecurityPolicy,
       }],
+    }, {
+      source: "/ocr/v7/worker.min.js",
+      headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
     }];
   },
 };
