@@ -16,7 +16,8 @@ test("garde le dépôt visible et permet de choisir un outil au clavier", async 
   await tools.press("Enter");
   await expect(tools).toHaveAttribute("aria-expanded", "true");
   const directory = page.locator("#tool-directory");
-  await expect(directory.getByRole("link")).toHaveCount(16);
+  await expect(directory.getByRole("link")).toHaveCount(17);
+  await expect(directory.getByRole("link", { name: "Convertir un JPG en PNG" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Extraire des images" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Extraire le texte" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Comparer deux PDF" })).toBeVisible();
@@ -44,4 +45,24 @@ test("garde le dépôt visible et permet de choisir un outil au clavier", async 
   await directory.getByRole("link", { name: "Extraire des pages" }).click();
   await expect(page).toHaveURL(/\/fr\/outils\/extraire-pages-pdf$/);
   await expect(directory).toBeHidden();
+});
+
+test("bascule directement entre EasyPDF et EasyImage depuis l’en-tête", async ({ page }, testInfo) => {
+  if (testInfo.project.name === "mobile") await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/fr/outils/fusionner-pdf");
+  const modules = page.getByRole("navigation", { name: "Modules EasyTools" });
+  const pdf = modules.getByRole("link", { name: "EasyPDF" });
+  const image = modules.getByRole("link", { name: "EasyImage" });
+  await expect(pdf).toHaveAttribute("aria-current", "true");
+  await expect(image).toBeInViewport({ ratio: 1 });
+  await image.press("Enter");
+  await expect(page).toHaveURL(/\/fr\/outils\/jpg-en-png$/);
+  await expect(image).toHaveAttribute("aria-current", "true");
+  await expect(pdf).not.toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("button", { name: "Tous les outils" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("link", { name: "Signer", exact: true })).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await pdf.click();
+  await expect(page).toHaveURL(/\/fr\/outils\/fusionner-pdf$/);
+  await expect(pdf).toHaveAttribute("aria-current", "true");
 });

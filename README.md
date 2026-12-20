@@ -38,6 +38,10 @@ La compression standard optimise la structure du PDF et conserve les images tell
 
 La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](apps/web/public/licenses/qpdf-wasm-0.1.0.txt)
 
+### EasyImage
+
+- Convertir un JPG en PNG : <http://localhost:3000/fr/outils/jpg-en-png>
+
 ## Vérification
 
 ```bash

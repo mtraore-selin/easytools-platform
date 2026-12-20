@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ToolNavigation } from "./ToolNavigation";
+import { SiteBrand } from "./SiteBrand";
 import "./styles.css";
 
 export const metadata: Metadata = {
@@ -20,17 +20,14 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <a className="skip-link" href="#contenu">Aller au contenu</a>
         <header className="site-header">
           <div className="header-inner">
-            <Link className="brand" href="/fr/outils/fusionner-pdf" aria-label="EasyPDF, accueil" prefetch={false}>
-              <span className="brand-mark" aria-hidden="true">E</span>
-              <span>Easy<span>PDF</span></span>
-            </Link>
+            <SiteBrand />
             <ToolNavigation />
             <span className="header-badge">100 % local</span>
           </div>
         </header>
         {children}
         <footer className="site-footer">
-          <p>EasyPDF traite vos documents sur votre appareil.</p>
+          <p>Vos fichiers restent sur votre appareil.</p>
         </footer>
       </body>
     </html>

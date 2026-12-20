@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
+  comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool, getToolCategory, jpgToPngTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
   ocrPdfTool, protectPdfTool, redactPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
 } from "@easytools/tool-manifest";
 import Link from "next/link";
@@ -35,6 +35,10 @@ const groups = [
       { tool: ocrPdfTool, label: "Reconnaître le texte d’un scan" },
     ],
   },
+  {
+    title: "Images",
+    items: [{ tool: jpgToPngTool, label: "Convertir un JPG en PNG" }],
+  },
 ] as const;
 
 const shortcuts = [
@@ -60,14 +64,14 @@ export function ToolNavigation() {
   }, [expanded]);
 
   return (
-    <nav className="tool-nav" aria-label="Outils PDF">
-      <div className="tool-shortcuts">
+    <nav className="tool-nav" aria-label="Outils EasyTools">
+      {getToolCategory(pathname) === "pdf" && <div className="tool-shortcuts">
         {shortcuts.map(({ tool, label }) => (
           <Link key={tool.id} href={tool.path} prefetch={false}
             aria-current={pathname === tool.path ? "page" : undefined}
             onNavigate={() => setOpenedOn(null)}>{label}</Link>
         ))}
-      </div>
+      </div>}
       <div className="tool-menu" ref={menu}
         onBlur={(event) => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpenedOn(null);
