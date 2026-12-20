@@ -1,9 +1,7 @@
-import { extractPdfImagesTool } from "@easytools/tool-manifest";
-import type { PDFDocumentLoadingTask, PDFPageProxy } from "pdfjs-dist/types/src/display/api";
+import type { PDFPageProxy } from "pdfjs-dist/types/src/display/api";
 
+import { waitForPdf, withLocalExtractionPdf, type PdfJs } from "../../pdf-shared/local-extraction-pdf";
 import { monochromeToRgba, rgbToRgba } from "../domain/image-pixels";
-
-type PdfJs = typeof import("pdfjs-dist");
 
 interface PdfImageData {
   readonly width: number;
@@ -35,27 +33,17 @@ export interface ExtractedPdfImage {
 const maxImagePixels = 16_000_000;
 const maxImages = 100;
 const maxOutputBytes = 64 * 1024 * 1024;
-const { maxFileBytes, maxPages } = extractPdfImagesTool.limits;
-
-function waitFor<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    if (signal.aborted) abort();
-    else signal.addEventListener("abort", abort, { once: true });
-    void work.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
-  });
-}
 
 function fetchImage(page: PDFPageProxy, id: string, signal: AbortSignal) {
   const objects = id.startsWith("g_") ? page.commonObjs : page.objs;
-  return waitFor(new Promise<PdfImageData | null>((resolve, reject) => {
+  return waitForPdf(new Promise<PdfImageData | null>((resolve, reject) => {
     objects.get(id, resolve, reject);
   }), signal);
 }
 
 async function* findImages(page: PDFPageProxy, pdfjs: PdfJs, signal: AbortSignal): AsyncGenerator<Candidate> {
   const { OPS } = pdfjs;
-  const operations = await waitFor(page.getOperatorList({ annotationMode: pdfjs.AnnotationMode.DISABLE }), signal);
+  const operations = await waitForPdf(page.getOperatorList({ annotationMode: pdfjs.AnnotationMode.DISABLE }), signal);
   const seen = new Set<string>();
   for (const [index, operator] of operations.fnArray.entries()) {
     signal.throwIfAborted();
@@ -115,36 +103,13 @@ export async function extractPdfImages(
   signal: AbortSignal,
   onPage: (page: number, total: number) => void,
 ): Promise<{ images: readonly ExtractedPdfImage[]; omitted: number; limited: boolean }> {
-  signal.throwIfAborted();
-  if (file.size > maxFileBytes) throw new Error("Le PDF dépasse la limite de 25 Mo.");
-  const [pdfjs, bytes] = await waitFor(Promise.all([import("pdfjs-dist"), file.arrayBuffer()]), signal);
-  if (!new TextDecoder().decode(bytes.slice(0, 5)).startsWith("%PDF-")) throw new Error("Ce fichier n’est pas un PDF valide.");
-
-  const port = new Worker(new URL("../../sign-pdf/infrastructure/pdf-preview.worker.ts", import.meta.url), { type: "module" });
-  const engine = pdfjs.PDFWorker.create({ port });
-  const workerFailure = new AbortController();
-  port.addEventListener("error", () => workerFailure.abort(new Error("Le moteur PDF local n’a pas pu démarrer.")), { once: true });
-  port.addEventListener("messageerror", () => workerFailure.abort(new Error("Le moteur PDF local a rencontré une erreur.")), { once: true });
-  const operation = AbortSignal.any([signal, workerFailure.signal]);
-  let task: PDFDocumentLoadingTask | undefined;
-  const images: ExtractedPdfImage[] = [];
-  let omitted = 0;
-  let outputBytes = 0;
-  try {
-    task = pdfjs.getDocument({
-      data: new Uint8Array(bytes), worker: engine, disableWorkerRendering: true,
-      useWorkerFetch: false, useWasm: false, enableXfa: false, stopAtErrors: true,
-      maxImageSize: maxImagePixels, isOffscreenCanvasSupported: false,
-    });
-    const pdf = await waitFor(task.promise, operation);
-    const [{ info }, permissions] = await waitFor(Promise.all([pdf.getMetadata(), pdf.getPermissions()]), operation);
-    if (("EncryptFilterName" in info && info.EncryptFilterName) || permissions !== null) {
-      throw new Error("Choisissez un PDF non chiffré.");
-    }
-    if (pdf.numPages > maxPages) throw new Error(`Ce PDF contient ${pdf.numPages} pages. La limite est de ${maxPages} pages.`);
+  return withLocalExtractionPdf(file, signal, async (pdf, pdfjs, operation) => {
+    const images: ExtractedPdfImage[] = [];
+    let omitted = 0;
+    let outputBytes = 0;
     for (let number = 1; number <= pdf.numPages; number++) {
       onPage(number, pdf.numPages);
-      const page = await waitFor(pdf.getPage(number), operation);
+      const page = await waitForPdf(pdf.getPage(number), operation);
       let previous: PdfImageData | null = null;
       let canvas: HTMLCanvasElement | null = null;
       try {
@@ -155,7 +120,7 @@ export async function extractPdfImages(
             canvas = image && imageCanvas(image, pdfjs);
             previous = image;
           }
-          const blob = canvas && await waitFor(encode(canvas, region), operation);
+          const blob = canvas && await waitForPdf(encode(canvas, region), operation);
           if (!blob || !canvas) {
             omitted++;
             continue;
@@ -170,16 +135,5 @@ export async function extractPdfImages(
       }
     }
     return { images, omitted, limited: false };
-  } catch (error) {
-    if (error instanceof pdfjs.PasswordException) throw new Error("Choisissez un PDF non chiffré.");
-    if (error instanceof pdfjs.InvalidPDFException) throw new Error("Impossible de lire ce PDF.");
-    throw error;
-  } finally {
-    const stop = () => { engine.destroy(); port.terminate(); };
-    const timeout = setTimeout(stop, 1000);
-    void (task?.destroy() ?? Promise.resolve()).catch(() => undefined).finally(() => {
-      clearTimeout(timeout);
-      stop();
-    });
-  }
+  }, maxImagePixels);
 }

@@ -181,7 +181,20 @@ export const extractPdfImagesTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const extractPdfTextTool = {
+  id: "extract-pdf-text",
+  category: "pdf",
+  path: "/fr/outils/extraire-texte-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.extractPdfText.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
-  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool,
+  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
 ] as const;

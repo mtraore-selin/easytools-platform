@@ -256,6 +256,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .pdf-image-results img { background: var(--white); display: block; height: 144px; object-fit: contain; width: 100%; }
 .pdf-image-results p { margin: .4rem 0; }
 .pdf-image-results .download-button { display: block; margin-top: .65rem; }
+.extracted-text { border-top: 1px solid var(--line); margin-top: .75rem; padding-top: 1rem; }
+.extracted-text h3 { margin: 0 0 .65rem; }
+.extracted-text .primary-actions { flex-wrap: wrap; }
+.extracted-text .cancel-button { height: auto; min-height: 52px; }
+.extracted-text textarea { border: 1px solid var(--line); border-radius: 8px; color: var(--ink); display: block; font: inherit; margin-top: .75rem; padding: .8rem; resize: vertical; width: 100%; }
+.extracted-text textarea:focus-visible { outline: 3px solid #3478f6; outline-offset: 3px; }
+.extracted-text .status:empty { display: none; }
 .how-it-works { border-top: 1px solid var(--line); margin: 0 auto; max-width: 1156px; padding: 1.65rem 0 2.25rem; width: calc(100% - 2rem); }
 .how-it-works h2 { font-size: clamp(1.22rem, 2.5vw, 1.55rem); letter-spacing: -.02em; margin: 0 0 1rem; }
 .how-it-works ol { display: grid; gap: .9rem 2rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding-inline-start: 1.3rem; }
