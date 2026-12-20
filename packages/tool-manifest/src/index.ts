@@ -207,7 +207,20 @@ export const comparePdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const redactPdfTool = {
+  id: "redact-pdf",
+  category: "pdf",
+  path: "/fr/outils/caviarder-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.redactPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
-  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool, comparePdfTool,
+  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool, comparePdfTool, redactPdfTool,
 ] as const;
