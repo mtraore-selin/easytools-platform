@@ -14,6 +14,7 @@ export interface PageMaskDraft {
 }
 
 interface PageMaskEditorProps {
+  readonly mode?: "redact";
   readonly masks: readonly (PageMaskDraft & { readonly error?: string })[];
   readonly pageCount: number;
   readonly drawing: boolean;
@@ -30,14 +31,14 @@ const edges = [
 ] as const;
 
 export function PageMaskEditor({
-  masks, pageCount, drawing, previewReady, onDraw, onAdd, onPreset, onChange, onRemove,
+  mode, masks, pageCount, drawing, previewReady, onDraw, onAdd, onPreset, onChange, onRemove,
 }: PageMaskEditorProps) {
   const canAdd = previewReady && masks.length < maxPageMasks;
   const [presetId, setPresetId] = useState<string>(pageMaskPresets[0].id);
   const preset = pageMaskPresets.find(({ id }) => id === presetId) ?? pageMaskPresets[0];
   return (
     <fieldset className="page-mask-settings">
-      <legend>Masquer les anciens numéros</legend>
+      <legend>{mode === "redact" ? "Zones à caviarder" : "Masquer les anciens numéros"}</legend>
       {onPreset && <>
         <p className="muted">Les zones sont recouvertes de blanc. Le contenu d’origine reste dans le PDF.</p>
         <label className="sign-page page-mask-preset">
@@ -50,8 +51,9 @@ export function PageMaskEditor({
           Ajouter le préréglage
         </button>
       </>}
-      <button className="sign-apply" type="button" disabled={!canAdd || drawing} onClick={onDraw}>
-        Tracer une zone sur l’aperçu
+      <button className="sign-apply" type="button" disabled={!canAdd || drawing} onClick={onDraw}
+        data-drawing={mode === "redact" && drawing ? "true" : undefined}>
+        {mode === "redact" && drawing ? "Tracé en cours" : "Tracer une zone sur l’aperçu"}
       </button>
       <button className="sign-apply" type="button" disabled={!canAdd || drawing} onClick={onAdd}>
         Ajouter une zone réglable
@@ -61,7 +63,7 @@ export function PageMaskEditor({
         <fieldset className="page-mask-settings page-mask-entry" key={mask.id}>
           <legend>Zone {index + 1}</legend>
           {!mask.sourcePreset && <label className="sign-name">
-            Pages à masquer
+            {mode === "redact" ? "Pages à caviarder" : "Pages à masquer"}
             <input type="text" maxLength={MAX_PAGE_SELECTION_LENGTH} placeholder="1, 4-6"
               value={mask.selection} aria-invalid={Boolean(mask.error)}
               aria-describedby={mask.error ? `page-mask-error-${mask.id}` : undefined}
@@ -121,8 +123,14 @@ function getBounds(first: ReturnType<typeof getPoint>, second: ReturnType<typeof
   };
 }
 
-export function PageMaskDrawing({ onSave }: { readonly onSave: (bounds: PageMaskBounds) => void }) {
+interface PageMaskDrawingProps {
+  readonly onSave: (bounds: PageMaskBounds) => void;
+  readonly onFirstCorner?: () => void;
+}
+
+export function PageMaskDrawing({ onSave, onFirstCorner }: PageMaskDrawingProps) {
   const [draft, setDraft] = useState<PageMaskBounds | null>(null);
+  const [anchor, setAnchor] = useState<ReturnType<typeof getPoint> | null>(null);
   const drag = useRef<{ id: number; point: ReturnType<typeof getPoint> } | null>(null);
 
   function clearDrag() {
@@ -139,18 +147,29 @@ export function PageMaskDrawing({ onSave }: { readonly onSave: (bounds: PageMask
         event.currentTarget.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
-        if (drag.current?.id === event.pointerId) setDraft(getBounds(drag.current.point, getPoint(event)));
+        const start = anchor ?? (drag.current?.id === event.pointerId ? drag.current.point : null);
+        if (start) setDraft(getBounds(start, getPoint(event)));
       }}
       onPointerUp={(event) => {
         if (drag.current?.id !== event.pointerId) return;
-        const bounds = getBounds(drag.current.point, getPoint(event));
+        const point = getPoint(event);
+        const bounds = getBounds(anchor ?? drag.current.point, point);
         clearDrag();
-        if (bounds.right - bounds.left >= 3 && bounds.bottom - bounds.top >= 3) onSave(bounds);
+        if (bounds.right - bounds.left >= 3 && bounds.bottom - bounds.top >= 3) {
+          setAnchor(null);
+          onSave(bounds);
+        } else if (onFirstCorner && !anchor) {
+          setAnchor(point);
+          onFirstCorner();
+        }
       }}
       onLostPointerCapture={(event) => {
         if (drag.current?.id === event.pointerId) clearDrag();
       }}>
       {draft && <PageMaskOverlay bounds={draft} draft />}
+      {anchor && <span className="page-mask-anchor" style={{
+        left: `${anchor.x * 100 / pageMaskScale}%`, top: `${anchor.y * 100 / pageMaskScale}%`,
+      }} />}
     </div>
   );
 }

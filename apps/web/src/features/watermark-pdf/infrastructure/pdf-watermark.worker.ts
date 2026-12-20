@@ -9,8 +9,10 @@ const worker = self as unknown as DedicatedWorkerGlobalScope;
 
 worker.addEventListener("message", async ({ data }: MessageEvent<WatermarkWorkerRequest>) => {
   try {
-    if (data.type === "inspect") {
-      const count = data.numbering
+    if (data.type === "inspect" || data.type === "inspect-redaction") {
+      const count = data.type === "inspect-redaction"
+        ? (await openPdfForPageMarks(data.file, "le caviardage")).getPageCount()
+        : data.numbering
         ? (await openPdfForPageMarks(data.file, "la numérotation des pages")).getPageCount()
         : await inspectWatermarkPdf(data.file);
       worker.postMessage({ type: "inspected", count } satisfies WatermarkWorkerResponse);

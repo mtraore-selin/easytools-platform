@@ -3,6 +3,7 @@ import type { WatermarkOptions } from "../domain/watermark-pdf";
 
 export type WatermarkWorkerRequest =
   | { readonly type: "inspect"; readonly file: File; readonly numbering?: boolean }
+  | { readonly type: "inspect-redaction"; readonly file: File }
   | { readonly type: "number"; readonly file: File; readonly options: PageNumberOptions }
   | { readonly type: "watermark"; readonly file: File; readonly png: ArrayBuffer; readonly options: WatermarkOptions };
 
@@ -70,6 +71,12 @@ export async function watermarkPdfInWorker(
 
 export async function inspectNumberPdfInWorker(file: File, signal: AbortSignal): Promise<number> {
   const result = await request({ type: "inspect", file, numbering: true }, signal);
+  if (result.type !== "inspected") throw new Error("Impossible de compter les pages.");
+  return result.count;
+}
+
+export async function inspectRedactionPdfInWorker(file: File, signal: AbortSignal): Promise<number> {
+  const result = await request({ type: "inspect-redaction", file }, signal);
   if (result.type !== "inspected") throw new Error("Impossible de compter les pages.");
   return result.count;
 }
