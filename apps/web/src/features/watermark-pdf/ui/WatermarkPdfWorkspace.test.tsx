@@ -38,7 +38,7 @@ describe("WatermarkPdfWorkspace", () => {
     vi.resetAllMocks();
     inspect.mockResolvedValue(4);
     paint.mockResolvedValue(previewPage);
-    open.mockResolvedValue({ render: paint, close });
+    open.mockResolvedValue({ pageCount: 4, render: paint, close });
     addWatermark.mockResolvedValue(new ArrayBuffer(32));
     rasterize.mockImplementation((label) => label.trim() ? {
       canvas: document.createElement("canvas"),

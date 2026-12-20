@@ -14,6 +14,13 @@ export function waitForPdf<T>(work: Promise<T>, signal: AbortSignal): Promise<T>
   });
 }
 
+export async function assertUnencryptedPdf(pdf: PDFDocumentProxy, signal: AbortSignal): Promise<void> {
+  const [{ info }, permissions] = await waitForPdf(Promise.all([pdf.getMetadata(), pdf.getPermissions()]), signal);
+  if (("EncryptFilterName" in info && info.EncryptFilterName) || permissions !== null) {
+    throw new Error("Choisissez un PDF non chiffré.");
+  }
+}
+
 export async function withLocalExtractionPdf<T>(
   file: File,
   signal: AbortSignal,
@@ -39,10 +46,7 @@ export async function withLocalExtractionPdf<T>(
       maxImageSize, isOffscreenCanvasSupported: false,
     });
     const pdf = await waitForPdf(task.promise, operation);
-    const [{ info }, permissions] = await waitForPdf(Promise.all([pdf.getMetadata(), pdf.getPermissions()]), operation);
-    if (("EncryptFilterName" in info && info.EncryptFilterName) || permissions !== null) {
-      throw new Error("Choisissez un PDF non chiffré.");
-    }
+    await assertUnencryptedPdf(pdf, operation);
     if (pdf.numPages > maxPages) throw new Error(`Ce PDF contient ${pdf.numPages} pages. La limite est de ${maxPages} pages.`);
     return await extract(pdf, pdfjs, operation);
   } catch (error) {

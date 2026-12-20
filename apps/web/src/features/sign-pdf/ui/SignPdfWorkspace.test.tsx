@@ -42,7 +42,7 @@ describe("SignPdfWorkspace", () => {
     vi.resetAllMocks();
     inspect.mockResolvedValue(2);
     paint.mockResolvedValue(previewPage);
-    open.mockResolvedValue({ render: paint, close });
+    open.mockResolvedValue({ pageCount: 4, render: paint, close });
     sign.mockResolvedValue(new ArrayBuffer(16));
   });
 

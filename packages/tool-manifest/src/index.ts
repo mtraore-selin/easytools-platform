@@ -194,7 +194,20 @@ export const extractPdfTextTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const comparePdfTool = {
+  id: "compare-pdf",
+  category: "pdf",
+  path: "/fr/outils/comparer-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: { ...removePdfTool.limits, maxFiles: 2, maxTotalBytes: 50 * 1024 * 1024 },
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.comparePdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
-  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
+  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool, comparePdfTool,
 ] as const;
