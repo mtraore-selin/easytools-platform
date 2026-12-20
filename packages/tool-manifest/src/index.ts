@@ -220,7 +220,21 @@ export const redactPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const protectPdfTool = {
+  id: "protect-pdf",
+  category: "pdf",
+  path: "/fr/outils/proteger-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.protectPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
-  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool, comparePdfTool, redactPdfTool,
+  reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
+  comparePdfTool, redactPdfTool, protectPdfTool,
 ] as const;

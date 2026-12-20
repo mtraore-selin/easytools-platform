@@ -2,7 +2,7 @@
 
 import {
   comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
-  redactPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
+  protectPdfTool, redactPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
 } from "@easytools/tool-manifest";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -31,6 +31,7 @@ const groups = [
       { tool: watermarkPdfTool, label: "Ajouter un filigrane" },
       { tool: numberPdfTool, label: "Numéroter les pages" },
       { tool: redactPdfTool, label: "Caviarder un PDF" },
+      { tool: protectPdfTool, label: "Protéger par mot de passe" },
     ],
   },
 ] as const;

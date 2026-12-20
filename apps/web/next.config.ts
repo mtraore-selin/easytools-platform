@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(process.cwd(), "../.."),
   transpilePackages: ["@easytools/tool-manifest"],
+  turbopack: {
+    resolveAlias: {
+      module: { browser: "./src/features/protect-pdf/infrastructure/qpdf-browser-node-module.ts" },
+    },
+  },
   async headers() {
     return [{
       source: "/:path*",
@@ -30,6 +35,13 @@ const nextConfig: NextConfig = {
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
       ],
+    }, {
+      // Allow qpdf to compile WebAssembly in a worker while keeping the page policy unchanged.
+      source: "/_next/static/chunks/turbopack-worker-:chunk",
+      headers: [{
+        key: "Content-Security-Policy",
+        value: contentSecurityPolicy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"),
+      }],
     }];
   },
 };

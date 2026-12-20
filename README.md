@@ -31,8 +31,11 @@ Ouvrir l’un des outils :
 - Extraire le texte d’un PDF : <http://localhost:3000/fr/outils/extraire-texte-pdf>
 - Comparer deux PDF : <http://localhost:3000/fr/outils/comparer-pdf>
 - Caviarder un PDF : <http://localhost:3000/fr/outils/caviarder-pdf>
+- Protéger un PDF par mot de passe : <http://localhost:3000/fr/outils/proteger-pdf>
 
 La compression standard optimise la structure du PDF et conserve les images telles quelles. Le mode fort réduit aussi le poids des JPEG compatibles, avec une possible perte de netteté. Les deux modes s’exécutent dans le navigateur. Pour un fichier d’archivage, conservez l’original afin de préserver son profil de conformité.
+
+La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](apps/web/public/licenses/qpdf-wasm-0.1.0.txt)
 
 ## Vérification
 
