@@ -28,6 +28,7 @@ Ouvrir l’un des outils :
 - Ajouter un filigrane : <http://localhost:3000/fr/outils/ajouter-filigrane-pdf>
 - Numéroter les pages : <http://localhost:3000/fr/outils/numeroter-pages-pdf>
 - Extraire les images d’un PDF : <http://localhost:3000/fr/outils/extraire-images-pdf>
+- Extraire le texte d’un PDF : <http://localhost:3000/fr/outils/extraire-texte-pdf>
 
 La compression standard optimise la structure du PDF et conserve les images telles quelles. Le mode fort réduit aussi le poids des JPEG compatibles, avec une possible perte de netteté. Les deux modes s’exécutent dans le navigateur. Pour un fichier d’archivage, conservez l’original afin de préserver son profil de conformité.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  compressPdfTool, extractPdfImagesTool, extractPdfTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
+  compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
   rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
 } from "@easytools/tool-manifest";
 import Link from "next/link";
@@ -16,6 +16,7 @@ const groups = [
       { tool: splitPdfTool, label: "Diviser un PDF" },
       { tool: extractPdfTool, label: "Extraire des pages" },
       { tool: extractPdfImagesTool, label: "Extraire des images" },
+      { tool: extractPdfTextTool, label: "Extraire le texte" },
       { tool: compressPdfTool, label: "Compresser un PDF" },
     ],
   },
