@@ -5,7 +5,11 @@ import { containsSignature } from "./contains-signature";
 
 const { maxFileBytes, maxPages } = removePdfTool.limits;
 
-export async function openPdfForPageMarks(file: File, operation = "l’ajout d’un filigrane"): Promise<PDFDocument> {
+export async function openPdfForPageMarks(
+  file: File,
+  operation = "l’ajout d’un filigrane",
+  { supportsPdf2 = false }: { readonly supportsPdf2?: boolean } = {},
+): Promise<PDFDocument> {
   if (file.size > maxFileBytes) {
     throw new Error(`Le PDF dépasse la limite de ${maxFileBytes / (1024 * 1024)} Mo.`);
   }
@@ -28,7 +32,7 @@ export async function openPdfForPageMarks(file: File, operation = "l’ajout d�
   if (count < 1) throw new Error("Le PDF doit contenir au moins une page.");
   if (count > maxPages) throw new Error(`Ce PDF contient ${count} pages. La limite est de ${maxPages} pages.`);
   const version = document.catalog.lookup(PDFName.of("Version"));
-  if (/^%PDF-[2-9]/.test(header) || (version instanceof PDFName && /^[2-9]/.test(version.decodeText()))) {
+  if (!supportsPdf2 && (/^%PDF-[2-9]/.test(header) || (version instanceof PDFName && /^[2-9]/.test(version.decodeText())))) {
     throw new Error(`Cette version du PDF n’est pas compatible avec ${operation}.`);
   }
   if (containsSignature(document)) {

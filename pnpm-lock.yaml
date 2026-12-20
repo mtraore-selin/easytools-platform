@@ -187,6 +187,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@arshad-shah/qpdf-wasm':
+        specifier: 0.1.0
+        version: 0.1.0
       '@easytools/tool-manifest':
         specifier: workspace:*
         version: link:../../packages/tool-manifest
@@ -258,6 +261,10 @@ packages:
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
+
+  '@arshad-shah/qpdf-wasm@0.1.0':
+    resolution: {integrity: sha512-f3dJdk7+Tc2Q8hp9NJIAh/jyyYZYfsrP7sKD2Kw4ZY9oH17kEbk+HXDdW1hMcTks/euT8Xk/8HqBQ5BSyqBZNw==}
+    engines: {node: '>=20'}
 
   '@babel/code-frame@7.29.20':
     resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
@@ -2919,6 +2926,8 @@ packages:
 snapshots:
 
   '@adobe/css-tools@4.5.0': {}
+
+  '@arshad-shah/qpdf-wasm@0.1.0': {}
 
   '@babel/code-frame@7.29.20':
     dependencies:
