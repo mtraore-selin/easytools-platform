@@ -32,6 +32,7 @@ Ouvrir l’un des outils :
 - Comparer deux PDF : <http://localhost:3000/fr/outils/comparer-pdf>
 - Caviarder un PDF : <http://localhost:3000/fr/outils/caviarder-pdf>
 - Protéger un PDF par mot de passe : <http://localhost:3000/fr/outils/proteger-pdf>
+- Rendre un PDF scanné consultable : <http://localhost:3000/fr/outils/ocr-pdf>
 
 La compression standard optimise la structure du PDF et conserve les images telles quelles. Le mode fort réduit aussi le poids des JPEG compatibles, avec une possible perte de netteté. Les deux modes s’exécutent dans le navigateur. Pour un fichier d’archivage, conservez l’original afin de préserver son profil de conformité.
 

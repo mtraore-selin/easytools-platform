@@ -17,11 +17,17 @@ export interface PdfPreview {
   close(): void;
 }
 
+export interface OcrPdfPreview extends PdfPreview {
+  hasText(pageNumber: number, signal: AbortSignal): Promise<boolean>;
+}
+
 function abortError(): DOMException {
   return new DOMException("Aperçu annulé.", "AbortError");
 }
 
-export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact"): Promise<PdfPreview> {
+export function openPdfPreview(file: File, signal: AbortSignal, purpose: "ocr"): Promise<OcrPdfPreview>;
+export function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact"): Promise<PdfPreview>;
+export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "ocr"): Promise<OcrPdfPreview> {
   if (purpose && file.size > removePdfTool.limits.maxFileBytes) throw new Error("Le PDF dépasse la limite de 25 Mo.");
   const [pdfjs, bytes] = await waitForPdf(Promise.all([import("pdfjs-dist"), file.arrayBuffer()]), signal);
   signal.throwIfAborted();
@@ -79,6 +85,23 @@ export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: 
 
     return {
       pageCount: pdf.numPages,
+      async hasText(pageNumber, textSignal) {
+        const signal = AbortSignal.any([textSignal, lifetime.signal]);
+        signal.throwIfAborted();
+        const page = await waitForPdf(pdf.getPage(pageNumber), signal);
+        const reader = page.streamTextContent().getReader();
+        let foundText = false;
+        try {
+          while (true) {
+            const { done, value } = await waitForPdf(reader.read(), signal);
+            if (done) return foundText;
+            foundText ||= value.items.some((item: { str?: string }) => item.str?.trim());
+          }
+        } finally {
+          reader.releaseLock();
+          page.cleanup();
+        }
+      },
       async render(pageNumber, canvas, renderSignal, maxEdge = MAX_PREVIEW_EDGE) {
         lifetime.signal.throwIfAborted();
         renderSignal.throwIfAborted();
@@ -94,7 +117,8 @@ export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: 
           if (!Number.isFinite(largestEdge) || largestEdge <= 0 || source.width <= 0 || source.height <= 0) {
             throw new Error("Les dimensions de cette page ne permettent pas de l’afficher.");
           }
-          const viewport = page.getViewport({ scale: Math.min(purpose === "redact" ? 2 : 1, maxEdge / largestEdge) });
+          const scaleLimit = purpose === "ocr" ? 3 : purpose === "redact" ? 2 : 1;
+          const viewport = page.getViewport({ scale: Math.min(scaleLimit, maxEdge / largestEdge) });
           const width = Math.max(1, Math.round(viewport.width));
           const height = Math.max(1, Math.round(viewport.height));
           const scaleX = width / viewport.width;
@@ -103,7 +127,7 @@ export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: 
           canvas.height = height;
           const render = page.render({
             canvas, viewport, transform: [scaleX, 0, 0, scaleY, 0, 0],
-            annotationMode: purpose === "redact" ? pdfjs.AnnotationMode.DISABLE : undefined,
+            annotationMode: purpose === "redact" || purpose === "ocr" ? pdfjs.AnnotationMode.DISABLE : undefined,
           });
           const cancel = () => render.cancel();
           combined.addEventListener("abort", cancel, { once: true });

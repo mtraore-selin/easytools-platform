@@ -16,12 +16,13 @@ test("garde le dépôt visible et permet de choisir un outil au clavier", async 
   await tools.press("Enter");
   await expect(tools).toHaveAttribute("aria-expanded", "true");
   const directory = page.locator("#tool-directory");
-  await expect(directory.getByRole("link")).toHaveCount(15);
+  await expect(directory.getByRole("link")).toHaveCount(16);
   await expect(directory.getByRole("link", { name: "Extraire des images" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Extraire le texte" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Comparer deux PDF" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Caviarder un PDF" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Protéger par mot de passe" })).toBeVisible();
+  await expect(directory.getByRole("link", { name: "Reconnaître le texte d’un scan" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Ajouter un filigrane" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Numéroter les pages" })).toBeVisible();
   const active = directory.getByRole("link", { name: "Fusionner des PDF" });

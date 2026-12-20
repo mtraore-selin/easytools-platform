@@ -4,6 +4,7 @@ node_modules/
 coverage/
 playwright-report/
 test-results/
+apps/web/public/ocr/
 .DS_Store
 *.log
 *.tsbuildinfo

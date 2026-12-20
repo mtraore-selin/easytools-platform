@@ -2,7 +2,7 @@
 
 import {
   comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool, mergePdfTool, numberPdfTool, removePdfTool, reorderPdfTool,
-  protectPdfTool, redactPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
+  ocrPdfTool, protectPdfTool, redactPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, watermarkPdfTool,
 } from "@easytools/tool-manifest";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -32,6 +32,7 @@ const groups = [
       { tool: numberPdfTool, label: "Numéroter les pages" },
       { tool: redactPdfTool, label: "Caviarder un PDF" },
       { tool: protectPdfTool, label: "Protéger par mot de passe" },
+      { tool: ocrPdfTool, label: "Reconnaître le texte d’un scan" },
     ],
   },
 ] as const;
