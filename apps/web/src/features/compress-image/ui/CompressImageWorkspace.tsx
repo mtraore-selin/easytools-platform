@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatBytes, formatReduction } from "../../shared/format-size";
-import { compressImage, compressImageAccept, type ImageCompressionMode } from "../infrastructure/compress-image";
+import { rasterImageAccept } from "../../image-conversion/domain/raster-format";
+import { compressImage, type ImageCompressionMode } from "../infrastructure/compress-image";
 
 const modes = [
   { id: "standard", label: "Standard", description: "Réduit le poids en préservant davantage de détails." },
@@ -97,7 +98,7 @@ export function CompressImageWorkspace() {
           {file ? <p className="loaded-document">{file.name} · {formatBytes(file.size)}</p> : <p>Déposez une image ici</p>}
           <label className="file-button">
             {file ? "Changer d’image" : "Choisir une image"}
-            <input className="sr-only" type="file" accept={compressImageAccept} disabled={busy}
+            <input className="sr-only" type="file" accept={rasterImageAccept} disabled={busy}
               onChange={(event) => {
                 chooseFile(event.currentTarget.files);
                 event.currentTarget.value = "";
