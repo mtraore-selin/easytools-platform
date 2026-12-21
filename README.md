@@ -50,6 +50,7 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Compresser une image : <http://localhost:3000/fr/outils/compresser-image>
 - Redimensionner une image : <http://localhost:3000/fr/outils/redimensionner-image>
 - Supprimer l’arrière-plan : <http://localhost:3000/fr/outils/supprimer-arriere-plan>
+- Améliorer une image : <http://localhost:3000/fr/outils/ameliorer-image>
 
 La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence](apps/web/public/licenses/libheif-js-1.23.7.txt)
 

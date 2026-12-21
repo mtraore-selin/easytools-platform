@@ -1,5 +1,5 @@
 import {
-  comparePdfTool, compressImageTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
+  comparePdfTool, compressImageTool, compressPdfTool, enhanceImageTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   heicToJpgTool, imagesToPdfTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pdfToImagesTool, pngToJpgTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removePdfTool, reorderPdfTool, resizeImageTool, rotatePdfTool, signPdfTool,
   splitPdfTool, svgToPngTool, tools,
@@ -66,6 +66,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: compressImageTool, label: "Compresser une image" },
         { tool: resizeImageTool, label: "Redimensionner une image" },
         { tool: removeImageBackgroundTool, label: "Supprimer l’arrière-plan d’une image" },
+        { tool: enhanceImageTool, label: "Améliorer une image" },
       ] },
       { title: "Convertir une image", items: [
         { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },
