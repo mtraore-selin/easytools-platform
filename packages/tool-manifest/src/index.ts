@@ -319,10 +319,24 @@ export const svgToPngTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const imagesToPdfTool = {
+  id: "images-to-pdf",
+  category: "image",
+  path: "/fr/outils/images-en-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
+  limits: { ...jpgToPngTool.limits, maxFiles: 20, maxTotalBytes: 50 * 1024 * 1024 },
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.imagesToPdf.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
-  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool, svgToPngTool,
+  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
+  svgToPngTool, imagesToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

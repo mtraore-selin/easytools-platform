@@ -1,6 +1,6 @@
 import {
   comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
-  heicToJpgTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pngToJpgTool, protectPdfTool,
+  heicToJpgTool, imagesToPdfTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pngToJpgTool, protectPdfTool,
   redactPdfTool, removePdfTool, reorderPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, svgToPngTool, tools,
   watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
@@ -66,6 +66,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: heicToJpgTool, label: "Convertir un HEIC en JPG", shortcut: "HEIC en JPG" },
         { tool: webpToPngTool, label: "Convertir un WebP en PNG" },
         { tool: svgToPngTool, label: "Convertir un SVG en PNG" },
+        { tool: imagesToPdfTool, label: "Convertir des images en PDF" },
       ] },
     ],
   },
