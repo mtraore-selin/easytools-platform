@@ -384,11 +384,38 @@ export const removeImageBackgroundTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const enhanceImageTool = {
+  id: "enhance-image",
+  category: "image",
+  path: "/fr/outils/ameliorer-image",
+  executionMode: "local",
+  acceptedMimeTypes: compressImageTool.acceptedMimeTypes,
+  limits: jpgToPngTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.enhanceImage.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const grayscaleImageTool = {
+  id: "grayscale-image",
+  category: "image",
+  path: "/fr/outils/image-noir-et-blanc",
+  executionMode: "local",
+  acceptedMimeTypes: enhanceImageTool.acceptedMimeTypes,
+  limits: enhanceImageTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.grayscaleImage.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
+  enhanceImageTool, grayscaleImageTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
