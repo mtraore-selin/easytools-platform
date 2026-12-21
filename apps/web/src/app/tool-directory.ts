@@ -1,7 +1,7 @@
 import {
   comparePdfTool, compressImageTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   heicToJpgTool, imagesToPdfTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pdfToImagesTool, pngToJpgTool, protectPdfTool,
-  redactPdfTool, removePdfTool, reorderPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, svgToPngTool, tools,
+  redactPdfTool, removePdfTool, reorderPdfTool, resizeImageTool, rotatePdfTool, signPdfTool, splitPdfTool, svgToPngTool, tools,
   watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
 
@@ -61,8 +61,9 @@ export const toolModules: Record<Category, ToolModule> = {
     title: "Outils image",
     description: "Convertissez vos photos et vos illustrations dans le format dont vous avez besoin.",
     groups: [
-      { title: "Réduire le poids", items: [
+      { title: "Ajuster une image", items: [
         { tool: compressImageTool, label: "Compresser une image" },
+        { tool: resizeImageTool, label: "Redimensionner une image" },
       ] },
       { title: "Convertir une image", items: [
         { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },

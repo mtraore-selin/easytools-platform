@@ -48,6 +48,7 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Convertir un SVG en PNG : <http://localhost:3000/fr/outils/svg-en-png>
 - Convertir des images en PDF : <http://localhost:3000/fr/outils/images-en-pdf>
 - Compresser une image : <http://localhost:3000/fr/outils/compresser-image>
+- Redimensionner une image : <http://localhost:3000/fr/outils/redimensionner-image>
 
 La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence](apps/web/public/licenses/libheif-js-1.23.7.txt)
 

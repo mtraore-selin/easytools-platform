@@ -1,11 +1,11 @@
 import { jpgToPngTool } from "@easytools/tool-manifest";
 
-import { imageFormats, type ImageFormat } from "../domain/image-formats";
+import { imageFormats } from "../domain/image-formats";
 import { readJpegDimensions } from "../domain/jpeg-dimensions";
 import { readPngDimensions } from "../domain/png-dimensions";
+import type { RasterFormat } from "../domain/raster-format";
 import { readWebpDimensions, webpHeaderBytes } from "../domain/webp-dimensions";
 
-export type RasterFormat = Extract<ImageFormat, "jpg" | "png" | "webp">;
 const { maxPixels } = jpgToPngTool.limits;
 export const maxEdge = 8192;
 export const sizeError = "L’image dépasse 16 millions de pixels ou 8 192 pixels sur un côté.";
@@ -40,6 +40,7 @@ export async function encodeCanvasImage(
     canvas.height = height;
     const context = canvas.getContext("2d", { alpha });
     if (!context) throw new Error("Impossible de convertir l’image dans ce navigateur.");
+    context.imageSmoothingQuality = "high";
     const target = imageFormats[format];
     if (format === "jpg") {
       context.fillStyle = "#fff";

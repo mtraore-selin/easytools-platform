@@ -215,6 +215,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .compression-modes label { align-items: center; cursor: pointer; display: flex; font-weight: 700; gap: .55rem; min-height: 44px; }
 .compression-modes input { accent-color: var(--accent-dark); margin: 0; }
 .compression-modes p { color: var(--muted); font-size: .9rem; margin: 0 0 .25rem 1.4rem; }
+.resize-dimensions p { margin: 0 0 .75rem; }
+.resize-fields { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.resize-fields .sign-name { align-items: stretch; display: grid; }
 .remove-selection-label { display: block; font-weight: 750; margin-bottom: .35rem; }
 .remove-selection-input { border: 1px solid #aeb8cc; border-radius: 8px; color: var(--ink); min-height: 44px; padding: .55rem; width: 100%; }
 .remove-selection-input[aria-invalid="true"] { border-color: var(--accent-dark); }

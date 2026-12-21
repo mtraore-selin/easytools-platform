@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { compressImage } from "../infrastructure/compress-image";
 import { CompressImageWorkspace } from "./CompressImageWorkspace";
 
-vi.mock("../infrastructure/compress-image", () => ({ compressImage: vi.fn(), compressImageAccept: ".png" }));
+vi.mock("../infrastructure/compress-image", () => ({ compressImage: vi.fn() }));
 const compress = vi.mocked(compressImage);
 const file = new File(["original"], "logo.png", { type: "image/png" });
 
