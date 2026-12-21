@@ -1,18 +1,24 @@
 "use client";
 
-import { getToolCategory, jpgToPngTool, mergePdfTool } from "@easytools/tool-manifest";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getModuleCategory, toolModules } from "./tool-directory";
 
 export function SiteBrand() {
-  const category = getToolCategory(usePathname());
+  const pathname = usePathname();
+  const category = getModuleCategory(pathname);
   return (
-    <nav className="module-nav" aria-label="Modules EasyTools">
-      <span className="brand-mark" aria-hidden="true">E</span>
-      <div className="module-links">
-        <Link href={mergePdfTool.path} prefetch={false} aria-current={category === "pdf" ? "true" : undefined}>EasyPDF</Link>
-        <Link href={jpgToPngTool.path} prefetch={false} aria-current={category === "image" ? "true" : undefined}>EasyImage</Link>
-      </div>
-    </nav>
+    <div className="site-brand">
+      <Link href="/" prefetch={false} className="home-link" aria-label="Accueil EasyTools" aria-current={pathname === "/" ? "page" : undefined}>
+        <span className="brand-mark" aria-hidden="true">E</span>
+        <span className="brand-wordmark">EasyTools</span>
+      </Link>
+      <nav className="module-links" aria-label="Modules EasyTools">
+        {Object.entries(toolModules).map(([id, toolModule]) => (
+          <Link key={id} href={toolModule.path} prefetch={false}
+            aria-current={pathname === toolModule.path ? "page" : category === id ? "true" : undefined}>{toolModule.name}</Link>
+        ))}
+      </nav>
+    </div>
   );
 }

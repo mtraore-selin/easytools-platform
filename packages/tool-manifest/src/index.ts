@@ -280,10 +280,23 @@ export const pngToJpgTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const heicToJpgTool = {
+  id: "heic-to-jpg",
+  category: "image",
+  path: "/fr/outils/heic-en-jpg",
+  executionMode: "local",
+  acceptedMimeTypes: ["image/heic", "image/heif"],
+  limits: jpgToPngTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.heicToJpg.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
-  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool,
+  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

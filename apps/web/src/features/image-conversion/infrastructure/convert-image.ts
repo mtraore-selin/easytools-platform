@@ -3,19 +3,22 @@ import { jpgToPngTool } from "@easytools/tool-manifest";
 import { imageFormats, type ImageFormat } from "../domain/image-formats";
 import { readJpegDimensions } from "../domain/jpeg-dimensions";
 import { readPngDimensions } from "../domain/png-dimensions";
+import { convertHeicInWorker } from "./convert-heic-in-worker";
 
 const { maxFileBytes, maxPixels } = jpgToPngTool.limits;
 const maxEdge = 8192;
+const sizeError = "L’image dépasse 16 millions de pixels ou 8 192 pixels sur un côté.";
 
 function assertSize(width: number, height: number): void {
   if (width > maxEdge || height > maxEdge || width * height > maxPixels) {
-    throw new Error("L’image dépasse 16 millions de pixels ou 8 192 pixels sur un côté.");
+    throw new Error(sizeError);
   }
 }
 
 export async function convertImage(file: File, source: ImageFormat, signal: AbortSignal) {
   signal.throwIfAborted();
   if (file.size > maxFileBytes) throw new Error("L’image dépasse la limite de 25 Mo.");
+  if (source === "heic") return convertHeicInWorker(file, { maxEdge, maxPixels, sizeError }, signal);
   const { width, height } = source === "png"
     ? readPngDimensions(new Uint8Array(await file.slice(0, 33).arrayBuffer()))
     : readJpegDimensions(new Uint8Array(await file.arrayBuffer()));

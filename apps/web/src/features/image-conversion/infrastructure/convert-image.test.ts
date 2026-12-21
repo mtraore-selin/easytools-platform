@@ -24,6 +24,25 @@ describe("convertImage", () => {
     expect(decode).not.toHaveBeenCalled();
   });
 
+  it("arrête le worker HEIC quand la conversion est annulée", async () => {
+    const terminate = vi.fn();
+    const postMessage = vi.fn();
+    class TestWorker extends EventTarget {
+      terminate = terminate;
+      postMessage = postMessage;
+    }
+    vi.stubGlobal("Worker", TestWorker);
+    const file = new File([], "photo.heic", { type: "image/heic" });
+    const controller = new AbortController();
+    const conversion = convertImage(file, "heic", controller.signal);
+    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({
+      file, maxPixels: 16_000_000, maxEdge: 8192,
+    }));
+    controller.abort();
+    await expect(conversion).rejects.toMatchObject({ name: "AbortError" });
+    expect(terminate).toHaveBeenCalledOnce();
+  });
+
   it("encode les dimensions décodées puis libère le bitmap et le canevas", async () => {
     const close = vi.fn();
     vi.stubGlobal("createImageBitmap", vi.fn().mockResolvedValue({ width: 60, height: 100, close }));

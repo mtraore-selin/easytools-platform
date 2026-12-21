@@ -7,10 +7,10 @@ import "./styles.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "EasyPDF — Vos outils PDF simples et privés",
+    default: "EasyTools — Outils PDF et image",
     template: "%s · EasyPDF",
   },
-  description: "Des outils PDF gratuits, simples et respectueux de vos fichiers.",
+  description: "Des outils gratuits pour vos PDF et vos images. Les fichiers restent sur votre appareil.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -22,7 +22,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <div className="header-inner">
             <SiteBrand />
             <ToolNavigation />
-            <span className="header-badge">100 % local</span>
           </div>
         </header>
         {children}
