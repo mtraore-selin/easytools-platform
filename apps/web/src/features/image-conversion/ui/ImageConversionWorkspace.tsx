@@ -68,7 +68,7 @@ export function ImageConversionWorkspace({ sourceFormat }: { readonly sourceForm
     <section className="workspace" aria-labelledby="image-conversion-title" ref={workspace} data-ready="false">
       <div className="workspace-card">
         <h2 id="image-conversion-title">Choisissez une image {sourceType.label}</h2>
-        <p className="workspace-intro">25 Mo, 16 millions de pixels et 8 192 pixels par côté maximum.</p>
+        <p className="workspace-intro">{sourceFormat === "svg" ? 2 : 25} Mo, 16 millions de pixels et 8 192 pixels par côté maximum.</p>
         <div className={file ? "reorder-file" : "drop-zone"}
           onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
             event.preventDefault();
