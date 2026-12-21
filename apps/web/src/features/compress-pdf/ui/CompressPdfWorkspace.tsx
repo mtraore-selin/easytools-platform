@@ -3,14 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { compressPdfInWorker, type CompressionMode } from "../infrastructure/WorkerPdfCompressEngine";
-
-const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${numberFormat.format(bytes)} o`;
-  if (bytes < 1024 * 1024) return `${numberFormat.format(bytes / 1024)} Ko`;
-  return `${numberFormat.format(bytes / (1024 * 1024))} Mo`;
-}
+import { formatBytes, formatReduction } from "../../shared/format-size";
 
 interface CompressionResult {
   readonly url: string;
@@ -91,8 +84,6 @@ export function CompressPdfWorkspace({
     }
   }
 
-  const reduction = file && result ? (1 - result.size / file.size) * 100 : 0;
-
   return (
     <section className="workspace" aria-labelledby="workspace-title" data-ready="false" ref={workspace}>
       <div className="workspace-card">
@@ -151,7 +142,7 @@ export function CompressPdfWorkspace({
         </div>
         {file && result && (
           <section className="split-results" aria-labelledby="results-title">
-            <h3 id="results-title">{reduction < 0.1 ? "< 0,1" : numberFormat.format(reduction)} % de réduction</h3>
+            <h3 id="results-title">{formatReduction(file.size, result.size)} % de réduction</h3>
             <div className="split-preview">
               <p>Avant · {formatBytes(file.size)}</p>
               <p>Après · {formatBytes(result.size)}</p>

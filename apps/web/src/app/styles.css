@@ -338,6 +338,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .protect-show-passwords { align-items: center; display: flex; gap: .45rem; min-height: 44px; }
 .protect-show-passwords input { accent-color: var(--accent-dark); }
 .ocr-language { margin-top: 1rem; }
+.pdf-image-options { display: grid; gap: .75rem; margin-top: 1rem; }
+.pdf-image-options p { font-size: .9rem; margin: -.25rem 0 0; }
 .image-conversion-result { display: grid; gap: .55rem; }
 .image-conversion-result h3, .image-conversion-result p { margin: 0; }
 .image-conversion-result img { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; height: auto; max-height: 340px; object-fit: contain; width: 100%; }

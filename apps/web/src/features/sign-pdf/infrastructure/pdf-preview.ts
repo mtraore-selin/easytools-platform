@@ -26,8 +26,8 @@ function abortError(): DOMException {
 }
 
 export function openPdfPreview(file: File, signal: AbortSignal, purpose: "ocr"): Promise<OcrPdfPreview>;
-export function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact"): Promise<PdfPreview>;
-export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "ocr"): Promise<OcrPdfPreview> {
+export function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "export"): Promise<PdfPreview>;
+export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "ocr" | "export"): Promise<OcrPdfPreview> {
   if (purpose && file.size > removePdfTool.limits.maxFileBytes) throw new Error("Le PDF dépasse la limite de 25 Mo.");
   const [pdfjs, bytes] = await waitForPdf(Promise.all([import("pdfjs-dist"), file.arrayBuffer()]), signal);
   signal.throwIfAborted();
@@ -117,7 +117,7 @@ export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: 
           if (!Number.isFinite(largestEdge) || largestEdge <= 0 || source.width <= 0 || source.height <= 0) {
             throw new Error("Les dimensions de cette page ne permettent pas de l’afficher.");
           }
-          const scaleLimit = purpose === "ocr" ? 3 : purpose === "redact" ? 2 : 1;
+          const scaleLimit = purpose === "ocr" ? 3 : purpose === "redact" || purpose === "export" ? 2 : 1;
           const viewport = page.getViewport({ scale: Math.min(scaleLimit, maxEdge / largestEdge) });
           const width = Math.max(1, Math.round(viewport.width));
           const height = Math.max(1, Math.round(viewport.height));
