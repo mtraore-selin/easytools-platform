@@ -235,6 +235,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .crop-preview canvas { display: block; max-width: 100%; height: auto; }
 .crop-outline { position: absolute; pointer-events: none; border: 2px solid white; box-shadow: 0 0 0 1000px #101a33a6, inset 0 0 0 1px var(--navy); }
 .crop-reset { margin-top: .75rem; }
+.orientation-controls { display: grid; gap: .45rem; }
 @media (max-width: 680px) {
   .enhancement-layout { grid-template-columns: minmax(0, 1fr); }
   .live-enhancement-preview canvas { max-height: 230px; }

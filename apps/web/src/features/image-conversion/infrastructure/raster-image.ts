@@ -5,6 +5,7 @@ import { readJpegDimensions } from "../domain/jpeg-dimensions";
 import { readPngDimensions } from "../domain/png-dimensions";
 import type { RasterFormat } from "../domain/raster-format";
 import { readWebpDimensions, webpHeaderBytes } from "../domain/webp-dimensions";
+import { drawOrientedImage, type ImageOrientation } from "./image-orientation";
 
 const { maxPixels } = jpgToPngTool.limits;
 export const maxEdge = 8192;
@@ -29,7 +30,7 @@ export async function encodeCanvasImage(
   width: number,
   height: number,
   format: RasterFormat,
-  { alpha, quality }: { readonly alpha: boolean; readonly quality?: number },
+  { alpha, quality, orientation }: { readonly alpha: boolean; readonly quality?: number; readonly orientation?: ImageOrientation },
   signal: AbortSignal,
 ) {
   signal.throwIfAborted();
@@ -46,7 +47,8 @@ export async function encodeCanvasImage(
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    context.drawImage(image, 0, 0, width, height);
+    if (orientation) drawOrientedImage(context, image, orientation);
+    else context.drawImage(image, 0, 0, width, height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, target.mime, quality));
     signal.throwIfAborted();
     if (blob?.type !== target.mime) throw new Error(`Impossible de créer le ${target.label}.`);

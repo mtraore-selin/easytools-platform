@@ -34,7 +34,7 @@ async function convertSvg(file: File, signal: AbortSignal) {
   }
 }
 
-export async function convertImage(file: File, source: ImageFormat, signal: AbortSignal) {
+export async function convertImage(file: File, source: ImageFormat, signal: AbortSignal, targetWebp?: "webp") {
   signal.throwIfAborted();
   if (source === "svg") {
     if (file.size > svgToPngTool.limits.maxFileBytes) throw new Error("Le SVG dépasse la limite de 2 Mo.");
@@ -44,9 +44,9 @@ export async function convertImage(file: File, source: ImageFormat, signal: Abor
   if (source === "heic") return convertHeicInWorker(file, { maxEdge, maxPixels, sizeError }, signal);
   const bitmap = await decodeRasterImage(file, source, signal);
   try {
-    return await encodeCanvasImage(bitmap, bitmap.width, bitmap.height, imageTargets[source], {
-      alpha: source === "webp",
-      quality: source === "png" ? .92 : undefined,
+    return await encodeCanvasImage(bitmap, bitmap.width, bitmap.height, targetWebp ?? imageTargets[source], {
+      alpha: source === "webp" || targetWebp === "webp",
+      quality: targetWebp === "webp" ? .85 : source === "png" ? .92 : undefined,
     }, signal);
   } finally {
     bitmap.close();
