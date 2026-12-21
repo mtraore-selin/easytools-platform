@@ -28,6 +28,7 @@ Ouvrir [l’accueil EasyTools](http://localhost:3000), le [catalogue PDF](http:/
 - Ajouter un filigrane : <http://localhost:3000/fr/outils/ajouter-filigrane-pdf>
 - Numéroter les pages : <http://localhost:3000/fr/outils/numeroter-pages-pdf>
 - Extraire les images d’un PDF : <http://localhost:3000/fr/outils/extraire-images-pdf>
+- Convertir les pages PDF en images : <http://localhost:3000/fr/outils/pdf-en-images>
 - Extraire le texte d’un PDF : <http://localhost:3000/fr/outils/extraire-texte-pdf>
 - Comparer deux PDF : <http://localhost:3000/fr/outils/comparer-pdf>
 - Caviarder un PDF : <http://localhost:3000/fr/outils/caviarder-pdf>
@@ -46,8 +47,11 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Convertir un WebP en PNG : <http://localhost:3000/fr/outils/webp-en-png>
 - Convertir un SVG en PNG : <http://localhost:3000/fr/outils/svg-en-png>
 - Convertir des images en PDF : <http://localhost:3000/fr/outils/images-en-pdf>
+- Compresser une image : <http://localhost:3000/fr/outils/compresser-image>
 
 La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence](apps/web/public/licenses/libheif-js-1.23.7.txt)
+
+Les exports de pages PDF en ZIP utilisent fflate. [Licence MIT](apps/web/public/licenses/fflate-0.8.4.txt)
 
 ## Vérification
 

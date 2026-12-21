@@ -1,6 +1,6 @@
 import {
-  comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
-  heicToJpgTool, imagesToPdfTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pngToJpgTool, protectPdfTool,
+  comparePdfTool, compressImageTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
+  heicToJpgTool, imagesToPdfTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pdfToImagesTool, pngToJpgTool, protectPdfTool,
   redactPdfTool, removePdfTool, reorderPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, svgToPngTool, tools,
   watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
@@ -48,6 +48,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: comparePdfTool, label: "Comparer deux PDF" },
       ] },
       { title: "Récupérer le contenu", items: [
+        { tool: pdfToImagesTool, label: "Convertir les pages PDF en images" },
         { tool: extractPdfImagesTool, label: "Extraire les images d’un PDF" },
         { tool: extractPdfTextTool, label: "Extraire le texte d’un PDF" },
         { tool: ocrPdfTool, label: "Reconnaître le texte d’un scan" },
@@ -60,6 +61,9 @@ export const toolModules: Record<Category, ToolModule> = {
     title: "Outils image",
     description: "Convertissez vos photos et vos illustrations dans le format dont vous avez besoin.",
     groups: [
+      { title: "Réduire le poids", items: [
+        { tool: compressImageTool, label: "Compresser une image" },
+      ] },
       { title: "Convertir une image", items: [
         { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },
         { tool: pngToJpgTool, label: "Convertir un PNG en JPG", shortcut: "PNG en JPG" },

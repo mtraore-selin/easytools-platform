@@ -332,11 +332,37 @@ export const imagesToPdfTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const pdfToImagesTool = {
+  id: "pdf-to-images",
+  category: "pdf",
+  path: "/fr/outils/pdf-en-images",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/pdf"],
+  limits: removePdfTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.pdfToImages.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
+export const compressImageTool = {
+  id: "compress-image",
+  category: "image",
+  path: "/fr/outils/compresser-image",
+  executionMode: "local",
+  acceptedMimeTypes: imagesToPdfTool.acceptedMimeTypes,
+  limits: jpgToPngTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.compressImage.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
-  svgToPngTool, imagesToPdfTool,
+  svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

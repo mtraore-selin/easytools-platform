@@ -16,7 +16,7 @@ test("garde le dépôt visible et permet de choisir un outil au clavier", async 
   await tools.press("Enter");
   await expect(tools).toHaveAttribute("aria-expanded", "true");
   const directory = page.locator("#tool-directory");
-  await expect(directory.getByRole("link")).toHaveCount(16);
+  await expect(directory.getByRole("link")).toHaveCount(17);
   await expect(directory.getByRole("link", { name: "Convertir un HEIC en JPG" })).toHaveCount(0);
   await expect(directory.getByRole("link", { name: "Extraire les images d’un PDF" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Extraire le texte" })).toBeVisible();
@@ -60,7 +60,7 @@ test("ouvre le catalogue du module depuis l’en-tête et retrouve ses outils", 
   await expect(image).toHaveAttribute("aria-current", "page");
   await expect(pdf).not.toHaveAttribute("aria-current");
   const catalog = page.getByRole("main");
-  await expect(catalog.getByRole("link")).toHaveCount(6);
+  await expect(catalog.getByRole("link")).toHaveCount(7);
   await catalog.getByRole("link", { name: "Convertir un HEIC en JPG" }).click();
   await expect(page).toHaveURL(/\/fr\/outils\/heic-en-jpg$/);
   await expect(image).toHaveAttribute("aria-current", "true");
@@ -68,14 +68,14 @@ test("ouvre le catalogue du module depuis l’en-tête et retrouve ses outils", 
   await expect(imageTools).toBeInViewport({ ratio: 1 });
   await imageTools.click();
   const directory = page.locator("#tool-directory");
-  await expect(directory.getByRole("link")).toHaveCount(6);
+  await expect(directory.getByRole("link")).toHaveCount(7);
   await expect(directory.getByRole("link", { name: "Convertir un HEIC en JPG" })).toHaveAttribute("aria-current", "page");
   await expect(directory.getByRole("link", { name: "Fusionner des PDF" })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await pdf.click();
   await expect(page).toHaveURL(/\/fr\/pdf$/);
   await expect(pdf).toHaveAttribute("aria-current", "page");
-  await expect(catalog.getByRole("link")).toHaveCount(16);
+  await expect(catalog.getByRole("link")).toHaveCount(17);
   await expect(directory).toBeHidden();
 });
 
