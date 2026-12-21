@@ -410,12 +410,25 @@ export const grayscaleImageTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const cropImageTool = {
+  id: "crop-image",
+  category: "image",
+  path: "/fr/outils/recadrer-image",
+  executionMode: "local",
+  acceptedMimeTypes: enhanceImageTool.acceptedMimeTypes,
+  limits: enhanceImageTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.cropImage.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
-  enhanceImageTool, grayscaleImageTool,
+  enhanceImageTool, grayscaleImageTool, cropImageTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

@@ -1,5 +1,5 @@
 import {
-  comparePdfTool, compressImageTool, compressPdfTool, enhanceImageTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
+  comparePdfTool, compressImageTool, compressPdfTool, cropImageTool, enhanceImageTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pdfToImagesTool,
   pngToJpgTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removePdfTool, reorderPdfTool, resizeImageTool, rotatePdfTool, signPdfTool,
@@ -66,6 +66,7 @@ export const toolModules: Record<Category, ToolModule> = {
       { title: "Ajuster une image", items: [
         { tool: compressImageTool, label: "Compresser une image" },
         { tool: resizeImageTool, label: "Redimensionner une image" },
+        { tool: cropImageTool, label: "Recadrer une image" },
         { tool: removeImageBackgroundTool, label: "Supprimer l’arrière-plan d’une image" },
         { tool: enhanceImageTool, label: "Améliorer une image" },
         { tool: grayscaleImageTool, label: "Convertir une image en noir et blanc" },

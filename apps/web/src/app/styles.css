@@ -230,11 +230,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .enhancement-layout { display: grid; align-items: start; gap: 1.25rem; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin-top: 1.25rem; }
 .enhancement-layout .enhancement-settings { margin: 0; }
 .live-enhancement-preview canvas { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; }
+.crop-layout p { margin: 0 0 .65rem; }
+.crop-preview { position: relative; width: fit-content; max-width: 100%; overflow: hidden; border-radius: 8px; cursor: crosshair; touch-action: none; user-select: none; }
+.crop-preview canvas { display: block; max-width: 100%; height: auto; }
+.crop-outline { position: absolute; pointer-events: none; border: 2px solid white; box-shadow: 0 0 0 1000px #101a33a6, inset 0 0 0 1px var(--navy); }
+.crop-reset { margin-top: .75rem; }
 @media (max-width: 680px) {
   .enhancement-layout { grid-template-columns: minmax(0, 1fr); }
   .live-enhancement-preview canvas { max-height: 230px; }
 }
-.image-conversion-result .transparent-preview {
+.image-conversion-result .transparent-preview, .crop-preview canvas {
   background-color: white;
   background-image: conic-gradient(#e4e9f1 25%, white 0 50%, #e4e9f1 0 75%, white 0);
   background-size: 24px 24px;
