@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { rasterImageAccept } from "../../image-conversion/domain/raster-format";
 import { defaultEnhancement, type EnhancementSettings } from "../domain/enhance-pixels";
 import { enhanceImage } from "../infrastructure/enhance-image";
+import { EnhancementPreview } from "./EnhancementPreview";
 
 const controls = [
   { key: "sharpness", label: "Netteté" },
@@ -12,7 +13,6 @@ const controls = [
 
 interface Preview {
   readonly url: string;
-  readonly originalUrl: string;
   readonly name: string;
   readonly width: number;
   readonly height: number;
@@ -22,7 +22,6 @@ export function EnhanceImageWorkspace() {
   const [file, setFile] = useState<File | null>(null);
   const [settings, setSettings] = useState(defaultEnhancement);
   const [result, setResult] = useState<Preview | null>(null);
-  const [showOriginal, setShowOriginal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -38,7 +37,6 @@ export function EnhanceImageWorkspace() {
     if (!result) return;
     return () => {
       URL.revokeObjectURL(result.url);
-      URL.revokeObjectURL(result.originalUrl);
     };
   }, [result]);
 
@@ -71,10 +69,9 @@ export function EnhanceImageWorkspace() {
     setStatus("Retouche en cours…");
     setError("");
     try {
-      const { blob, original, ...details } = await enhanceImage(file, settings, controller.signal);
+      const { blob, name, width, height } = await enhanceImage(file, settings, controller.signal);
       controller.signal.throwIfAborted();
-      setShowOriginal(false);
-      setResult({ ...details, url: URL.createObjectURL(blob), originalUrl: URL.createObjectURL(original) });
+      setResult({ name, width, height, url: URL.createObjectURL(blob) });
       setStatus("Image prête à télécharger.");
     } catch (reason) {
       setStatus(controller.signal.aborted ? "Retouche annulée." : "");
@@ -86,7 +83,7 @@ export function EnhanceImageWorkspace() {
   }
 
   return (
-    <section className="workspace" aria-labelledby="enhance-image-title" data-ready="false" ref={workspace}>
+    <section className="workspace enhancement-workspace" aria-labelledby="enhance-image-title" data-ready="false" ref={workspace}>
       <div className="workspace-card">
         <h2 id="enhance-image-title">Choisissez une image à améliorer</h2>
         <p className="workspace-intro">JPG, PNG ou WebP fixe · 25 Mo et 16 millions de pixels maximum.</p>
@@ -105,17 +102,20 @@ export function EnhanceImageWorkspace() {
           </label>
         </div>
         {file && (
-          <fieldset className="enhancement-settings" disabled={busy}>
-            <legend>Réglages de l’image</legend>
-            {controls.map(({ key, label }) => (
-              <label key={key} className="enhancement-setting">
-                <span>{label}</span>
-                <span aria-hidden="true">{settings[key]} %</span>
-                <input type="range" min="0" max="100" step="1" value={settings[key]} aria-valuetext={`${settings[key]} %`}
-                  onChange={(event) => updateSetting(key, event.currentTarget.valueAsNumber)} />
-              </label>
-            ))}
-          </fieldset>
+          <div className="enhancement-layout">
+            <EnhancementPreview file={file} settings={settings} />
+            <fieldset className="enhancement-settings" disabled={busy}>
+              <legend>Réglages de l’image</legend>
+              {controls.map(({ key, label }) => (
+                <label key={key} className="enhancement-setting">
+                  <span>{label}</span>
+                  <span aria-hidden="true">{settings[key]} %</span>
+                  <input type="range" min="0" max="100" step="1" value={settings[key]} aria-valuetext={`${settings[key]} %`}
+                    onChange={(event) => updateSetting(key, event.currentTarget.valueAsNumber)} />
+                </label>
+              ))}
+            </fieldset>
+          </div>
         )}
         {error && <p className="error-panel" role="alert">{error}</p>}
         <p className="status" role="status">{status}</p>
@@ -126,14 +126,8 @@ export function EnhanceImageWorkspace() {
         </div>
         {result && (
           <section className="image-conversion-result" aria-labelledby="enhance-result-title">
-            <h3 id="enhance-result-title">Comparer l’original et le résultat</h3>
-            <div className="enhancement-comparison" role="group" aria-label="Image à afficher">
-              <button type="button" className="cancel-button" aria-pressed={showOriginal} onClick={() => setShowOriginal(true)}>Avant</button>
-              <button type="button" className="cancel-button" aria-pressed={!showOriginal} onClick={() => setShowOriginal(false)}>Après</button>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- Both images are local object URLs. */}
-            <img className="transparent-preview" src={showOriginal ? result.originalUrl : result.url}
-              alt={showOriginal ? "Image originale" : "Image améliorée"} width={result.width} height={result.height} />
+            <h3 id="enhance-result-title">Image prête à télécharger</h3>
+            <p className="muted">{result.width} × {result.height} px</p>
             <a className="download-button" href={result.url} download={result.name}>Télécharger l’image améliorée</a>
           </section>
         )}
