@@ -12,7 +12,7 @@ export default function EnhanceImagePage() {
       <section className="hero" aria-labelledby="page-title">
         <h1 id="page-title">Améliorer une image</h1>
         <p className="hero-copy">
-          Ajustez la netteté et le contraste, puis comparez le résultat avec l’original avant de le télécharger.
+          Ajustez la netteté et le contraste en voyant le résultat en direct.
           La retouche se fait dans votre navigateur.
         </p>
       </section>

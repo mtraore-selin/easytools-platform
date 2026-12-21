@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { rasterImageAccept } from "../domain/raster-format";
 import { defaultEnhancement, type EnhancementSettings } from "../domain/enhance-pixels";
 import { editRasterImage, type RasterEdit } from "../infrastructure/edit-raster-image";
+import { EnhancementPreview } from "./EnhancementPreview";
 
 const controls = [
   { key: "sharpness", label: "Netteté" },
@@ -12,7 +13,7 @@ const controls = [
 
 interface Preview {
   readonly url: string;
-  readonly originalUrl: string;
+  readonly originalUrl?: string;
   readonly name: string;
   readonly width: number;
   readonly height: number;
@@ -29,7 +30,6 @@ export function ImageEditWorkspace({ kind }: { readonly kind: RasterEdit["kind"]
   const workspace = useRef<HTMLElement>(null);
   const active = useRef<AbortController | null>(null);
   const isGrayscale = kind === "grayscale";
-  const editedLabel = isGrayscale ? "Image en noir et blanc" : "Image améliorée";
 
   useEffect(() => {
     workspace.current?.setAttribute("data-ready", "true");
@@ -40,7 +40,7 @@ export function ImageEditWorkspace({ kind }: { readonly kind: RasterEdit["kind"]
     if (!result) return;
     return () => {
       URL.revokeObjectURL(result.url);
-      URL.revokeObjectURL(result.originalUrl);
+      if (result.originalUrl) URL.revokeObjectURL(result.originalUrl);
     };
   }, [result]);
 
@@ -77,7 +77,11 @@ export function ImageEditWorkspace({ kind }: { readonly kind: RasterEdit["kind"]
       const { blob, original, ...details } = await editRasterImage(file, edit, controller.signal);
       controller.signal.throwIfAborted();
       setShowOriginal(false);
-      setResult({ ...details, url: URL.createObjectURL(blob), originalUrl: URL.createObjectURL(original) });
+      setResult({
+        ...details,
+        url: URL.createObjectURL(blob),
+        originalUrl: isGrayscale ? URL.createObjectURL(original) : undefined,
+      });
       setStatus("Image prête à télécharger.");
     } catch (reason) {
       setStatus(controller.signal.aborted ? "Retouche annulée." : "");
@@ -89,7 +93,7 @@ export function ImageEditWorkspace({ kind }: { readonly kind: RasterEdit["kind"]
   }
 
   return (
-    <section className="workspace" aria-labelledby="image-edit-title" data-ready="false" ref={workspace}>
+    <section className={isGrayscale ? "workspace" : "workspace enhancement-workspace"} aria-labelledby="image-edit-title" data-ready="false" ref={workspace}>
       <div className="workspace-card">
         <h2 id="image-edit-title">{isGrayscale ? "Choisissez une image à convertir" : "Choisissez une image à améliorer"}</h2>
         <p className="workspace-intro">JPG, PNG ou WebP fixe · 25 Mo et 16 millions de pixels maximum.</p>
@@ -108,17 +112,20 @@ export function ImageEditWorkspace({ kind }: { readonly kind: RasterEdit["kind"]
           </label>
         </div>
         {file && !isGrayscale && (
-          <fieldset className="enhancement-settings" disabled={busy}>
-            <legend>Réglages de l’image</legend>
-            {controls.map(({ key, label }) => (
-              <label key={key} className="enhancement-setting">
-                <span>{label}</span>
-                <span aria-hidden="true">{settings[key]} %</span>
-                <input type="range" min="0" max="100" step="1" value={settings[key]} aria-valuetext={`${settings[key]} %`}
-                  onChange={(event) => updateSetting(key, event.currentTarget.valueAsNumber)} />
-              </label>
-            ))}
-          </fieldset>
+          <div className="enhancement-layout">
+            <EnhancementPreview file={file} settings={settings} />
+            <fieldset className="enhancement-settings" disabled={busy}>
+              <legend>Réglages de l’image</legend>
+              {controls.map(({ key, label }) => (
+                <label key={key} className="enhancement-setting">
+                  <span>{label}</span>
+                  <span aria-hidden="true">{settings[key]} %</span>
+                  <input type="range" min="0" max="100" step="1" value={settings[key]} aria-valuetext={`${settings[key]} %`}
+                    onChange={(event) => updateSetting(key, event.currentTarget.valueAsNumber)} />
+                </label>
+              ))}
+            </fieldset>
+          </div>
         )}
         {error && <p className="error-panel" role="alert">{error}</p>}
         <p className="status" role="status">{status}</p>
@@ -130,14 +137,18 @@ export function ImageEditWorkspace({ kind }: { readonly kind: RasterEdit["kind"]
         </div>
         {result && (
           <section className="image-conversion-result" aria-labelledby="enhance-result-title">
-            <h3 id="enhance-result-title">Comparer l’original et le résultat</h3>
-            <div className="enhancement-comparison" role="group" aria-label="Image à afficher">
-              <button type="button" className="cancel-button" aria-pressed={showOriginal} onClick={() => setShowOriginal(true)}>Avant</button>
-              <button type="button" className="cancel-button" aria-pressed={!showOriginal} onClick={() => setShowOriginal(false)}>Après</button>
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element -- Both images are local object URLs. */}
-            <img className="transparent-preview" src={showOriginal ? result.originalUrl : result.url}
-              alt={showOriginal ? "Image originale" : editedLabel} width={result.width} height={result.height} />
+            <h3 id="enhance-result-title">{isGrayscale ? "Comparer l’original et le résultat" : "Image prête à télécharger"}</h3>
+            {isGrayscale ? (
+              <>
+                <div className="enhancement-comparison" role="group" aria-label="Image à afficher">
+                  <button type="button" className="cancel-button" aria-pressed={showOriginal} onClick={() => setShowOriginal(true)}>Avant</button>
+                  <button type="button" className="cancel-button" aria-pressed={!showOriginal} onClick={() => setShowOriginal(false)}>Après</button>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- Both images are local object URLs. */}
+                <img className="transparent-preview" src={showOriginal ? result.originalUrl : result.url}
+                  alt={showOriginal ? "Image originale" : "Image en noir et blanc"} width={result.width} height={result.height} />
+              </>
+            ) : <p className="muted">{result.width} × {result.height} px</p>}
             <a className="download-button" href={result.url} download={result.name}>
               {isGrayscale ? "Télécharger l’image en noir et blanc" : "Télécharger l’image améliorée"}
             </a>

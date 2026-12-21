@@ -226,6 +226,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .enhancement-setting span:last-of-type { color: var(--muted); font-variant-numeric: tabular-nums; }
 .enhancement-comparison { display: flex; gap: .45rem; }
 .enhancement-comparison button[aria-pressed="true"] { background: var(--navy); color: var(--white); }
+.enhancement-workspace { max-width: 1080px; }
+.enhancement-layout { display: grid; align-items: start; gap: 1.25rem; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin-top: 1.25rem; }
+.enhancement-layout .enhancement-settings { margin: 0; }
+.live-enhancement-preview canvas { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; }
+@media (max-width: 680px) {
+  .enhancement-layout { grid-template-columns: minmax(0, 1fr); }
+  .live-enhancement-preview canvas { max-height: 230px; }
+}
 .image-conversion-result .transparent-preview {
   background-color: white;
   background-image: conic-gradient(#e4e9f1 25%, white 0 50%, #e4e9f1 0 75%, white 0);

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
-test("améliore le contraste et compare le PNG avec l’original sans envoi du fichier", async ({ page }) => {
+test("prévisualise le contraste en direct puis exporte le PNG sans envoi du fichier", async ({ page }) => {
   await page.goto("/fr/outils/ameliorer-image");
   const workspace = page.getByRole("region", { name: "Choisissez une image à améliorer" });
   await expect(workspace).toHaveAttribute("data-ready", "true");
@@ -26,12 +26,19 @@ test("améliore le contraste et compare le PNG avec l’original sans envoi du f
   await workspace.getByLabel("Choisir une image").setInputFiles({
     name: "essai.png", mimeType: "image/png", buffer: Buffer.from(original),
   });
+  const preview = workspace.getByRole("img", { name: "Image améliorée" });
+  await expect(preview).toBeVisible();
+  const darkPixel = () => preview.evaluate((element: HTMLCanvasElement) => element.getContext("2d")!.getImageData(20, 30, 1, 1).data[0]);
   await workspace.getByRole("slider", { name: "Contraste" }).press("End");
-  await workspace.getByRole("button", { name: "Appliquer les réglages" }).click();
-  await expect(workspace.getByRole("img", { name: "Image améliorée" })).toBeVisible();
+  await expect.poll(darkPixel).toBe(32);
+  await expect(workspace.getByRole("link", { name: "Télécharger l’image améliorée" })).toHaveCount(0);
   await workspace.getByRole("button", { name: "Avant" }).click();
-  await expect(workspace.getByRole("img", { name: "Image originale" })).toBeVisible();
+  const before = workspace.getByRole("img", { name: "Image originale" });
+  await expect.poll(() => before.evaluate((element: HTMLCanvasElement) =>
+    element.getContext("2d")!.getImageData(20, 30, 1, 1).data[0])).toBe(64);
   await workspace.getByRole("button", { name: "Après" }).click();
+  await expect.poll(darkPixel).toBe(32);
+  await workspace.getByRole("button", { name: "Appliquer les réglages" }).click();
   const pending = page.waitForEvent("download");
   await workspace.getByRole("link", { name: "Télécharger l’image améliorée" }).click();
   const download = await pending;

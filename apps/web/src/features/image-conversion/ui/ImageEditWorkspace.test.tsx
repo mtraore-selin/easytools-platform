@@ -5,6 +5,7 @@ import { editRasterImage } from "../infrastructure/edit-raster-image";
 import { ImageEditWorkspace } from "./ImageEditWorkspace";
 
 vi.mock("../infrastructure/edit-raster-image", () => ({ editRasterImage: vi.fn() }));
+vi.mock("./EnhancementPreview", () => ({ EnhancementPreview: () => null }));
 const file = new File(["image"], "photo.png", { type: "image/png" });
 const enhance = vi.mocked(editRasterImage);
 
@@ -13,12 +14,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("applique les réglages, compare les images et révoque les deux aperçus", async () => {
+it("applique les réglages à l’export puis révoque son URL au changement de fichier", async () => {
   enhance.mockResolvedValue({
     blob: new Blob([], { type: "image/png" }), original: file,
     name: "photo-amelioree.png", width: 120, height: 80,
   });
-  vi.spyOn(URL, "createObjectURL").mockReturnValueOnce("blob:apres").mockReturnValueOnce("blob:avant");
+  vi.spyOn(URL, "createObjectURL").mockReturnValueOnce("blob:apres");
   const revoke = vi.spyOn(URL, "revokeObjectURL");
   render(<ImageEditWorkspace kind="enhance" />);
   const user = userEvent.setup();
@@ -28,13 +29,8 @@ it("applique les réglages, compare les images et révoque les deux aperçus", a
   expect(await screen.findByRole("link", { name: "Télécharger l’image améliorée" }))
     .toHaveAttribute("download", "photo-amelioree.png");
   expect(enhance).toHaveBeenCalledWith(file, { kind: "enhance", settings: { sharpness: 35, contrast: 60 } }, expect.any(AbortSignal));
-  await user.click(screen.getByRole("button", { name: "Avant" }));
-  expect(screen.getByRole("img", { name: "Image originale" })).toHaveAttribute("src", "blob:avant");
-  await user.click(screen.getByRole("button", { name: "Après" }));
-  expect(screen.getByRole("img", { name: "Image améliorée" })).toHaveAttribute("src", "blob:apres");
   await user.upload(screen.getByLabelText("Changer d’image"), file);
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
-  expect(revoke).toHaveBeenCalledWith("blob:avant");
   expect(revoke).toHaveBeenCalledWith("blob:apres");
 });
 
