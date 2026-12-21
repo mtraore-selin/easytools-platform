@@ -1,6 +1,6 @@
 import { enhanceImageTool } from "@easytools/tool-manifest";
-import { identifyRasterFormat } from "../../image-conversion/domain/raster-format";
-import { decodeRasterImage } from "../../image-conversion/infrastructure/raster-image";
+import { identifyRasterFormat } from "../domain/raster-format";
+import { decodeRasterImage } from "./raster-image";
 
 const previewEdge = 720;
 

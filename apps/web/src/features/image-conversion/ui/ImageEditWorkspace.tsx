@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { rasterImageAccept } from "../../image-conversion/domain/raster-format";
+import { rasterImageAccept } from "../domain/raster-format";
 import { defaultEnhancement, type EnhancementSettings } from "../domain/enhance-pixels";
-import { enhanceImage } from "../infrastructure/enhance-image";
+import { editRasterImage, type RasterEdit } from "../infrastructure/edit-raster-image";
 import { EnhancementPreview } from "./EnhancementPreview";
 
 const controls = [
@@ -13,20 +13,23 @@ const controls = [
 
 interface Preview {
   readonly url: string;
+  readonly originalUrl?: string;
   readonly name: string;
   readonly width: number;
   readonly height: number;
 }
 
-export function EnhanceImageWorkspace() {
+export function ImageEditWorkspace({ kind }: { readonly kind: RasterEdit["kind"] }) {
   const [file, setFile] = useState<File | null>(null);
   const [settings, setSettings] = useState(defaultEnhancement);
   const [result, setResult] = useState<Preview | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const workspace = useRef<HTMLElement>(null);
   const active = useRef<AbortController | null>(null);
+  const isGrayscale = kind === "grayscale";
 
   useEffect(() => {
     workspace.current?.setAttribute("data-ready", "true");
@@ -37,6 +40,7 @@ export function EnhanceImageWorkspace() {
     if (!result) return;
     return () => {
       URL.revokeObjectURL(result.url);
+      if (result.originalUrl) URL.revokeObjectURL(result.originalUrl);
     };
   }, [result]);
 
@@ -69,13 +73,19 @@ export function EnhanceImageWorkspace() {
     setStatus("Retouche en cours…");
     setError("");
     try {
-      const { blob, name, width, height } = await enhanceImage(file, settings, controller.signal);
+      const edit = isGrayscale ? { kind } : { kind, settings };
+      const { blob, original, ...details } = await editRasterImage(file, edit, controller.signal);
       controller.signal.throwIfAborted();
-      setResult({ name, width, height, url: URL.createObjectURL(blob) });
+      setShowOriginal(false);
+      setResult({
+        ...details,
+        url: URL.createObjectURL(blob),
+        originalUrl: isGrayscale ? URL.createObjectURL(original) : undefined,
+      });
       setStatus("Image prête à télécharger.");
     } catch (reason) {
       setStatus(controller.signal.aborted ? "Retouche annulée." : "");
-      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Impossible d’améliorer cette image.");
+      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Impossible de traiter cette image.");
     } finally {
       active.current = null;
       setBusy(false);
@@ -83,9 +93,9 @@ export function EnhanceImageWorkspace() {
   }
 
   return (
-    <section className="workspace enhancement-workspace" aria-labelledby="enhance-image-title" data-ready="false" ref={workspace}>
+    <section className={isGrayscale ? "workspace" : "workspace enhancement-workspace"} aria-labelledby="image-edit-title" data-ready="false" ref={workspace}>
       <div className="workspace-card">
-        <h2 id="enhance-image-title">Choisissez une image à améliorer</h2>
+        <h2 id="image-edit-title">{isGrayscale ? "Choisissez une image à convertir" : "Choisissez une image à améliorer"}</h2>
         <p className="workspace-intro">JPG, PNG ou WebP fixe · 25 Mo et 16 millions de pixels maximum.</p>
         <div className={file ? "reorder-file" : "drop-zone"} onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
           event.preventDefault();
@@ -101,7 +111,7 @@ export function EnhanceImageWorkspace() {
               }} />
           </label>
         </div>
-        {file && (
+        {file && !isGrayscale && (
           <div className="enhancement-layout">
             <EnhancementPreview file={file} settings={settings} />
             <fieldset className="enhancement-settings" disabled={busy}>
@@ -120,15 +130,28 @@ export function EnhanceImageWorkspace() {
         {error && <p className="error-panel" role="alert">{error}</p>}
         <p className="status" role="status">{status}</p>
         <div className="primary-actions merge-actions">
-          <button type="button" className="merge-button" disabled={!file || busy || (!settings.sharpness && !settings.contrast)}
-            onClick={() => void apply()}>Appliquer les réglages</button>
+          <button type="button" className="merge-button"
+            disabled={!file || busy || (!isGrayscale && !settings.sharpness && !settings.contrast)}
+            onClick={() => void apply()}>{isGrayscale ? "Convertir en noir et blanc" : "Appliquer les réglages"}</button>
           {busy && <button className="cancel-button" type="button" onClick={() => active.current?.abort()}>Annuler</button>}
         </div>
         {result && (
           <section className="image-conversion-result" aria-labelledby="enhance-result-title">
-            <h3 id="enhance-result-title">Image prête à télécharger</h3>
-            <p className="muted">{result.width} × {result.height} px</p>
-            <a className="download-button" href={result.url} download={result.name}>Télécharger l’image améliorée</a>
+            <h3 id="enhance-result-title">{isGrayscale ? "Comparer l’original et le résultat" : "Image prête à télécharger"}</h3>
+            {isGrayscale ? (
+              <>
+                <div className="enhancement-comparison" role="group" aria-label="Image à afficher">
+                  <button type="button" className="cancel-button" aria-pressed={showOriginal} onClick={() => setShowOriginal(true)}>Avant</button>
+                  <button type="button" className="cancel-button" aria-pressed={!showOriginal} onClick={() => setShowOriginal(false)}>Après</button>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- Both images are local object URLs. */}
+                <img className="transparent-preview" src={showOriginal ? result.originalUrl : result.url}
+                  alt={showOriginal ? "Image originale" : "Image en noir et blanc"} width={result.width} height={result.height} />
+              </>
+            ) : <p className="muted">{result.width} × {result.height} px</p>}
+            <a className="download-button" href={result.url} download={result.name}>
+              {isGrayscale ? "Télécharger l’image en noir et blanc" : "Télécharger l’image améliorée"}
+            </a>
           </section>
         )}
       </div>

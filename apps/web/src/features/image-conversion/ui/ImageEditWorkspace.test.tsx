@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
-import { enhanceImage } from "../infrastructure/enhance-image";
-import { EnhanceImageWorkspace } from "./EnhanceImageWorkspace";
+import { editRasterImage } from "../infrastructure/edit-raster-image";
+import { ImageEditWorkspace } from "./ImageEditWorkspace";
 
-vi.mock("../infrastructure/enhance-image", () => ({ enhanceImage: vi.fn() }));
+vi.mock("../infrastructure/edit-raster-image", () => ({ editRasterImage: vi.fn() }));
 vi.mock("./EnhancementPreview", () => ({ EnhancementPreview: () => null }));
 const file = new File(["image"], "photo.png", { type: "image/png" });
-const enhance = vi.mocked(enhanceImage);
+const enhance = vi.mocked(editRasterImage);
 
 afterEach(() => {
   vi.resetAllMocks();
@@ -21,14 +21,14 @@ it("applique les réglages à l’export puis révoque son URL au changement de 
   });
   vi.spyOn(URL, "createObjectURL").mockReturnValueOnce("blob:apres");
   const revoke = vi.spyOn(URL, "revokeObjectURL");
-  render(<EnhanceImageWorkspace />);
+  render(<ImageEditWorkspace kind="enhance" />);
   const user = userEvent.setup();
   await user.upload(screen.getByLabelText("Choisir une image"), file);
   fireEvent.change(screen.getByRole("slider", { name: "Contraste" }), { target: { value: "60" } });
   await user.click(screen.getByRole("button", { name: "Appliquer les réglages" }));
   expect(await screen.findByRole("link", { name: "Télécharger l’image améliorée" }))
     .toHaveAttribute("download", "photo-amelioree.png");
-  expect(enhance).toHaveBeenCalledWith(file, { sharpness: 35, contrast: 60 }, expect.any(AbortSignal));
+  expect(enhance).toHaveBeenCalledWith(file, { kind: "enhance", settings: { sharpness: 35, contrast: 60 } }, expect.any(AbortSignal));
   await user.upload(screen.getByLabelText("Changer d’image"), file);
   expect(screen.queryByRole("link")).not.toBeInTheDocument();
   expect(revoke).toHaveBeenCalledWith("blob:apres");
@@ -36,7 +36,7 @@ it("applique les réglages à l’export puis révoque son URL au changement de 
 
 it("refuse plusieurs images et garde la sélection après une erreur", async () => {
   enhance.mockRejectedValue(new Error("Image illisible."));
-  render(<EnhanceImageWorkspace />);
+  render(<ImageEditWorkspace kind="enhance" />);
   const zone = screen.getByText("Déposez une image ici").parentElement!;
   fireEvent.drop(zone, { dataTransfer: { files: [file, file] } });
   expect(screen.getByRole("alert")).toHaveTextContent("une seule image");
@@ -50,7 +50,7 @@ it("refuse plusieurs images et garde la sélection après une erreur", async () 
 it("annule une retouche sans perdre l’image chargée", async () => {
   enhance.mockImplementation((_file, _settings, signal) =>
     new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true })));
-  render(<EnhanceImageWorkspace />);
+  render(<ImageEditWorkspace kind="enhance" />);
   const user = userEvent.setup();
   await user.upload(screen.getByLabelText("Choisir une image"), file);
   const action = screen.getByRole("button", { name: "Appliquer les réglages" });
