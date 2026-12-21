@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EnhanceImageWorkspace } from "../../../../features/enhance-image/ui/EnhanceImageWorkspace";
+import { ImageEditWorkspace } from "../../../../features/image-conversion/ui/ImageEditWorkspace";
 
 export const metadata: Metadata = {
   title: { absolute: "Améliorer une image · EasyImage" },
@@ -16,7 +16,7 @@ export default function EnhanceImagePage() {
           La retouche se fait dans votre navigateur.
         </p>
       </section>
-      <EnhanceImageWorkspace />
+      <ImageEditWorkspace kind="enhance" />
     </main>
   );
 }

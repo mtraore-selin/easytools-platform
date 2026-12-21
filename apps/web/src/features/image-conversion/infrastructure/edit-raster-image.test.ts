@@ -1,14 +1,15 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { decodeRasterImage } from "../../image-conversion/infrastructure/raster-image";
+import { decodeRasterImage } from "./raster-image";
 import { defaultEnhancement } from "../domain/enhance-pixels";
-import { enhanceImage } from "./enhance-image";
+import { editRasterImage, type RasterEdit } from "./edit-raster-image";
 
-vi.mock("../../image-conversion/infrastructure/raster-image", () => ({
+vi.mock("./raster-image", () => ({
   assertSize: vi.fn(),
   decodeRasterImage: vi.fn(),
 }));
 
 const file = new File([Uint8Array.of(255, 216)], "photo.jpg");
+const enhancement: RasterEdit = { kind: "enhance", settings: defaultEnhancement };
 
 function installWorker() {
   const close = vi.fn();
@@ -28,9 +29,9 @@ afterEach(() => {
 
 it("transfère le bitmap et termine le worker à la réception du résultat", async () => {
   const { bitmap, close, worker, terminate, postMessage } = installWorker();
-  const result = enhanceImage(file, defaultEnhancement, new AbortController().signal);
+  const result = editRasterImage(file, enhancement, new AbortController().signal);
   await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(
-    { bitmap, format: "jpg", settings: defaultEnhancement }, [bitmap],
+    { bitmap, format: "jpg", edit: enhancement }, [bitmap],
   ));
   const blob = new Blob([], { type: "image/jpeg" });
   worker.dispatchEvent(new MessageEvent("message", { data: { type: "complete", blob, width: 120, height: 80 } }));
@@ -42,7 +43,7 @@ it("transfère le bitmap et termine le worker à la réception du résultat", as
 it("termine le worker et ferme l’image quand la retouche est annulée", async () => {
   const { close, terminate, postMessage } = installWorker();
   const controller = new AbortController();
-  const result = enhanceImage(file, defaultEnhancement, controller.signal);
+  const result = editRasterImage(file, { kind: "grayscale" }, controller.signal);
   const assertion = expect(result).rejects.toMatchObject({ name: "AbortError" });
   await vi.waitFor(() => expect(postMessage).toHaveBeenCalledOnce());
   controller.abort();
