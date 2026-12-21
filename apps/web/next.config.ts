@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
     }, {
       source: "/ocr/v7/worker.min.js",
       headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
+    }, {
+      source: "/heic/convert.worker.js",
+      headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
     }];
   },
 };

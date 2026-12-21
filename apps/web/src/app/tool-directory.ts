@@ -1,0 +1,80 @@
+import {
+  comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
+  heicToJpgTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pngToJpgTool, protectPdfTool,
+  redactPdfTool, removePdfTool, reorderPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, tools,
+  watermarkPdfTool, type ToolManifestEntry,
+} from "@easytools/tool-manifest";
+
+type Category = ToolManifestEntry["category"];
+
+interface ToolLink {
+  readonly tool: ToolManifestEntry;
+  readonly label: string;
+  readonly shortcut?: string;
+}
+
+interface ToolModule {
+  readonly name: string;
+  readonly path: string;
+  readonly title: string;
+  readonly description: string;
+  readonly groups: readonly { readonly title: string; readonly items: readonly ToolLink[] }[];
+}
+
+export const toolModules: Record<Category, ToolModule> = {
+  pdf: {
+    name: "EasyPDF",
+    path: "/fr/pdf",
+    title: "Outils PDF",
+    description: "Fusionnez, modifiez, signez et compressez vos documents PDF.",
+    groups: [
+      { title: "Organiser les pages", items: [
+        { tool: mergePdfTool, label: "Fusionner des PDF", shortcut: "Fusionner" },
+        { tool: splitPdfTool, label: "Diviser un PDF" },
+        { tool: extractPdfTool, label: "Extraire des pages" },
+        { tool: removePdfTool, label: "Supprimer des pages" },
+        { tool: reorderPdfTool, label: "Réorganiser les pages" },
+        { tool: rotatePdfTool, label: "Faire pivoter les pages" },
+      ] },
+      { title: "Annoter et signer", items: [
+        { tool: signPdfTool, label: "Signer un PDF", shortcut: "Signer" },
+        { tool: watermarkPdfTool, label: "Ajouter un filigrane" },
+        { tool: numberPdfTool, label: "Numéroter les pages" },
+      ] },
+      { title: "Optimiser et sécuriser", items: [
+        { tool: compressPdfTool, label: "Compresser un PDF", shortcut: "Compresser" },
+        { tool: protectPdfTool, label: "Protéger par mot de passe" },
+        { tool: redactPdfTool, label: "Caviarder un PDF" },
+        { tool: comparePdfTool, label: "Comparer deux PDF" },
+      ] },
+      { title: "Récupérer le contenu", items: [
+        { tool: extractPdfImagesTool, label: "Extraire les images d’un PDF" },
+        { tool: extractPdfTextTool, label: "Extraire le texte d’un PDF" },
+        { tool: ocrPdfTool, label: "Reconnaître le texte d’un scan" },
+      ] },
+    ],
+  },
+  image: {
+    name: "EasyImage",
+    path: "/fr/images",
+    title: "Outils image",
+    description: "Convertissez vos photos et vos images entre JPG, PNG et HEIC.",
+    groups: [
+      { title: "Convertir une image", items: [
+        { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },
+        { tool: pngToJpgTool, label: "Convertir un PNG en JPG", shortcut: "PNG en JPG" },
+        { tool: heicToJpgTool, label: "Convertir un HEIC en JPG", shortcut: "HEIC en JPG" },
+      ] },
+    ],
+  },
+};
+
+export function getModuleCategory(pathname: string): Category | undefined {
+  if (pathname === toolModules.pdf.path) return "pdf";
+  if (pathname === toolModules.image.path) return "image";
+  return tools.find((tool) => tool.path === pathname)?.category;
+}
+
+export function getToolShortcuts(toolModule: ToolModule) {
+  return toolModule.groups.flatMap(({ items }) => items.filter(({ shortcut }) => shortcut));
+}

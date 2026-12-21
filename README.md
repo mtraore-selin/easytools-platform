@@ -15,7 +15,7 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Ouvrir l’un des outils :
+Ouvrir [l’accueil EasyTools](http://localhost:3000), le [catalogue PDF](http://localhost:3000/fr/pdf) ou le [catalogue image](http://localhost:3000/fr/images).
 
 - Fusionner : <http://localhost:3000/fr/outils/fusionner-pdf>
 - Diviser : <http://localhost:3000/fr/outils/diviser-pdf>
@@ -42,6 +42,9 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 
 - Convertir un JPG en PNG : <http://localhost:3000/fr/outils/jpg-en-png>
 - Convertir un PNG en JPG : <http://localhost:3000/fr/outils/png-en-jpg>
+- Convertir un HEIC en JPG : <http://localhost:3000/fr/outils/heic-en-jpg>
+
+La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence](apps/web/public/licenses/libheif-js-1.23.7.txt)
 
 ## Vérification
 
