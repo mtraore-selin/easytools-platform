@@ -49,6 +49,9 @@ const nextConfig: NextConfig = {
     }, {
       source: "/heic/convert.worker.js",
       headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
+    }, {
+      source: "/background-removal/remove.worker.mjs",
+      headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
     }];
   },
 };

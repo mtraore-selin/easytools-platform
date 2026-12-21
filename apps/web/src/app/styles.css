@@ -218,6 +218,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .resize-dimensions p { margin: 0 0 .75rem; }
 .resize-fields { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .resize-fields .sign-name { align-items: stretch; display: grid; }
+.image-conversion-result .transparent-preview {
+  background-color: white;
+  background-image: conic-gradient(#e4e9f1 25%, white 0 50%, #e4e9f1 0 75%, white 0);
+  background-size: 24px 24px;
+}
 .remove-selection-label { display: block; font-weight: 750; margin-bottom: .35rem; }
 .remove-selection-input { border: 1px solid #aeb8cc; border-radius: 8px; color: var(--ink); min-height: 44px; padding: .55rem; width: 100%; }
 .remove-selection-input[aria-invalid="true"] { border-color: var(--accent-dark); }

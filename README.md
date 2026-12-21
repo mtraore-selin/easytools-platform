@@ -49,10 +49,13 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Convertir des images en PDF : <http://localhost:3000/fr/outils/images-en-pdf>
 - Compresser une image : <http://localhost:3000/fr/outils/compresser-image>
 - Redimensionner une image : <http://localhost:3000/fr/outils/redimensionner-image>
+- Supprimer l’arrière-plan : <http://localhost:3000/fr/outils/supprimer-arriere-plan>
 
 La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence](apps/web/public/licenses/libheif-js-1.23.7.txt)
 
 Les exports de pages PDF en ZIP utilisent fflate. [Licence MIT](apps/web/public/licenses/fflate-0.8.4.txt)
+
+Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx) avec ONNX Runtime Web 1.31.1. Le modèle et le moteur sont servis par l’application au premier détourage. [Licence U²-Net](apps/web/public/licenses/u2netp.txt) · [Licence ONNX Runtime](apps/web/public/licenses/onnxruntime-web.txt) · [Notices tierces](apps/web/public/licenses/onnxruntime-third-party.txt)
 
 ## Vérification
 

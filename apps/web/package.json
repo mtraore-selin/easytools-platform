@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/prepare-ocr-assets.mjs && node scripts/prepare-heic-assets.mjs && next dev",
-    "build": "node scripts/prepare-ocr-assets.mjs && node scripts/prepare-heic-assets.mjs && next build",
+    "dev": "node scripts/prepare-ocr-assets.mjs && node scripts/prepare-heic-assets.mjs && node scripts/prepare-background-assets.mjs && next dev",
+    "build": "node scripts/prepare-ocr-assets.mjs && node scripts/prepare-heic-assets.mjs && node scripts/prepare-background-assets.mjs && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
@@ -21,6 +21,7 @@
     "fflate": "0.8.4",
     "libheif-js": "1.23.7",
     "next": "16.5.3",
+    "onnxruntime-web": "1.31.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
