@@ -371,11 +371,24 @@ export const resizeImageTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const removeImageBackgroundTool = {
+  id: "remove-image-background",
+  category: "image",
+  path: "/fr/outils/supprimer-arriere-plan",
+  executionMode: "local",
+  acceptedMimeTypes: compressImageTool.acceptedMimeTypes,
+  limits: jpgToPngTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.removeImageBackground.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
-  svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool,
+  svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

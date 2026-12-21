@@ -9,4 +9,5 @@ minimumReleaseAgeExclude:
 
 allowBuilds:
   esbuild: true
+  protobufjs: false
   tesseract.js: false

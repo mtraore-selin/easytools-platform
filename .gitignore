@@ -6,6 +6,7 @@ playwright-report/
 test-results/
 apps/web/public/ocr/
 apps/web/public/heic/libheif/
+apps/web/public/background-removal/runtime/
 .DS_Store
 *.log
 *.tsbuildinfo
