@@ -306,10 +306,23 @@ export const webpToPngTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const svgToPngTool = {
+  id: "svg-to-png",
+  category: "image",
+  path: "/fr/outils/svg-en-png",
+  executionMode: "local",
+  acceptedMimeTypes: ["image/svg+xml"],
+  limits: { ...jpgToPngTool.limits, maxFileBytes: 2 * 1024 * 1024, maxTotalBytes: 2 * 1024 * 1024 },
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.svgToPng.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
-  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
+  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool, svgToPngTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
