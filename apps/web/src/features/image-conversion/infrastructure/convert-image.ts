@@ -1,8 +1,9 @@
 import { jpgToPngTool } from "@easytools/tool-manifest";
 
-import { imageFormats, type ImageFormat } from "../domain/image-formats";
+import { imageFormats, imageTargets, type ImageFormat } from "../domain/image-formats";
 import { readJpegDimensions } from "../domain/jpeg-dimensions";
 import { readPngDimensions } from "../domain/png-dimensions";
+import { readWebpDimensions, webpHeaderBytes } from "../domain/webp-dimensions";
 import { convertHeicInWorker } from "./convert-heic-in-worker";
 
 const { maxFileBytes, maxPixels } = jpgToPngTool.limits;
@@ -15,13 +16,19 @@ function assertSize(width: number, height: number): void {
   }
 }
 
+async function readDimensions(file: File, source: Exclude<ImageFormat, "heic">) {
+  if (source === "webp") {
+    return readWebpDimensions(new Uint8Array(await file.slice(0, webpHeaderBytes).arrayBuffer()), file.size);
+  }
+  if (source === "png") return readPngDimensions(new Uint8Array(await file.slice(0, 33).arrayBuffer()));
+  return readJpegDimensions(new Uint8Array(await file.arrayBuffer()));
+}
+
 export async function convertImage(file: File, source: ImageFormat, signal: AbortSignal) {
   signal.throwIfAborted();
   if (file.size > maxFileBytes) throw new Error("L’image dépasse la limite de 25 Mo.");
   if (source === "heic") return convertHeicInWorker(file, { maxEdge, maxPixels, sizeError }, signal);
-  const { width, height } = source === "png"
-    ? readPngDimensions(new Uint8Array(await file.slice(0, 33).arrayBuffer()))
-    : readJpegDimensions(new Uint8Array(await file.arrayBuffer()));
+  const { width, height } = await readDimensions(file, source);
   signal.throwIfAborted();
   assertSize(width, height);
 
@@ -34,9 +41,9 @@ export async function convertImage(file: File, source: ImageFormat, signal: Abor
     assertSize(bitmap.width, bitmap.height);
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
-    const context = canvas.getContext("2d", { alpha: false });
+    const context = canvas.getContext("2d", { alpha: source === "webp" });
     if (!context) throw new Error("Impossible de convertir l’image dans ce navigateur.");
-    const target = source === "png" ? imageFormats.jpg : imageFormats.png;
+    const target = imageFormats[imageTargets[source]];
     if (source === "png") {
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);

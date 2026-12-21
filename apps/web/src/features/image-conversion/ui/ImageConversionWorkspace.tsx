@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { imageFormats, type ImageFormat } from "../domain/image-formats";
+import { imageFormats, imageTargets, type ImageFormat } from "../domain/image-formats";
 import { convertImage } from "../infrastructure/convert-image";
 
 interface Conversion {
@@ -13,7 +13,7 @@ interface Conversion {
 }
 
 export function ImageConversionWorkspace({ sourceFormat }: { readonly sourceFormat: ImageFormat }) {
-  const targetFormat = sourceFormat === "jpg" ? "png" : "jpg";
+  const targetFormat = imageTargets[sourceFormat];
   const sourceType = imageFormats[sourceFormat];
   const targetLabel = imageFormats[targetFormat].label;
   const [file, setFile] = useState<File | null>(null);

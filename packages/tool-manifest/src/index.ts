@@ -293,10 +293,23 @@ export const heicToJpgTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const webpToPngTool = {
+  id: "webp-to-png",
+  category: "image",
+  path: "/fr/outils/webp-en-png",
+  executionMode: "local",
+  acceptedMimeTypes: ["image/webp"],
+  limits: jpgToPngTool.limits,
+  privacy: {
+    uploadsFiles: false,
+    messageKey: "tools.webpToPng.privacy.local",
+  },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
-  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool,
+  comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

@@ -2,7 +2,7 @@ import {
   comparePdfTool, compressPdfTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   heicToJpgTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pngToJpgTool, protectPdfTool,
   redactPdfTool, removePdfTool, reorderPdfTool, rotatePdfTool, signPdfTool, splitPdfTool, tools,
-  watermarkPdfTool, type ToolManifestEntry,
+  watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
 
 type Category = ToolManifestEntry["category"];
@@ -58,12 +58,13 @@ export const toolModules: Record<Category, ToolModule> = {
     name: "EasyImage",
     path: "/fr/images",
     title: "Outils image",
-    description: "Convertissez vos photos et vos images entre JPG, PNG et HEIC.",
+    description: "Convertissez vos photos et vos images JPG, PNG, HEIC ou WebP.",
     groups: [
       { title: "Convertir une image", items: [
         { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },
         { tool: pngToJpgTool, label: "Convertir un PNG en JPG", shortcut: "PNG en JPG" },
         { tool: heicToJpgTool, label: "Convertir un HEIC en JPG", shortcut: "HEIC en JPG" },
+        { tool: webpToPngTool, label: "Convertir un WebP en PNG" },
       ] },
     ],
   },

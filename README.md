@@ -43,6 +43,7 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Convertir un JPG en PNG : <http://localhost:3000/fr/outils/jpg-en-png>
 - Convertir un PNG en JPG : <http://localhost:3000/fr/outils/png-en-jpg>
 - Convertir un HEIC en JPG : <http://localhost:3000/fr/outils/heic-en-jpg>
+- Convertir un WebP en PNG : <http://localhost:3000/fr/outils/webp-en-png>
 
 La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence](apps/web/public/licenses/libheif-js-1.23.7.txt)
 
