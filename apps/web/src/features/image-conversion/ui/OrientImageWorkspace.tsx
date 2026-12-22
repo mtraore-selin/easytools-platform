@@ -1,20 +1,13 @@
 "use client";
 
-import { orientImageTool } from "@easytools/tool-manifest";
 import { useEffect, useRef, useState } from "react";
 import { imageFormats } from "../domain/image-formats";
-import { identifyRasterFormat, rasterImageAccept, type RasterFormat } from "../domain/raster-format";
 import { drawOrientedImage, initialOrientation, orientedSize, rotateImage, type ImageOrientation } from "../infrastructure/image-orientation";
-import { decodeRasterImage, encodeCanvasImage } from "../infrastructure/raster-image";
+import { encodeCanvasImage } from "../infrastructure/raster-image";
 
-interface LoadedImage {
-  readonly file: File;
-  readonly bitmap: ImageBitmap;
-  readonly format: RasterFormat;
-  readonly signal: AbortSignal;
-}
+import { RasterImageWorkspace, type LoadedRasterImage } from "./RasterImageWorkspace";
 
-function OrientationEditor({ file, bitmap, format, signal }: LoadedImage) {
+function OrientationEditor({ file, bitmap, format, signal }: LoadedRasterImage) {
   const [orientation, setOrientation] = useState(initialOrientation);
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -102,74 +95,5 @@ function OrientationEditor({ file, bitmap, format, signal }: LoadedImage) {
 }
 
 export function OrientImageWorkspace() {
-  const [file, setFile] = useState<File | null>(null);
-  const [image, setImage] = useState<LoadedImage | null>(null);
-  const [error, setError] = useState("");
-  const workspace = useRef<HTMLElement>(null);
-
-  useEffect(() => { workspace.current?.setAttribute("data-ready", "true"); }, []);
-
-  useEffect(() => {
-    if (!file) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    let bitmap: ImageBitmap | undefined;
-    void (async () => {
-      try {
-        const format = await identifyRasterFormat(file);
-        const decoded = await decodeRasterImage(file, format, signal);
-        if (signal.aborted) {
-          decoded.close();
-          return;
-        }
-        bitmap = decoded;
-        setImage({ file, format, bitmap, signal });
-      } catch (reason) {
-        if (!signal.aborted) setError(reason instanceof Error ? reason.message : "Impossible de lire l’image.");
-      }
-    })();
-
-    return () => {
-      controller.abort();
-      bitmap?.close();
-    };
-  }, [file]);
-
-  function choose(files: FileList | null) {
-    if (!files?.length) return;
-    if (files.length > 1 || files[0].size > orientImageTool.limits.maxFileBytes) {
-      setError(files.length > 1 ? "Choisissez une seule image à la fois." : "L’image dépasse la limite de 25 Mo.");
-      return;
-    }
-    setError("");
-    if (files[0] !== file) {
-      setImage(null);
-      setFile(files[0]);
-    }
-  }
-
-  return (
-    <section className="workspace enhancement-workspace" aria-labelledby="orient-image-title" data-ready="false" ref={workspace}>
-      <div className="workspace-card">
-        <h2 id="orient-image-title">Choisissez une image à orienter</h2>
-        <p className="workspace-intro">JPG, PNG ou WebP fixe · 25 Mo et 16 millions de pixels maximum</p>
-        <div className={file ? "reorder-file" : "drop-zone"} onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
-          event.preventDefault();
-          choose(event.dataTransfer.files);
-        }}>
-          {file ? <p className="loaded-document">{file.name}</p> : <p>Déposez une image ici</p>}
-          <label className="file-button">
-            {file ? "Changer d’image" : "Choisir une image"}
-            <input className="sr-only" type="file" accept={rasterImageAccept} onChange={(event) => {
-              choose(event.currentTarget.files);
-              event.currentTarget.value = "";
-            }} />
-          </label>
-        </div>
-        {error && <p className="error-panel" role="alert">{error}</p>}
-        {file && !image && !error && <p className="status" role="status">Chargement de l’image…</p>}
-        {image && <OrientationEditor {...image} />}
-      </div>
-    </section>
-  );
+  return <RasterImageWorkspace title="Choisissez une image à orienter" Editor={OrientationEditor} />;
 }

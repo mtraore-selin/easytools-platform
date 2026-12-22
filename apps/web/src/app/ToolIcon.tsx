@@ -8,6 +8,7 @@ const icons: Record<string, string> = {
   "enhance-image": "M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z",
   "grayscale-image": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0v18m0-4 5-5m-5 0 4-4",
   "orient-image": "M5 10a7 7 0 1 1 7 9M5 5v5h5",
+  "watermark-image": "M12 3c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12Z",
   "images-to-pdf": "M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10l-7-7Zm0 0v7h7M8 16h8m-8 3h5",
   "merge-pdf": "M4 5h6v6H4zm10 0h6v6h-6zM7 11v4h10v-4m-5 4v5m-3-3 3 3 3-3",
   "split-pdf": "M9 4h6v5H9zm3 5v4m-5 3v-3h10v3m-7 1H4v4h6zm10 0h-6v4h6z",

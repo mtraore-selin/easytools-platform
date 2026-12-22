@@ -11,6 +11,7 @@ const aliases: Record<string, string> = {
   "remove-image-background": "détourer photo fond transparent",
   "grayscale-image": "gris niveaux de gris",
   "enhance-image": "netteté contraste",
+  "watermark-image": "copyright texte mention",
   "merge-pdf": "assembler joindre combiner",
   "split-pdf": "séparer scinder",
   "redact-pdf": "masquer anonymiser",

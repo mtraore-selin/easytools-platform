@@ -5,7 +5,7 @@ import {
   pngToJpgTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removePdfTool, reorderPdfTool, resizeImageTool, rotatePdfTool, signPdfTool,
   splitPdfTool, svgToPngTool, tools,
-  watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
+  watermarkImageTool, watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
 
 type Category = ToolManifestEntry["category"];
@@ -72,6 +72,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: enhanceImageTool, label: "Améliorer une image" },
         { tool: grayscaleImageTool, label: "Convertir une image en noir et blanc" },
         { tool: orientImageTool, label: "Pivoter ou retourner une image" },
+        { tool: watermarkImageTool, label: "Ajouter un filigrane à une image" },
       ] },
       { title: "Convertir une image", items: [
         { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },

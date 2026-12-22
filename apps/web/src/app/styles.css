@@ -338,6 +338,9 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .enhancement-workspace { max-width: 1080px; }
 .enhancement-layout { display: grid; align-items: start; gap: 1.25rem; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin-top: 1.25rem; }
 .enhancement-layout .enhancement-settings { margin: 0; }
+.image-watermark-settings { display: grid; gap: .75rem; }
+.image-watermark-actions { margin-top: 1rem; }
+.image-watermark-preview canvas { max-height: min(42vh, 360px); object-fit: contain; }
 .live-enhancement-preview canvas { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; }
 .crop-layout p { margin: 0 0 .65rem; }
 .crop-preview { position: relative; width: fit-content; max-width: 100%; overflow: hidden; border-radius: 8px; cursor: crosshair; touch-action: none; user-select: none; }

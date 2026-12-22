@@ -443,12 +443,22 @@ export const imageToWebpTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.imageToWebp.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const watermarkImageTool = {
+  id: "watermark-image",
+  category: "image",
+  path: "/fr/outils/ajouter-filigrane-image",
+  executionMode: "local",
+  acceptedMimeTypes: enhanceImageTool.acceptedMimeTypes,
+  limits: enhanceImageTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.watermarkImage.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
-  enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool,
+  enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
