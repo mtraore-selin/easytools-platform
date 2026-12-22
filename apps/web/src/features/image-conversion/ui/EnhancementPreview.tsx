@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { enhancePixels, type EnhancementSettings } from "../domain/enhance-pixels";
-import { prepareEnhancementPreview } from "../infrastructure/prepare-enhancement-preview";
+import { prepareRasterPreview } from "../infrastructure/prepare-raster-preview";
 
 export function EnhancementPreview({ file, settings }: { readonly file: File; readonly settings: EnhancementSettings }) {
   const [loaded, setLoaded] = useState<{ file: File; pixels: ImageData } | null>(null);
@@ -15,7 +15,7 @@ export function EnhancementPreview({ file, settings }: { readonly file: File; re
 
   useEffect(() => {
     const controller = new AbortController();
-    void prepareEnhancementPreview(file, controller.signal).then((image) => {
+    void prepareRasterPreview(file, controller.signal).then((image) => {
       if (!controller.signal.aborted) setLoaded({ file, pixels: image });
     }).catch((reason) => {
       if (!controller.signal.aborted) {

@@ -12,6 +12,7 @@ const aliases: Record<string, string> = {
   "grayscale-image": "gris niveaux de gris",
   "enhance-image": "netteté contraste",
   "watermark-image": "copyright texte mention",
+  "compare-images": "avant après différence retouche",
   "merge-pdf": "assembler joindre combiner",
   "split-pdf": "séparer scinder",
   "redact-pdf": "masquer anonymiser",
