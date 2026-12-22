@@ -1,4 +1,7 @@
+import { tools } from "@easytools/tool-manifest";
 import { expect, test } from "@playwright/test";
+
+const imageToolCount = tools.filter((tool) => tool.category === "image").length;
 
 test("garde le dépôt visible et permet de choisir un outil au clavier", async ({ page }, testInfo) => {
   const width = testInfo.project.name === "mobile" ? 390 : 1440;
@@ -60,7 +63,20 @@ test("ouvre le catalogue du module depuis l’en-tête et retrouve ses outils", 
   await expect(image).toHaveAttribute("aria-current", "page");
   await expect(pdf).not.toHaveAttribute("aria-current");
   const catalog = page.getByRole("main");
-  await expect(catalog.getByRole("link")).toHaveCount(11);
+  await expect(catalog.getByRole("link")).toHaveCount(imageToolCount);
+  const adjust = catalog.getByRole("region", { name: "Ajuster une image" });
+  const convert = catalog.getByRole("region", { name: "Convertir une image" });
+  const adjustBox = (await adjust.boundingBox())!;
+  const convertBox = (await convert.boundingBox())!;
+  if (testInfo.project.name === "mobile") {
+    expect(convertBox.y).toBeGreaterThanOrEqual(adjustBox.y + adjustBox.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  } else {
+    expect(convertBox.x).toBeGreaterThanOrEqual(adjustBox.x + adjustBox.width);
+    expect(convertBox.y).toBe(adjustBox.y);
+  }
+  await expect(catalog.getByRole("link", { name: "Recadrer une image" }))
+    .toHaveAttribute("href", "/fr/outils/recadrer-image");
   await expect(catalog.getByRole("link", { name: "Supprimer l’arrière-plan d’une image" }))
     .toHaveAttribute("href", "/fr/outils/supprimer-arriere-plan");
   await catalog.getByRole("link", { name: "Convertir un HEIC en JPG" }).click();
@@ -70,7 +86,8 @@ test("ouvre le catalogue du module depuis l’en-tête et retrouve ses outils", 
   await expect(imageTools).toBeInViewport({ ratio: 1 });
   await imageTools.click();
   const directory = page.locator("#tool-directory");
-  await expect(directory.getByRole("link")).toHaveCount(11);
+  await expect(directory.getByRole("link")).toHaveCount(imageToolCount);
+  await expect(directory.getByRole("link", { name: "Recadrer une image" })).toBeVisible();
   await expect(directory.getByRole("link", { name: "Convertir un HEIC en JPG" })).toHaveAttribute("aria-current", "page");
   await expect(directory.getByRole("link", { name: "Fusionner des PDF" })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
