@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DirectoryHeading } from "./DirectoryHeading";
 import { ToolDiscovery } from "./ToolDiscovery";
 import { ToolIcon } from "./ToolIcon";
 import { getToolShortcuts, toolModules } from "./tool-directory";
@@ -6,10 +7,7 @@ import { getToolShortcuts, toolModules } from "./tool-directory";
 export default function HomePage() {
   return (
     <main id="contenu" className="directory-page tool-catalog tools-home">
-      <header className="directory-heading">
-        <h1>Que voulez-vous faire&nbsp;?</h1>
-        <p>Modifiez vos PDF et vos images directement dans votre navigateur.</p>
-      </header>
+      <DirectoryHeading title="Que voulez-vous faire ?" description="Modifiez vos PDF et vos images directement dans votre navigateur." />
       <ToolDiscovery>
         <div className="module-grid">
           {(["pdf", "image"] as const).map((id) => {
@@ -20,8 +18,9 @@ export default function HomePage() {
             return (
               <section className={`module-card module-tint--${id}`} aria-labelledby={`module-${id}`} key={id}>
                 <div className="module-card-heading">
+                  <ToolIcon toolId={`catalog-${id}`} category={id} />
                   <h2 id={`module-${id}`}>{toolModule.title}</h2>
-                  <p>{toolModule.description}</p>
+                  <p>{id === "pdf" ? "Fusionnez, signez et compressez vos PDF." : "Retouchez et convertissez vos images."}</p>
                 </div>
                 <ul className="directory-links">
                   {shortcuts.map(({ tool, label }) => (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DirectoryHeading } from "./DirectoryHeading";
 import { ToolDiscovery } from "./ToolDiscovery";
 import { ToolIcon } from "./ToolIcon";
 import { toolModules } from "./tool-directory";
@@ -8,16 +9,13 @@ export function ToolCatalog({ category }: { readonly category: keyof typeof tool
 
   return (
     <main id="contenu" className="directory-page tool-catalog">
-      <header className="directory-heading">
-        <h1>{toolModule.title}</h1>
-        <p>{toolModule.description}</p>
-      </header>
+      <DirectoryHeading title={toolModule.title} description={toolModule.description} category={category} />
       <ToolDiscovery category={category}>
         <div className="catalog-grid">
           {toolModule.groups.map(({ title, items }, index) => (
-            <section className={`module-card module-tint--${category}`} aria-labelledby={`catalog-group-${index}`} key={title}>
-              <h2 className="module-card-heading" id={`catalog-group-${index}`}>{title}</h2>
-              <ul className="directory-links">
+            <section className={`catalog-section module-tint--${category}`} aria-labelledby={`catalog-group-${index}`} key={title}>
+              <h2 id={`catalog-group-${index}`}>{title}</h2>
+              <ul className="catalog-tiles">
                 {items.map(({ tool, label }) => (
                   <li key={tool.id}>
                     <Link href={tool.path} prefetch={false}>

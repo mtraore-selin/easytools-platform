@@ -1,4 +1,6 @@
 const icons: Record<string, string> = {
+  "catalog-pdf": "M5 3h8l6 6v12H5zM13 3v6h6M8 13h8m-8 4h6",
+  "catalog-image": "M3 5h18v14H3zM6 17l5-6 3 3 2-2 3 4m-3-7h.01",
   "compress-image": "M4 4l5 5m0-4v4H5m15 11-5-5m0 4v-4h4M15 5v4h4M9 19v-4H5",
   "resize-image": "M9 9 4 4m0 5V4h5m6 11 5 5m0-5v5h-5M9 15h6V9",
   "crop-image": "M7 3v14h14M3 7h14v14",
@@ -14,6 +16,16 @@ const icons: Record<string, string> = {
   "protect-pdf": "M6 10h12v10H6zm2 0V7a4 4 0 0 1 8 0v3m-4 4v2",
   "ocr-pdf": "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m3-6h10m-5 0v7",
   "redact-pdf": "M5 5h14v14H5zM8 10h8v4H8z",
+  "extract-pdf-pages": "M3 4h9v16H3zM10 12h11m-4-4 4 4-4 4",
+  "remove-pdf-pages": "M4 3h10v18H4zM10 12h11",
+  "reorder-pdf-pages": "M4 6h9M4 12h9M4 18h9m5-14v16m-3-13 3-3 3 3m-6 10 3 3 3-3",
+  "rotate-pdf-pages": "M5 8a8 8 0 1 1-1 7M5 3v5h5m-1 3h6v6H9z",
+  "watermark-pdf": "M12 3c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12Z",
+  "number-pdf-pages": "M7 3 5 21M17 3l-2 18M3 9h18M2 15h18",
+  "compare-pdf": "M3 4h7v16H3zm11 0h7v16h-7z",
+  "pdf-to-images": "M4 3h9l5 5v4M4 3v18h3m2-8h12v8H9zM11 19l3-3 2 2 2-2 2 3",
+  "extract-pdf-images": "M3 4h11v12H3zm2 10 3-4 4 4m0 5h9m-3-3 3 3-3 3",
+  "extract-pdf-text": "M4 3h11v18H4zM7 7h5m-5 4h5m5 3h5m-2-2 2 2-2 2",
 };
 
 const documentIcon = "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6";

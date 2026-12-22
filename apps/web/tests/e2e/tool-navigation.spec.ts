@@ -68,13 +68,12 @@ test("ouvre le catalogue du module depuis l’en-tête et retrouve ses outils", 
   const convert = catalog.getByRole("region", { name: "Convertir une image" });
   const adjustBox = (await adjust.boundingBox())!;
   const convertBox = (await convert.boundingBox())!;
-  if (testInfo.project.name === "mobile") {
-    expect(convertBox.y).toBeGreaterThanOrEqual(adjustBox.y + adjustBox.height);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  } else {
-    expect(convertBox.x).toBeGreaterThanOrEqual(adjustBox.x + adjustBox.width);
-    expect(convertBox.y).toBe(adjustBox.y);
-  }
+  expect(convertBox.y).toBeGreaterThanOrEqual(adjustBox.y + adjustBox.height);
+  const firstTile = (await adjust.getByRole("link").nth(0).boundingBox())!;
+  const secondTile = (await adjust.getByRole("link").nth(1).boundingBox())!;
+  expect(secondTile.x).toBeGreaterThanOrEqual(firstTile.x + firstTile.width);
+  expect(secondTile.y).toBe(firstTile.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(catalog.getByRole("link", { name: "Recadrer une image" }))
     .toHaveAttribute("href", "/fr/outils/recadrer-image");
   await expect(catalog.getByRole("link", { name: "Supprimer l’arrière-plan d’une image" }))
@@ -145,4 +144,24 @@ test("trouve un outil par action ou format et retrouve le catalogue en effaçant
   await expect(page).toHaveURL(/\/fr\/outils\/image-en-webp$/);
   await expect(page.getByText("Choisir un fichier JPG ou PNG")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("design-upload.png"), animations: "disabled" });
+});
+
+test("ouvre et quitte le catalogue PDF sans avertissement de défilement", async ({ page }, testInfo) => {
+  const desktop = testInfo.project.name === "chromium";
+  await page.setViewportSize(desktop ? { width: 1440, height: 900 } : { width: 375, height: 667 });
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning" && message.text().includes("Detected `scroll-behavior: smooth`")) {
+      warnings.push(message.text());
+    }
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-scroll-behavior", "smooth");
+  await page.getByRole("link", { name: "Voir les outils PDF" }).click();
+  await expect(page.getByRole("heading", { name: "Outils PDF", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Fusionner des PDF" })).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath("pdf-catalog.png"), animations: "disabled" });
+  await page.getByRole("link", { name: "Fusionner des PDF" }).click();
+  await expect(page.getByRole("heading", { name: "Fusionner des PDF", level: 1 })).toBeVisible();
+  expect(warnings).toEqual([]);
 });
