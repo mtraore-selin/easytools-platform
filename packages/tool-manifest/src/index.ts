@@ -423,12 +423,32 @@ export const cropImageTool = {
   },
 } as const satisfies ToolManifestEntry;
 
+export const orientImageTool = {
+  id: "orient-image",
+  category: "image",
+  path: "/fr/outils/pivoter-image",
+  executionMode: "local",
+  acceptedMimeTypes: enhanceImageTool.acceptedMimeTypes,
+  limits: enhanceImageTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.orientImage.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const imageToWebpTool = {
+  id: "image-to-webp",
+  category: "image",
+  path: "/fr/outils/image-en-webp",
+  executionMode: "local",
+  acceptedMimeTypes: ["image/jpeg", "image/png"],
+  limits: jpgToPngTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.imageToWebp.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
-  enhanceImageTool, grayscaleImageTool, cropImageTool,
+  enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

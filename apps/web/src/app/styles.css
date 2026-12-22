@@ -82,7 +82,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .directory-heading p { color: var(--muted); font-size: clamp(1rem, 2vw, 1.12rem); margin: 0; }
 .module-grid, .catalog-grid { display: grid; gap: clamp(1rem, 3vw, 1.5rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .catalog-grid { align-items: start; }
-.catalog-grid--image { grid-template-columns: minmax(0, 34rem); }
+.image-catalog { padding-block-start: clamp(1.75rem, 4vw, 3rem); }
 .module-card {
   --module-tint: #fff3ef;
   --module-color: #9c2c22;
@@ -116,6 +116,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 }
 .directory-links a span { color: var(--module-color); }
 .directory-links a:hover { background: var(--module-tint); }
+.image-catalog .module-card { gap: .55rem; padding: clamp(.85rem, 2vw, 1.15rem); }
+.image-catalog .module-card + .module-card { --module-tint: #eaf0fb; --module-color: #284f8c; }
+.image-catalog .module-card-heading { color: var(--module-color); padding: .8rem 1rem; }
+.image-catalog .directory-links li + li { border-top: 0; }
+.image-catalog .directory-links a {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  min-height: 48px;
+  padding: .4rem .55rem;
+}
+.image-catalog .catalog-tool-name { color: var(--ink); }
+.catalog-tool-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; background: var(--module-tint); border-radius: 8px; }
+.catalog-tool-icon svg { width: 1.25rem; height: 1.25rem; }
 .module-cta { background: var(--module-color); color: white; margin-top: auto; padding-inline: .85rem; }
 .module-cta:hover { filter: brightness(.9); }
 .hero { margin: 0 auto; max-width: 900px; padding: clamp(1.8rem, 4vw, 3rem) 1.25rem 1.5rem; text-align: center; }
@@ -235,6 +248,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
 .crop-preview canvas { display: block; max-width: 100%; height: auto; }
 .crop-outline { position: absolute; pointer-events: none; border: 2px solid white; box-shadow: 0 0 0 1000px #101a33a6, inset 0 0 0 1px var(--navy); }
 .crop-reset { margin-top: .75rem; }
+.orientation-editor { margin-block: 1.25rem 1rem; text-align: center; }
+.orientation-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; border: 0; min-inline-size: 0; margin: 0 0 .4rem; padding: 0; }
+.orientation-button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--white); cursor: pointer; }
+.orientation-button svg { width: 24px; height: 24px; }
+.orientation-button:hover:not(:disabled) { background: var(--paper); }
+.orientation-button[aria-pressed="true"], .orientation-button[aria-pressed="true"]:hover { background: var(--navy); color: var(--white); }
+.orientation-button:disabled { opacity: .48; cursor: default; }
+.orientation-button span { display: none; position: absolute; z-index: 1; inset-block-end: calc(100% + .4rem); inset-inline-start: 50%; transform: translateX(-50%); width: max-content; max-width: 8rem; padding: .3rem .5rem; border-radius: 6px; background: var(--navy); color: var(--white); font-size: .75rem; pointer-events: none; }
+.orientation-button:focus-visible span { display: block; }
+@media (hover: hover) {
+  .orientation-button:hover:not(:disabled) span { display: block; }
+}
+.orientation-preview { display: grid; place-items: center; min-height: 9rem; padding: .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.orientation-preview canvas { display: block; width: auto; height: auto; max-width: 100%; }
 @media (max-width: 680px) {
   .enhancement-layout { grid-template-columns: minmax(0, 1fr); }
   .live-enhancement-preview canvas { max-height: 230px; }

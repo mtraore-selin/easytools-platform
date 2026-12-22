@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { imageFormats, imageTargets, type ImageFormat } from "../domain/image-formats";
+import { identifyRasterFormat } from "../domain/raster-format";
 import { convertImage } from "../infrastructure/convert-image";
 
 interface Conversion {
@@ -12,9 +13,11 @@ interface Conversion {
   readonly height: number;
 }
 
-export function ImageConversionWorkspace({ sourceFormat }: { readonly sourceFormat: ImageFormat }) {
-  const targetFormat = imageTargets[sourceFormat];
-  const sourceType = imageFormats[sourceFormat];
+export function ImageConversionWorkspace({ sourceFormat }: { readonly sourceFormat: ImageFormat | "jpg-or-png" }) {
+  const targetFormat = sourceFormat === "jpg-or-png" ? "webp" : imageTargets[sourceFormat];
+  const sourceType = sourceFormat === "jpg-or-png"
+    ? { label: "JPG ou PNG", accept: `${imageFormats.jpg.accept},${imageFormats.png.accept}` }
+    : imageFormats[sourceFormat];
   const targetLabel = imageFormats[targetFormat].label;
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<Conversion | null>(null);
@@ -48,9 +51,15 @@ export function ImageConversionWorkspace({ sourceFormat }: { readonly sourceForm
     setResult(null);
     setStatus(`Conversion du ${sourceType.label}…`);
     try {
-      const { blob, width, height } = await convertImage(source, sourceFormat, controller.signal);
+      const format = sourceFormat === "jpg-or-png" ? await identifyRasterFormat(source) : sourceFormat;
+      if (sourceFormat === "jpg-or-png" && format !== "jpg" && format !== "png") {
+        throw new Error("Choisissez une image JPG ou PNG.");
+      }
+      const { blob, width, height } = targetFormat === "webp"
+        ? await convertImage(source, format, controller.signal, "webp")
+        : await convertImage(source, format, controller.signal);
       controller.signal.throwIfAborted();
-      const basename = source.name.replace(sourceType.extension, "").slice(0, 130) || "image";
+      const basename = source.name.replace(imageFormats[format].extension, "").slice(0, 130) || "image";
       setResult({ url: URL.createObjectURL(blob), name: `${basename}.${targetFormat}`, width, height });
       setStatus(`Votre ${targetLabel} est prêt.`);
     } catch (reason) {
@@ -91,7 +100,8 @@ export function ImageConversionWorkspace({ sourceFormat }: { readonly sourceForm
             <h3 id="image-conversion-result-title">Aperçu du {targetLabel}</h3>
             <p className="muted">{result.width} × {result.height} px</p>
             {/* eslint-disable-next-line @next/next/no-img-element -- The image is a local object URL. */}
-            <img src={result.url} alt="Image convertie" width={result.width} height={result.height} />
+            <img className={targetFormat === "webp" ? "transparent-preview" : undefined}
+              src={result.url} alt="Image convertie" width={result.width} height={result.height} />
             <a className="download-button" href={result.url} download={result.name}>Télécharger le {targetLabel}</a>
           </section>
         )}

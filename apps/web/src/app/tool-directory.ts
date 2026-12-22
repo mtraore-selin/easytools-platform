@@ -1,6 +1,7 @@
 import {
   comparePdfTool, compressImageTool, compressPdfTool, cropImageTool, enhanceImageTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
-  grayscaleImageTool, heicToJpgTool, imagesToPdfTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool, pdfToImagesTool,
+  grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool,
+  orientImageTool, pdfToImagesTool,
   pngToJpgTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removePdfTool, reorderPdfTool, resizeImageTool, rotatePdfTool, signPdfTool,
   splitPdfTool, svgToPngTool, tools,
@@ -61,7 +62,7 @@ export const toolModules: Record<Category, ToolModule> = {
     name: "EasyImage",
     path: "/fr/images",
     title: "Outils image",
-    description: "Convertissez vos photos et vos illustrations dans le format dont vous avez besoin.",
+    description: "Retouchez ou convertissez vos images directement dans votre navigateur.",
     groups: [
       { title: "Ajuster une image", items: [
         { tool: compressImageTool, label: "Compresser une image" },
@@ -70,12 +71,14 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: removeImageBackgroundTool, label: "Supprimer l’arrière-plan d’une image" },
         { tool: enhanceImageTool, label: "Améliorer une image" },
         { tool: grayscaleImageTool, label: "Convertir une image en noir et blanc" },
+        { tool: orientImageTool, label: "Pivoter ou retourner une image" },
       ] },
       { title: "Convertir une image", items: [
         { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },
         { tool: pngToJpgTool, label: "Convertir un PNG en JPG", shortcut: "PNG en JPG" },
         { tool: heicToJpgTool, label: "Convertir un HEIC en JPG", shortcut: "HEIC en JPG" },
         { tool: webpToPngTool, label: "Convertir un WebP en PNG" },
+        { tool: imageToWebpTool, label: "Convertir un JPG ou PNG en WebP" },
         { tool: svgToPngTool, label: "Convertir un SVG en PNG" },
         { tool: imagesToPdfTool, label: "Convertir des images en PDF" },
       ] },
