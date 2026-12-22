@@ -453,12 +453,22 @@ export const watermarkImageTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.watermarkImage.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const compareImagesTool = {
+  id: "compare-images",
+  category: "image",
+  path: "/fr/outils/comparer-images",
+  executionMode: "local",
+  acceptedMimeTypes: enhanceImageTool.acceptedMimeTypes,
+  limits: { ...enhanceImageTool.limits, maxFiles: 2, maxTotalBytes: 2 * enhanceImageTool.limits.maxFileBytes },
+  privacy: { uploadsFiles: false, messageKey: "tools.compareImages.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
-  enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool,
+  enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

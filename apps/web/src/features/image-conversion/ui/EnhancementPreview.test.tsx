@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { prepareEnhancementPreview } from "../infrastructure/prepare-enhancement-preview";
+import { prepareRasterPreview } from "../infrastructure/prepare-raster-preview";
 import { EnhancementPreview } from "./EnhancementPreview";
 
-vi.mock("../infrastructure/prepare-enhancement-preview", () => ({ prepareEnhancementPreview: vi.fn() }));
-const prepare = vi.mocked(prepareEnhancementPreview);
+vi.mock("../infrastructure/prepare-raster-preview", () => ({ prepareRasterPreview: vi.fn() }));
+const prepare = vi.mocked(prepareRasterPreview);
 const file = new File(["image"], "photo.png", { type: "image/png" });
 
 afterEach(() => {

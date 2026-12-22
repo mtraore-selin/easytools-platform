@@ -1,12 +1,12 @@
-import { enhanceImageTool } from "@easytools/tool-manifest";
+import { jpgToPngTool } from "@easytools/tool-manifest";
 import { identifyRasterFormat } from "../domain/raster-format";
 import { decodeRasterImage } from "./raster-image";
 
 const previewEdge = 720;
 
-export async function prepareEnhancementPreview(file: File, signal: AbortSignal): Promise<ImageData> {
+export async function prepareRasterPreview(file: File, signal: AbortSignal): Promise<ImageData> {
   signal.throwIfAborted();
-  if (file.size > enhanceImageTool.limits.maxFileBytes) throw new Error("L’image dépasse la limite de 25 Mo.");
+  if (file.size > jpgToPngTool.limits.maxFileBytes) throw new Error("L’image dépasse la limite de 25 Mo.");
   const format = await identifyRasterFormat(file);
   const bitmap = await decodeRasterImage(file, format, signal);
   try {
