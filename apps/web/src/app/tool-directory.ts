@@ -62,7 +62,7 @@ export const toolModules: Record<Category, ToolModule> = {
     name: "EasyImage",
     path: "/fr/images",
     title: "Outils image",
-    description: "Convertissez vos photos et vos illustrations dans le format dont vous avez besoin.",
+    description: "Retouchez ou convertissez vos images directement dans votre navigateur.",
     groups: [
       { title: "Ajuster une image", items: [
         { tool: compressImageTool, label: "Compresser une image" },

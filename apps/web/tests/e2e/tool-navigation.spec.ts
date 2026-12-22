@@ -64,6 +64,17 @@ test("ouvre le catalogue du module depuis l’en-tête et retrouve ses outils", 
   await expect(pdf).not.toHaveAttribute("aria-current");
   const catalog = page.getByRole("main");
   await expect(catalog.getByRole("link")).toHaveCount(imageToolCount);
+  const adjust = catalog.getByRole("region", { name: "Ajuster une image" });
+  const convert = catalog.getByRole("region", { name: "Convertir une image" });
+  const adjustBox = (await adjust.boundingBox())!;
+  const convertBox = (await convert.boundingBox())!;
+  if (testInfo.project.name === "mobile") {
+    expect(convertBox.y).toBeGreaterThanOrEqual(adjustBox.y + adjustBox.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  } else {
+    expect(convertBox.x).toBeGreaterThanOrEqual(adjustBox.x + adjustBox.width);
+    expect(convertBox.y).toBe(adjustBox.y);
+  }
   await expect(catalog.getByRole("link", { name: "Recadrer une image" }))
     .toHaveAttribute("href", "/fr/outils/recadrer-image");
   await expect(catalog.getByRole("link", { name: "Supprimer l’arrière-plan d’une image" }))
