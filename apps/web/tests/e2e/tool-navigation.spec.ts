@@ -115,3 +115,34 @@ test("choisit PDF ou image depuis l’accueil et y revient par le logo", async (
   await pdf.getByRole("link", { name: "Voir les outils PDF" }).click();
   await expect(page).toHaveURL(/\/fr\/pdf$/);
 });
+
+test("trouve un outil par action ou format et retrouve le catalogue en effaçant la recherche", async ({ page }, testInfo) => {
+  const desktop = testInfo.project.name === "chromium";
+  await page.setViewportSize(desktop ? { width: 1440, height: 900 } : { width: 390, height: 844 });
+  await page.goto("/");
+  const search = page.getByRole("searchbox", { name: "Rechercher un outil" });
+  await search.fill("detourer");
+  await expect(page.getByRole("status")).toHaveText("1 outil trouvé");
+  await expect(page.getByRole("link", { name: /Supprimer l’arrière-plan/ })).toBeVisible();
+  await search.fill("outil introuvable");
+  await expect(page.getByRole("status")).toHaveText(/Aucun outil trouvé/);
+  await page.getByRole("button", { name: "Effacer la recherche" }).click();
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+  if (!desktop) {
+    await expect(page.getByRole("link", { name: "Voir les outils PDF" })).toBeInViewport();
+    await expect(page.getByRole("link", { name: "Voir les outils image" })).toBeInViewport();
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: testInfo.outputPath("design-home.png"), animations: "disabled" });
+
+  await page.getByRole("link", { name: "Voir les outils image" }).click();
+  await expect(page.getByRole("heading", { name: "Outils image", level: 1 })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("design-image-catalog.png"), animations: "disabled" });
+  await search.fill("webp jpg");
+  await expect(page.getByRole("status")).toHaveText("1 outil trouvé");
+  await page.getByRole("link", { name: /Convertir un JPG ou PNG en WebP/ }).press("Enter");
+  await expect(page).toHaveURL(/\/fr\/outils\/image-en-webp$/);
+  await expect(page.getByText("Choisir un fichier JPG ou PNG")).toBeInViewport();
+  await page.screenshot({ path: testInfo.outputPath("design-upload.png"), animations: "disabled" });
+});

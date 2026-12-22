@@ -12,7 +12,6 @@ export default function MergePdfPage() {
     <main id="contenu">
       <div className="merge-stage">
         <section className="hero merge-hero" aria-labelledby="page-title">
-          <p className="eyebrow">Assembler des documents</p>
           <h1 id="page-title">Fusionner des PDF</h1>
           <p className="hero-copy">Ajoutez vos documents et choisissez leur ordre pour créer un seul PDF.</p>
         </section>
