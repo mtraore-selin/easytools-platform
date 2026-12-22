@@ -34,7 +34,8 @@ async function inspectImage(page: Page, bytes: Buffer) {
   }, [...bytes]);
 }
 
-test("fait pivoter puis retourne l’image, avec le même résultat à l’écran et dans le PNG", async ({ page }) => {
+test("fait pivoter puis retourne l’image, avec le même résultat à l’écran et dans le PNG", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/fr/images");
   await page.getByRole("main").getByRole("link", { name: "Pivoter ou retourner une image" }).click();
   const editor = page.getByRole("region", { name: "Choisissez une image à orienter" });
@@ -45,8 +46,15 @@ test("fait pivoter puis retourne l’image, avec le même résultat à l’écra
   await editor.getByLabel("Choisir une image").setInputFiles(image);
   const preview = editor.getByRole("img", { name: "Image orientée" });
   await expect(preview).toBeVisible();
-  await editor.getByRole("button", { name: "Pivoter à droite" }).click();
-  await editor.getByRole("button", { name: "Retourner horizontalement" }).click();
+  const controls = editor.getByRole("group", { name: "Orientation de l’image" });
+  const rotate = controls.getByRole("button", { name: "Pivoter à droite" });
+  await expect(rotate.locator("svg")).toBeVisible();
+  await rotate.press("Enter");
+  await expect(rotate.getByText("Pivoter à droite")).toBeVisible();
+  const flip = controls.getByRole("button", { name: "Retourner horizontalement" });
+  await flip.click();
+  await expect(flip).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(editor.getByRole("status")).toHaveText("80 × 120 px");
   await expect.poll(() => preview.evaluate((element) => {
     return [...(element as HTMLCanvasElement).getContext("2d")!.getImageData(10, 10, 1, 1).data];

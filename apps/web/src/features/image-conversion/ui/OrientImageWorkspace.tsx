@@ -55,26 +55,39 @@ function OrientationEditor({ file, bitmap, format, signal }: LoadedImage) {
     }
   }
 
+  const controls = [
+    { label: "Pivoter à gauche", path: "M5 10a7 7 0 1 1 7 9M5 5v5h5", apply: () => rotateImage(orientation, -1) },
+    { label: "Pivoter à droite", path: "M19 10a7 7 0 1 0-7 9m7-14v5h-5", apply: () => rotateImage(orientation, 1) },
+    { label: "Retourner horizontalement", path: "M12 3v2m0 3v2m0 4v2m0 3v2M4 20h4V4L4 20Zm16 0h-4V4l4 16Z",
+      pressed: orientation.flipHorizontal, apply: () => ({ ...orientation, flipHorizontal: !orientation.flipHorizontal }) },
+    { label: "Retourner verticalement", path: "M3 12h2m3 0h2m4 0h2m3 0h2M4 4v4h16L4 4Zm0 16v-4h16L4 20Z",
+      pressed: orientation.flipVertical, apply: () => ({ ...orientation, flipVertical: !orientation.flipVertical }) },
+    { label: "Réinitialiser", path: "M4 8a9 9 0 1 1-1 7M4 3v5h5M12 8v4l3 2",
+      disabled: unchanged, apply: () => initialOrientation },
+  ];
+
   return (
     <>
-      <div className="enhancement-layout">
-        <section className="image-conversion-result live-enhancement-preview" aria-label="Aperçu en direct">
+      <section className="image-conversion-result orientation-editor" aria-label="Aperçu en direct">
+        <fieldset className="orientation-controls" disabled={busy}>
+          <legend className="sr-only">Orientation de l’image</legend>
+          {controls.map(({ label, path, apply, pressed, disabled }) => (
+            <button type="button" className="orientation-button" key={label} aria-label={label}
+              aria-pressed={pressed} disabled={disabled} onClick={() => update(apply())}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={path} />
+              </svg>
+              <span aria-hidden="true">{label}</span>
+            </button>
+          ))}
+        </fieldset>
+        <div className="orientation-preview">
           <canvas className="transparent-preview" role="img" aria-label="Image orientée" ref={canvas}
             width={Math.max(1, Math.round(width * scale))} height={Math.max(1, Math.round(height * scale))} />
-          <p className="muted" role="status">{width} × {height} px</p>
-        </section>
-        <fieldset className="enhancement-settings orientation-controls" disabled={busy}>
-          <legend>Orientation de l’image</legend>
-          <button type="button" className="cancel-button" onClick={() => update(rotateImage(orientation, -1))}>Pivoter à gauche</button>
-          <button type="button" className="cancel-button" onClick={() => update(rotateImage(orientation, 1))}>Pivoter à droite</button>
-          <button type="button" className="cancel-button"
-            onClick={() => update({ ...orientation, flipHorizontal: !orientation.flipHorizontal })}>Retourner horizontalement</button>
-          <button type="button" className="cancel-button"
-            onClick={() => update({ ...orientation, flipVertical: !orientation.flipVertical })}>Retourner verticalement</button>
-          <button type="button" className="cancel-button" disabled={unchanged}
-            onClick={() => update(initialOrientation)}>Réinitialiser</button>
-        </fieldset>
-      </div>
+        </div>
+        <p className="muted" role="status">{width} × {height} px</p>
+      </section>
       {error && <p className="error-panel" role="alert">{error}</p>}
       <div className="primary-actions merge-actions">
         {result ? (
