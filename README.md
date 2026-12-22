@@ -54,6 +54,7 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Améliorer une image : <http://localhost:3000/fr/outils/ameliorer-image>
 - Convertir une image en noir et blanc : <http://localhost:3000/fr/outils/image-noir-et-blanc>
 - Pivoter ou retourner une image : <http://localhost:3000/fr/outils/pivoter-image>
+- Ajouter un filigrane à une image : <http://localhost:3000/fr/outils/ajouter-filigrane-image>
 - Convertir un JPG ou PNG en WebP : <http://localhost:3000/fr/outils/image-en-webp>
 
 La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence](apps/web/public/licenses/libheif-js-1.23.7.txt)
