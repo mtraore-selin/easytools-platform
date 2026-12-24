@@ -1,5 +1,6 @@
 import {
-  compareImagesTool, comparePdfTool, compressImageTool, compressPdfTool, cropImageTool, enhanceImageTool, extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
+  adjustImageColorsTool, compareImagesTool, comparePdfTool, compressImageTool, compressPdfTool, cropImageTool, enhanceImageTool,
+  extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool,
   orientImageTool, pdfToImagesTool,
   pngToJpgTool, protectPdfTool,
@@ -70,6 +71,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: cropImageTool, label: "Recadrer une image" },
         { tool: removeImageBackgroundTool, label: "Supprimer l’arrière-plan d’une image" },
         { tool: enhanceImageTool, label: "Améliorer une image" },
+        { tool: adjustImageColorsTool, label: "Ajuster les couleurs d’une image" },
         { tool: grayscaleImageTool, label: "Convertir une image en noir et blanc" },
         { tool: orientImageTool, label: "Pivoter ou retourner une image" },
         { tool: watermarkImageTool, label: "Ajouter un filigrane à une image" },

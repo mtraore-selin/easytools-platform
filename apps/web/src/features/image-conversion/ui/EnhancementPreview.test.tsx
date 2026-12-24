@@ -21,9 +21,9 @@ it("redessine les pixels aux nouveaux réglages et restaure l’original à la d
   } as unknown as CanvasRenderingContext2D);
   prepare.mockResolvedValue(original);
 
-  const { rerender } = render(<EnhancementPreview file={file} settings={{ sharpness: 0, contrast: 0 }} />);
+  const { rerender } = render(<EnhancementPreview file={file} edit={{ kind: "enhance", settings: { sharpness: 0, contrast: 0 } }} />);
   expect(await screen.findByRole("img", { name: "Image améliorée" })).toBeVisible();
-  rerender(<EnhancementPreview file={file} settings={{ sharpness: 0, contrast: 100 }} />);
+  rerender(<EnhancementPreview file={file} edit={{ kind: "enhance", settings: { sharpness: 0, contrast: 100 } }} />);
   await waitFor(() => {
     const lastPaint = putImageData.mock.lastCall?.[0] as ImageData | undefined;
     expect(lastPaint?.data[0]).toBe(32);
@@ -37,9 +37,9 @@ it("redessine les pixels aux nouveaux réglages et restaure l’original à la d
 it("annule la préparation d’un aperçu obsolète", async () => {
   prepare.mockImplementationOnce(() => new Promise(() => {})).mockRejectedValueOnce(new Error("Image illisible."));
   const settings = { sharpness: 35, contrast: 15 };
-  const { rerender } = render(<EnhancementPreview file={file} settings={settings} />);
+  const { rerender } = render(<EnhancementPreview file={file} edit={{ kind: "enhance", settings }} />);
   const oldSignal = prepare.mock.calls[0][1];
-  rerender(<EnhancementPreview file={new File(["bad"], "corrompue.png")} settings={settings} />);
+  rerender(<EnhancementPreview file={new File(["bad"], "corrompue.png")} edit={{ kind: "enhance", settings }} />);
   expect(oldSignal.aborted).toBe(true);
   expect(await screen.findByRole("alert")).toHaveTextContent("Image illisible.");
 });

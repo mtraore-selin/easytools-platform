@@ -6,6 +6,7 @@ const icons: Record<string, string> = {
   "crop-image": "M7 3v14h14M3 7h14v14",
   "remove-image-background": "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m3 1 4-5 3 3 2-2 2 4H7Z",
   "enhance-image": "M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z",
+  "adjust-image-colors": "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-5v2m0 14v2M3 12h2m14 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18",
   "grayscale-image": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0v18m0-4 5-5m-5 0 4-4",
   "orient-image": "M5 10a7 7 0 1 1 7 9M5 5v5h5",
   "watermark-image": "M12 3c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12Z",
