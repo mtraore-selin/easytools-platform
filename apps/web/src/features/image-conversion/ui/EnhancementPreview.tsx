@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { enhancePixels, type EnhancementSettings } from "../domain/enhance-pixels";
+import { applyRasterEdit, type RasterEdit } from "../domain/raster-edit";
 import { prepareRasterPreview } from "../infrastructure/prepare-raster-preview";
 
-export function EnhancementPreview({ file, settings }: { readonly file: File; readonly settings: EnhancementSettings }) {
+export function EnhancementPreview({ file, edit }: { readonly file: File; readonly edit: Exclude<RasterEdit, { kind: "grayscale" }> }) {
   const [loaded, setLoaded] = useState<{ file: File; pixels: ImageData } | null>(null);
   const [problem, setProblem] = useState<{ file: File; message: string } | null>(null);
   const [originalFile, setOriginalFile] = useState<File | null>(null);
@@ -42,11 +42,11 @@ export function EnhancementPreview({ file, settings }: { readonly file: File; re
     const timer = setTimeout(() => {
       const preview = context.createImageData(pixels.width, pixels.height);
       preview.data.set(pixels.data);
-      enhancePixels(preview.data, preview.width, preview.height, settings);
+      applyRasterEdit(preview, edit);
       context.putImageData(preview, 0, 0);
     }, 120);
     return () => clearTimeout(timer);
-  }, [pixels, settings, showOriginal]);
+  }, [pixels, edit, showOriginal]);
 
   return (
     <section className="image-conversion-result live-enhancement-preview" aria-labelledby="enhancement-preview-title">
@@ -56,7 +56,7 @@ export function EnhancementPreview({ file, settings }: { readonly file: File; re
       {pixels && (
         <>
           <canvas className="transparent-preview" ref={canvas} role="img"
-            aria-label={showOriginal ? "Image originale" : "Image améliorée"}
+            aria-label={showOriginal ? "Image originale" : edit.kind === "colors" ? "Image aux couleurs ajustées" : "Image améliorée"}
             width={pixels.width} height={pixels.height} />
           <div className="enhancement-comparison" role="group" aria-label="Image à afficher">
             <button type="button" className="cancel-button" aria-pressed={showOriginal} onClick={() => setOriginalFile(file)}>Avant</button>

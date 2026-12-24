@@ -1,8 +1,7 @@
 /// <reference lib="webworker" />
 
-import { enhancePixels } from "../domain/enhance-pixels";
-import { grayscalePixels } from "../domain/grayscale-pixels";
 import { imageFormats } from "../domain/image-formats";
+import { applyRasterEdit } from "../domain/raster-edit";
 import type { RasterEditRequest, RasterEditResponse } from "./edit-raster-image";
 
 const worker = self as unknown as DedicatedWorkerGlobalScope;
@@ -15,8 +14,7 @@ worker.addEventListener("message", async ({ data: { bitmap, format, edit } }: Me
     if (!context) throw new Error("Impossible de préparer l’image dans ce navigateur.");
     context.drawImage(bitmap, 0, 0);
     const pixels = context.getImageData(0, 0, width, height);
-    if (edit.kind === "grayscale") grayscalePixels(pixels.data);
-    else enhancePixels(pixels.data, width, height, edit.settings);
+    applyRasterEdit(pixels, edit);
     context.putImageData(pixels, 0, 0);
     const { mime, label } = imageFormats[format];
     const blob = await canvas.convertToBlob({ type: mime, quality: .94 });

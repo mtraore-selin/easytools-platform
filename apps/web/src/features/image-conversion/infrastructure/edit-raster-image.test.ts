@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { decodeRasterImage } from "./raster-image";
 import { defaultEnhancement } from "../domain/enhance-pixels";
-import { editRasterImage, type RasterEdit } from "./edit-raster-image";
+import type { RasterEdit } from "../domain/raster-edit";
+import { editRasterImage } from "./edit-raster-image";
 
 vi.mock("./raster-image", () => ({
   assertSize: vi.fn(),

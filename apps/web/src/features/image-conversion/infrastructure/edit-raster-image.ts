@@ -1,11 +1,14 @@
-import { enhanceImageTool, grayscaleImageTool } from "@easytools/tool-manifest";
-import type { EnhancementSettings } from "../domain/enhance-pixels";
+import { adjustImageColorsTool, enhanceImageTool, grayscaleImageTool } from "@easytools/tool-manifest";
 import { imageFormats } from "../domain/image-formats";
+import type { RasterEdit } from "../domain/raster-edit";
 import { identifyRasterFormat, type RasterFormat } from "../domain/raster-format";
 import { assertSize, decodeRasterImage } from "./raster-image";
 
-export type RasterEdit = { readonly kind: "enhance"; readonly settings: EnhancementSettings }
-  | { readonly kind: "grayscale" };
+const editTools = {
+  enhance: { tool: enhanceImageTool, suffix: "amelioree" },
+  colors: { tool: adjustImageColorsTool, suffix: "couleurs-ajustees" },
+  grayscale: { tool: grayscaleImageTool, suffix: "noir-et-blanc" },
+} as const;
 
 export interface RasterEditRequest {
   readonly bitmap: ImageBitmap;
@@ -60,7 +63,7 @@ function runWorker(request: RasterEditRequest, signal: AbortSignal): Promise<Out
 
 export async function editRasterImage(file: File, edit: RasterEdit, signal: AbortSignal) {
   signal.throwIfAborted();
-  const tool = edit.kind === "enhance" ? enhanceImageTool : grayscaleImageTool;
+  const { tool, suffix } = editTools[edit.kind];
   if (file.size > tool.limits.maxFileBytes) throw new Error("L’image dépasse la limite de 25 Mo.");
   const format = await identifyRasterFormat(file);
   const bitmap = await decodeRasterImage(file, format, signal);
@@ -69,7 +72,6 @@ export async function editRasterImage(file: File, edit: RasterEdit, signal: Abor
     const output = await runWorker({ bitmap, format, edit }, signal);
     const { mime, extension } = imageFormats[format];
     const basename = file.name.replace(extension, "").slice(0, 130) || "image";
-    const suffix = edit.kind === "enhance" ? "amelioree" : "noir-et-blanc";
     return { ...output, original: file.slice(0, file.size, mime), name: `${basename}-${suffix}.${format}` };
   } finally {
     bitmap.close();

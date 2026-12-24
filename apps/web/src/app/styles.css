@@ -362,7 +362,7 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .crop-preview { position: relative; width: fit-content; max-width: 100%; overflow: hidden; border-radius: 8px; cursor: crosshair; touch-action: none; user-select: none; }
 .crop-preview canvas { display: block; max-width: 100%; height: auto; }
 .crop-outline { position: absolute; pointer-events: none; border: 2px solid white; box-shadow: 0 0 0 1000px #101a33a6, inset 0 0 0 1px var(--navy); }
-.crop-reset { margin-top: .75rem; }
+.crop-reset, .color-reset { margin-top: .75rem; }
 .orientation-editor { margin-block: 1.25rem 1rem; text-align: center; }
 .orientation-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; border: 0; min-inline-size: 0; margin: 0 0 .4rem; padding: 0; }
 .orientation-button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--white); cursor: pointer; }
