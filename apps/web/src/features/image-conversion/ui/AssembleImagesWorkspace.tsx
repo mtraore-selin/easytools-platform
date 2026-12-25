@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { decodeCollageImage, encodeCollage, getCollageLayout, paintCollage, type CollageDirection } from "../infrastructure/image-collage";
+import {
+  centeredCollage, decodeCollageImage, encodeCollage, getCollageLayout,
+  type CollageDirection, type CollageOffsets, type CollagePoint,
+} from "../infrastructure/image-collage";
+import { CollagePreview } from "./CollagePreview";
 import { ImagePicker, useImageSelection } from "./ImagePicker";
 
 function closeBitmap(bitmap: ImageBitmap) {
@@ -13,29 +17,24 @@ export function AssembleImagesWorkspace() {
   const second = useImageSelection(decodeCollageImage, closeBitmap);
   const [direction, setDirection] = useState<CollageDirection>("horizontal");
   const [reversed, setReversed] = useState(false);
+  const [offsets, setOffsets] = useState<CollageOffsets>(centeredCollage);
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const workspace = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const active = useRef<AbortController | null>(null);
   const { image: firstImage } = first;
   const { image: secondImage } = second;
   const composition = useMemo(() => {
     if (!firstImage || !secondImage) return null;
     const images = reversed ? [secondImage, firstImage] as const : [firstImage, secondImage] as const;
-    return { images, layout: getCollageLayout(...images, direction) };
-  }, [direction, firstImage, reversed, secondImage]);
+    return { images, layout: getCollageLayout(...images, direction, offsets) };
+  }, [direction, firstImage, offsets, reversed, secondImage]);
 
   useEffect(() => {
     workspace.current?.setAttribute("data-ready", "true");
     return () => active.current?.abort();
   }, []);
-
-  useEffect(() => {
-    const context = canvas.current?.getContext("2d");
-    if (context && composition) paintCollage(context, composition.images, composition.layout);
-  }, [composition]);
 
   useEffect(() => {
     if (result) return () => URL.revokeObjectURL(result);
@@ -44,6 +43,16 @@ export function AssembleImagesWorkspace() {
   function invalidateExport() {
     setResult(null);
     setError("");
+  }
+
+  function resetPositions() {
+    setOffsets(centeredCollage);
+    invalidateExport();
+  }
+
+  function moveImage(index: number, offset: CollagePoint) {
+    setOffsets(([firstOffset, secondOffset]) => index === 0 ? [offset, secondOffset] : [firstOffset, offset]);
+    invalidateExport();
   }
 
   async function prepareDownload() {
@@ -65,9 +74,6 @@ export function AssembleImagesWorkspace() {
     }
   }
 
-  const width = composition?.layout.outputWidth ?? 1;
-  const height = composition?.layout.outputHeight ?? 1;
-  const scale = Math.min(1, 720 / width, 420 / height);
   const pickers = [{ label: "Image 1", selection: first }, { label: "Image 2", selection: second }];
 
   return (
@@ -80,7 +86,7 @@ export function AssembleImagesWorkspace() {
             <ImagePicker label={label} key={label} disabled={busy} preview={{
               ...selection,
               choose: (files) => {
-                if (files?.length === 1) invalidateExport();
+                if (files?.length === 1) resetPositions();
                 return selection.choose(files);
               },
             }} />
@@ -91,26 +97,19 @@ export function AssembleImagesWorkspace() {
         )}
         {composition && (
           <div className="enhancement-layout">
-            <section className="image-conversion-result" aria-label="Aperçu du montage">
-              <div className="orientation-preview">
-                <canvas className="transparent-preview" role="img" aria-label="Images assemblées" ref={canvas}
-                  width={Math.max(1, Math.round(width * scale))} height={Math.max(1, Math.round(height * scale))} />
-              </div>
-              <p className="muted">
-                {width} × {height} px
-                {(width < composition.layout.width || height < composition.layout.height) && " · réduit pour l’export"}
-              </p>
-            </section>
+            <CollagePreview {...composition} offsets={offsets} reversed={reversed} disabled={busy} onMove={moveImage} />
             <fieldset className="enhancement-settings collage-settings" disabled={busy}>
               <legend>Disposition</legend>
               <div className="enhancement-comparison" role="group" aria-label="Sens du montage">
                 <button className="cancel-button" type="button" aria-pressed={direction === "horizontal"}
-                  onClick={() => { setDirection("horizontal"); invalidateExport(); }}>Côte à côte</button>
+                  onClick={() => { if (direction !== "horizontal") { setDirection("horizontal"); resetPositions(); } }}>Côte à côte</button>
                 <button className="cancel-button" type="button" aria-pressed={direction === "vertical"}
-                  onClick={() => { setDirection("vertical"); invalidateExport(); }}>Vertical</button>
+                  onClick={() => { if (direction !== "vertical") { setDirection("vertical"); resetPositions(); } }}>Vertical</button>
               </div>
               <button className="cancel-button" type="button"
-                onClick={() => { setReversed((current) => !current); invalidateExport(); }}>Inverser l’ordre</button>
+                onClick={() => { setReversed((current) => !current); resetPositions(); }}>Inverser l’ordre</button>
+              <button className="cancel-button" type="button" disabled={!offsets.some(({ x, y }) => x || y)}
+                onClick={resetPositions}>Recentrer les images</button>
             </fieldset>
           </div>
         )}

@@ -9,35 +9,54 @@ interface Dimensions {
   readonly height: number;
 }
 
+export interface CollagePoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+export type CollageOffsets = readonly [CollagePoint, CollagePoint];
+export const centeredCollage: CollageOffsets = [{ x: 0, y: 0 }, { x: 0, y: 0 }];
+
 export async function decodeCollageImage(file: File, signal: AbortSignal) {
   signal.throwIfAborted();
   if (file.size > assembleImagesTool.limits.maxFileBytes) throw new Error("L’image dépasse la limite de 25 Mo.");
   return decodeRasterImage(file, await identifyRasterFormat(file), signal);
 }
 
-export function getCollageLayout(first: Dimensions, second: Dimensions, direction: CollageDirection) {
+export function getCollageLayout(first: Dimensions, second: Dimensions, direction: CollageDirection, offsets = centeredCollage) {
   const horizontal = direction === "horizontal";
-  const width = horizontal ? first.width + second.width : Math.max(first.width, second.width);
-  const height = horizontal ? Math.max(first.height, second.height) : first.height + second.height;
+  const presetWidth = horizontal ? first.width + second.width : Math.max(first.width, second.width);
+  const presetHeight = horizontal ? Math.max(first.height, second.height) : first.height + second.height;
+  const anchors: CollageOffsets = horizontal ? [
+    { x: 0, y: Math.floor((presetHeight - first.height) / 2) },
+    { x: first.width, y: Math.floor((presetHeight - second.height) / 2) },
+  ] : [
+    { x: Math.floor((presetWidth - first.width) / 2), y: 0 },
+    { x: Math.floor((presetWidth - second.width) / 2), y: first.height },
+  ];
+  const positions = anchors.map(({ x, y }, index) => ({ x: x + offsets[index].x, y: y + offsets[index].y }));
+  const [a, b] = positions;
+  const origin = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) };
+  const width = Math.max(a.x + first.width, b.x + second.width) - origin.x;
+  const height = Math.max(a.y + first.height, b.y + second.height) - origin.y;
   const scale = Math.min(1, maxEdge / width, maxEdge / height, Math.sqrt(assembleImagesTool.limits.maxPixels / (width * height)));
 
-  return { width, height, outputWidth: Math.max(1, Math.floor(width * scale)), outputHeight: Math.max(1, Math.floor(height * scale)), horizontal };
+  return {
+    width, height, anchors, positions, origin, presetWidth, presetHeight,
+    outputWidth: Math.max(1, Math.floor(width * scale)), outputHeight: Math.max(1, Math.floor(height * scale)),
+  };
 }
 
 export function paintCollage(context: CanvasRenderingContext2D, images: readonly [ImageBitmap, ImageBitmap], layout: ReturnType<typeof getCollageLayout>) {
-  const [first, second] = images;
-  const { width, height, horizontal } = layout;
+  const { width, height, origin, positions } = layout;
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
   context.save();
   context.imageSmoothingQuality = "high";
   context.scale(context.canvas.width / width, context.canvas.height / height);
-  if (horizontal) {
-    context.drawImage(first, 0, Math.floor((height - first.height) / 2));
-    context.drawImage(second, first.width, Math.floor((height - second.height) / 2));
-  } else {
-    context.drawImage(first, Math.floor((width - first.width) / 2), 0);
-    context.drawImage(second, Math.floor((width - second.width) / 2), first.height);
-  }
+  images.forEach((image, index) => {
+    const position = positions[index];
+    context.drawImage(image, position.x - origin.x, position.y - origin.y);
+  });
   context.restore();
 }
 

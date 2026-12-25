@@ -31,3 +31,12 @@ it("respecte les limites de l’export en réduisant les deux axes", () => {
   expect(getCollageLayout(panorama, panorama, "horizontal"))
     .toMatchObject({ outputWidth: 8192, outputHeight: 250 });
 });
+
+it("recadre l’export sur les images déplacées, y compris à des coordonnées négatives", () => {
+  const first = { width: 120, height: 80 };
+  const second = { width: 100, height: 140 };
+  const layout = getCollageLayout(first, second, "horizontal", [{ x: -18, y: -38 }, { x: 8, y: 3 }]);
+  expect(layout.origin).toEqual({ x: -18, y: -8 });
+  expect(layout.positions).toEqual([{ x: -18, y: -8 }, { x: 128, y: 3 }]);
+  expect(layout).toMatchObject({ outputWidth: 246, outputHeight: 151 });
+});
