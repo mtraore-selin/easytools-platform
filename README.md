@@ -48,6 +48,7 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Convertir un SVG en PNG : <http://localhost:3000/fr/outils/svg-en-png>
 - Convertir des images en PDF : <http://localhost:3000/fr/outils/images-en-pdf>
 - Compresser une image : <http://localhost:3000/fr/outils/compresser-image>
+- Compresser des images par lot : <http://localhost:3000/fr/outils/compresser-images>
 - Redimensionner une image : <http://localhost:3000/fr/outils/redimensionner-image>
 - Recadrer une image : <http://localhost:3000/fr/outils/recadrer-image>
 - Supprimer l’arrière-plan : <http://localhost:3000/fr/outils/supprimer-arriere-plan>
