@@ -60,6 +60,7 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Ajuster les couleurs d’une image : <http://localhost:3000/fr/outils/ajuster-couleurs-image>
 - Assembler deux images : <http://localhost:3000/fr/outils/assembler-images>
 - Ajouter une bordure à une image : <http://localhost:3000/fr/outils/ajouter-bordure-image>
+- Supprimer les métadonnées d’une image : <http://localhost:3000/fr/outils/supprimer-metadonnees-image>
 - Convertir un JPG ou PNG en WebP : <http://localhost:3000/fr/outils/image-en-webp>
 
 La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence](apps/web/public/licenses/libheif-js-1.23.7.txt)

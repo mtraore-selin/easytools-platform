@@ -5,7 +5,7 @@ import {
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool,
   orientImageTool, pdfToImagesTool,
   pngToJpgTool, protectPdfTool,
-  redactPdfTool, removeImageBackgroundTool, removePdfTool, reorderPdfTool, resizeImageTool, rotatePdfTool, signPdfTool,
+  redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageTool, rotatePdfTool, signPdfTool,
   splitPdfTool, svgToPngTool, tools,
   watermarkImageTool, watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
@@ -80,6 +80,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: compareImagesTool, label: "Comparer deux images" },
         { tool: assembleImagesTool, label: "Assembler deux images" },
         { tool: borderImageTool, label: "Ajouter une bordure à une image" },
+        { tool: removeImageMetadataTool, label: "Supprimer les métadonnées d’une image" },
       ] },
       { title: "Convertir une image", items: [
         { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },

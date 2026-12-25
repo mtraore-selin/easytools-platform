@@ -503,13 +503,23 @@ export const compressImageBatchTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.compressImageBatch.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const removeImageMetadataTool = {
+  id: "remove-image-metadata",
+  category: "image",
+  path: "/fr/outils/supprimer-metadonnees-image",
+  executionMode: "local",
+  acceptedMimeTypes: enhanceImageTool.acceptedMimeTypes,
+  limits: enhanceImageTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.removeImageMetadata.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
-  adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool,
+  adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, removeImageMetadataTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
