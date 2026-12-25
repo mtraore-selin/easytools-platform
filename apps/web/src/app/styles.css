@@ -338,8 +338,8 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .enhancement-workspace { max-width: 1080px; }
 .enhancement-layout { display: grid; align-items: start; gap: 1.25rem; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin-top: 1.25rem; }
 .enhancement-layout .enhancement-settings { margin: 0; }
-.image-watermark-settings, .collage-settings { display: grid; gap: .75rem; }
-.image-watermark-actions, .collage-actions { margin-top: 1rem; }
+.image-watermark-settings, .collage-settings, .image-border-settings { display: grid; gap: .75rem; }
+.image-watermark-actions, .collage-actions, .image-border-actions { margin-top: 1rem; }
 .collage-settings .enhancement-comparison { flex-wrap: wrap; }
 .collage-frame { position: relative; width: fit-content; max-width: 100%; }
 .collage-frame canvas { border-radius: 6px; }
@@ -357,7 +357,9 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .collage-drag-target:active:not(:disabled) { cursor: grabbing; }
 .collage-drag-target:disabled { cursor: default; }
 .comparison-file-button:has(input:disabled) { cursor: default; opacity: .65; }
-.image-watermark-preview canvas { max-height: min(42vh, 360px); object-fit: contain; }
+.image-watermark-preview canvas, .image-border-preview canvas { max-height: min(42vh, 360px); object-fit: contain; }
+.image-border-color { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.image-border-color input { min-width: 44px; height: 44px; padding: 3px; border: 1px solid #aeb8cc; border-radius: 8px; background: var(--white); cursor: pointer; }
 .image-comparison-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .comparison-file-button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .5rem; border: 1px solid #aeb8cc; border-radius: 12px; padding: .65rem .8rem; background: var(--paper); cursor: pointer; }
 .comparison-file-button:hover { border-color: var(--success); background: var(--mint); }
