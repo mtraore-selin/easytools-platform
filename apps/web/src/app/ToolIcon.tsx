@@ -26,6 +26,7 @@ const icons: Record<string, string> = {
   "number-pdf-pages": "M7 3 5 21M17 3l-2 18M3 9h18M2 15h18",
   "compare-pdf": "M3 4h7v16H3zm11 0h7v16h-7z",
   "compare-images": "M3 5h18v14H3zm9-3v20M5 15l3-4 3 4m3 1 3-4 2 3",
+  "assemble-images": "M3 5h8v14H3zm10 0h8v14h-8zM4 16l2-3 3 3m6 0 2-4 3 4",
   "pdf-to-images": "M4 3h9l5 5v4M4 3v18h3m2-8h12v8H9zM11 19l3-3 2 2 2-2 2 3",
   "extract-pdf-images": "M3 4h11v12H3zm2 10 3-4 4 4m0 5h9m-3-3 3 3-3 3",
   "extract-pdf-text": "M4 3h11v18H4zM7 7h5m-5 4h5m5 3h5m-2-2 2 2-2 2",
