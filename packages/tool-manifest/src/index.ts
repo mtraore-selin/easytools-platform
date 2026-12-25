@@ -473,12 +473,23 @@ export const adjustImageColorsTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.adjustImageColors.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const assembleImagesTool = {
+  id: "assemble-images",
+  category: "image",
+  path: "/fr/outils/assembler-images",
+  executionMode: "local",
+  acceptedMimeTypes: compareImagesTool.acceptedMimeTypes,
+  limits: compareImagesTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.assembleImages.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
-  enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool, adjustImageColorsTool,
+  enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
+  adjustImageColorsTool, assembleImagesTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

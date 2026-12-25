@@ -1,69 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { rasterImageAccept } from "../domain/raster-format";
 import { prepareRasterPreview } from "../infrastructure/prepare-raster-preview";
-
-function useComparisonImage() {
-  const [file, setFile] = useState<File | null>(null);
-  const [pixels, setPixels] = useState<ImageData | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const active = useRef<AbortController | null>(null);
-
-  useEffect(() => () => active.current?.abort(), []);
-
-  async function choose(files: FileList | null) {
-    if (!files?.length) return;
-    if (files.length > 1) {
-      setError("Choisissez une seule image pour cet emplacement.");
-      return;
-    }
-
-    active.current?.abort();
-    const controller = new AbortController();
-    active.current = controller;
-    setFile(files[0]);
-    setPixels(null);
-    setError("");
-    setLoading(true);
-    try {
-      const image = await prepareRasterPreview(files[0], controller.signal);
-      if (!controller.signal.aborted) setPixels(image);
-    } catch (reason) {
-      if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Impossible d’afficher cette image.");
-    } finally {
-      if (!controller.signal.aborted) {
-        active.current = null;
-        setLoading(false);
-      }
-    }
-  }
-
-  return { file, pixels, loading, error, choose };
-}
-
-function ImagePicker({ label, preview }: { label: string; preview: ReturnType<typeof useComparisonImage> }) {
-  return (
-    <div className="comparison-picker" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
-      event.preventDefault();
-      void preview.choose(event.dataTransfer.files);
-    }}>
-      <label className="comparison-file-button">
-        <span className="comparison-picker-name">{label}</span>
-        <span className="comparison-picker-file">{preview.file?.name ?? "Choisir un fichier"}</span>
-        <span className="comparison-picker-icon" aria-hidden="true">{preview.file ? "↺" : "+"}</span>
-        <input className="sr-only" type="file" accept={rasterImageAccept}
-          aria-label={preview.file ? `Changer l’${label.toLowerCase()}` : label} onChange={(event) => {
-            void preview.choose(event.currentTarget.files);
-            event.currentTarget.value = "";
-          }} />
-      </label>
-      {preview.loading && <p className="muted" role="status">Chargement…</p>}
-      {preview.error && <p className="error-panel" role="alert">{preview.error}</p>}
-    </div>
-  );
-}
+import { ImagePicker, useImageSelection } from "./ImagePicker";
 
 function ImageLayer({ pixels, label, hiddenWidth }: { pixels: ImageData; label: string; hiddenWidth?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -81,10 +20,10 @@ function ImageLayer({ pixels, label, hiddenWidth }: { pixels: ImageData; label: 
 }
 
 export function CompareImagesWorkspace() {
-  const original = useComparisonImage();
-  const modified = useComparisonImage();
+  const original = useImageSelection(prepareRasterPreview);
+  const modified = useImageSelection(prepareRasterPreview);
   const [split, setSplit] = useState(50);
-  const ready = Boolean(original.pixels && modified.pixels);
+  const ready = Boolean(original.image && modified.image);
   const workspace = useRef<HTMLElement>(null);
 
   useEffect(() => { workspace.current?.setAttribute("data-ready", "true"); }, []);
@@ -103,7 +42,7 @@ export function CompareImagesWorkspace() {
           <ImagePicker label="Image originale" preview={original} />
           <ImagePicker label="Image retouchée" preview={modified} />
         </div>
-        {(original.pixels || modified.pixels) && (
+        {(original.image || modified.image) && (
           <section className="image-conversion-result image-comparison" aria-label="Aperçu de la comparaison">
             <div className="image-comparison-stage" data-comparing={ready} onPointerDown={(event) => {
               if (!ready || !event.isPrimary || event.button !== 0) return;
@@ -112,8 +51,8 @@ export function CompareImagesWorkspace() {
             }} onPointerMove={(event) => {
               if (ready && event.currentTarget.hasPointerCapture(event.pointerId)) moveDivider(event);
             }}>
-              {modified.pixels && <ImageLayer pixels={modified.pixels} label="Aperçu de l’image retouchée" />}
-              {original.pixels && <ImageLayer pixels={original.pixels} label="Aperçu de l’image originale"
+              {modified.image && <ImageLayer pixels={modified.image} label="Aperçu de l’image retouchée" />}
+              {original.image && <ImageLayer pixels={original.image} label="Aperçu de l’image originale"
                 hiddenWidth={ready ? 100 - split : undefined} />}
               {ready && <span className="image-comparison-divider" aria-hidden="true" style={{ left: `${split}%` }}><span>↔</span></span>}
             </div>

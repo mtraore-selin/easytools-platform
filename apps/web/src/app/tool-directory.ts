@@ -1,5 +1,5 @@
 import {
-  adjustImageColorsTool, compareImagesTool, comparePdfTool, compressImageTool, compressPdfTool, cropImageTool, enhanceImageTool,
+  adjustImageColorsTool, assembleImagesTool, compareImagesTool, comparePdfTool, compressImageTool, compressPdfTool, cropImageTool, enhanceImageTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrPdfTool,
   orientImageTool, pdfToImagesTool,
@@ -76,6 +76,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: orientImageTool, label: "Pivoter ou retourner une image" },
         { tool: watermarkImageTool, label: "Ajouter un filigrane à une image" },
         { tool: compareImagesTool, label: "Comparer deux images" },
+        { tool: assembleImagesTool, label: "Assembler deux images" },
       ] },
       { title: "Convertir une image", items: [
         { tool: jpgToPngTool, label: "Convertir un JPG en PNG", shortcut: "JPG en PNG" },
