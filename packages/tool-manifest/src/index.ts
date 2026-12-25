@@ -483,13 +483,23 @@ export const assembleImagesTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.assembleImages.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const borderImageTool = {
+  id: "border-image",
+  category: "image",
+  path: "/fr/outils/ajouter-bordure-image",
+  executionMode: "local",
+  acceptedMimeTypes: enhanceImageTool.acceptedMimeTypes,
+  limits: enhanceImageTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.borderImage.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
-  adjustImageColorsTool, assembleImagesTool,
+  adjustImageColorsTool, assembleImagesTool, borderImageTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

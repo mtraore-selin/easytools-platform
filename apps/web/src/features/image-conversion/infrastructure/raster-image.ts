@@ -6,6 +6,7 @@ import { readPngDimensions } from "../domain/png-dimensions";
 import type { RasterFormat } from "../domain/raster-format";
 import { readWebpDimensions, webpHeaderBytes } from "../domain/webp-dimensions";
 import { drawOrientedImage, type ImageOrientation } from "./image-orientation";
+import { drawBorderedImage, type ImageBorder } from "./image-border";
 import { drawImageWatermark, type ImageWatermark } from "./image-watermark";
 
 const { maxPixels } = jpgToPngTool.limits;
@@ -16,6 +17,13 @@ export function assertSize(width: number, height: number): void {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width > maxEdge || height > maxEdge || width * height > maxPixels) {
     throw new Error(sizeError);
   }
+}
+
+export function getMaxBorderThickness(width: number, height: number): number {
+  // Solve (width + 2t) × (height + 2t) ≤ maxPixels.
+  const areaLimit = (Math.sqrt((width - height) ** 2 + 4 * maxPixels) - width - height) / 4;
+  const edgeLimit = (maxEdge - Math.max(width, height)) / 2;
+  return Math.max(0, Math.floor(Math.min(areaLimit, edgeLimit)));
 }
 
 async function readDimensions(file: File, source: RasterFormat) {
@@ -31,11 +39,12 @@ export async function encodeCanvasImage(
   width: number,
   height: number,
   format: RasterFormat,
-  { alpha, quality, orientation, watermark }: {
+  { alpha, quality, orientation, watermark, border }: {
     readonly alpha: boolean;
     readonly quality?: number;
     readonly orientation?: ImageOrientation;
     readonly watermark?: ImageWatermark;
+    readonly border?: ImageBorder;
   },
   signal: AbortSignal,
 ) {
@@ -53,7 +62,8 @@ export async function encodeCanvasImage(
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    if (orientation) drawOrientedImage(context, image, orientation);
+    if (border) drawBorderedImage(context, image, width, height, border);
+    else if (orientation) drawOrientedImage(context, image, orientation);
     else context.drawImage(image, 0, 0, width, height);
     if (watermark) drawImageWatermark(context, width, height, watermark);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, target.mime, quality));

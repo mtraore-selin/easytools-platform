@@ -15,6 +15,7 @@ const aliases: Record<string, string> = {
   "watermark-image": "copyright texte mention",
   "compare-images": "avant après différence retouche",
   "assemble-images": "collage montage joindre photo",
+  "border-image": "cadre contour encadrer",
   "merge-pdf": "assembler joindre combiner",
   "split-pdf": "séparer scinder",
   "redact-pdf": "masquer anonymiser",
