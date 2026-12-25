@@ -18,6 +18,7 @@ const icons: Record<string, string> = {
   "sign-pdf": "M4 19h16M6 15l4-1 9-9-3-3-9 9-1 4Z",
   "protect-pdf": "M6 10h12v10H6zm2 0V7a4 4 0 0 1 8 0v3m-4 4v2",
   "ocr-pdf": "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m3-6h10m-5 0v7",
+  "ocr-image": "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m4-6h8m-8 3h8m-8 3h5",
   "redact-pdf": "M5 5h14v14H5zM8 10h8v4H8z",
   "extract-pdf-pages": "M3 4h9v16H3zM10 12h11m-4-4 4 4-4 4",
   "remove-pdf-pages": "M4 3h10v18H4zM10 12h11",

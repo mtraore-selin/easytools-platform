@@ -22,6 +22,7 @@ const aliases: Record<string, string> = {
   "split-pdf": "séparer scinder",
   "redact-pdf": "masquer anonymiser",
   "ocr-pdf": "ocr numérisé rechercher",
+  "ocr-image": "ocr extraire texte photo capture transcription",
   "protect-pdf": "verrouiller chiffrer",
 };
 

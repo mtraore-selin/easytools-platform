@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { downloadBlob } from "../../pdf-shared/download-blob";
-import type { OcrLanguage } from "../infrastructure/ocr-client";
+import type { OcrLanguage } from "../../ocr-shared/ocr-client";
 import { ocrPdf } from "../infrastructure/ocr-pdf";
 
 export function OcrPdfWorkspace() {

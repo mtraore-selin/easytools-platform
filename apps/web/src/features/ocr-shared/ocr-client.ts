@@ -1,19 +1,26 @@
 export type OcrLanguage = "fra" | "eng";
+type OcrOutput = "text" | "pdf";
 
 export interface OcrRequest {
   readonly image: Blob;
   readonly language: OcrLanguage;
+  readonly output: OcrOutput;
+}
+
+interface OcrResult {
+  readonly text: string;
+  readonly layer: ArrayBuffer | null;
 }
 
 export type OcrResponse =
-  | { readonly type: "complete"; readonly layer: ArrayBuffer | null }
+  | ({ readonly type: "complete" } & OcrResult)
   | { readonly type: "error" };
 
-export function createOcrClient(language: OcrLanguage) {
+export function createOcrClient(language: OcrLanguage, output: OcrOutput) {
   const worker = new Worker(new URL("./ocr.worker.ts", import.meta.url), { type: "module" });
   return {
     recognize(image: Blob, signal: AbortSignal) {
-      return new Promise<ArrayBuffer | null>((resolve, reject) => {
+      return new Promise<OcrResult>((resolve, reject) => {
         signal.throwIfAborted();
 
         function cleanUp() {
@@ -39,7 +46,7 @@ export function createOcrClient(language: OcrLanguage) {
             return;
           }
           cleanUp();
-          resolve(data.layer);
+          resolve({ text: data.text, layer: data.layer });
         }
 
         signal.addEventListener("abort", abort, { once: true });
@@ -47,7 +54,7 @@ export function createOcrClient(language: OcrLanguage) {
         worker.addEventListener("error", fail, { once: true });
         worker.addEventListener("messageerror", fail, { once: true });
         try {
-          worker.postMessage({ image, language } satisfies OcrRequest);
+          worker.postMessage({ image, language, output } satisfies OcrRequest);
         } catch {
           fail();
         }

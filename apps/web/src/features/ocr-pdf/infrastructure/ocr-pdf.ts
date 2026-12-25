@@ -3,7 +3,7 @@ import { degrees } from "pdf-lib";
 import { waitForPdf } from "../../pdf-shared/local-extraction-pdf";
 import { openPdfForPageMarks } from "../../pdf-shared/open-pdf-for-page-marks";
 import { openPdfPreview } from "../../sign-pdf/infrastructure/pdf-preview";
-import { createOcrClient, type OcrLanguage } from "./ocr-client";
+import { createOcrClient, type OcrLanguage } from "../../ocr-shared/ocr-client";
 
 export interface OcrPdfResult {
   readonly blob: Blob | null;
@@ -34,11 +34,11 @@ export async function ocrPdf(
         alreadySearchable++;
         continue;
       }
-      ocr ??= createOcrClient(language);
+      ocr ??= createOcrClient(language, "pdf");
       const render = await preview.render(page, canvas, signal, 2600);
       const image = await waitForPdf(new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png")), signal);
       if (!image) throw new Error(`Impossible de préparer la page ${page}.`);
-      const textLayer = await ocr.recognize(image, signal);
+      const { layer: textLayer } = await ocr.recognize(image, signal);
       if (!textLayer) continue;
 
       const [layer] = await output.embedPdf(textLayer, [0]);
