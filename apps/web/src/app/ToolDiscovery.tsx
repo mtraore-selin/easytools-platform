@@ -16,6 +16,7 @@ const aliases: Record<string, string> = {
   "compare-images": "avant après différence retouche",
   "assemble-images": "collage montage joindre photo",
   "border-image": "cadre contour encadrer",
+  "compress-image-batch": "plusieurs zip poids",
   "merge-pdf": "assembler joindre combiner",
   "split-pdf": "séparer scinder",
   "redact-pdf": "masquer anonymiser",

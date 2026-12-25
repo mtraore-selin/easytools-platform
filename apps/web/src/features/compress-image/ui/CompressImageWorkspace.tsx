@@ -4,11 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatBytes, formatReduction } from "../../shared/format-size";
 import { rasterImageAccept } from "../../image-conversion/domain/raster-format";
 import { compressImage, type ImageCompressionMode } from "../infrastructure/compress-image";
-
-const modes = [
-  { id: "standard", label: "Standard", description: "Réduit le poids en préservant davantage de détails." },
-  { id: "strong", label: "Forte", description: "Privilégie un fichier plus léger. Les détails peuvent être moins nets." },
-] as const;
+import { ImageCompressionOptions } from "./ImageCompressionOptions";
 
 interface Result {
   readonly url: string;
@@ -105,21 +101,7 @@ export function CompressImageWorkspace() {
               }} />
           </label>
         </div>
-        {file && (
-          <fieldset className="compression-modes" disabled={busy}>
-            <legend>Compression</legend>
-            {modes.map(({ id, label, description }) => (
-              <div key={id}>
-                <label>
-                  <input type="radio" name="image-compression" value={id} checked={mode === id}
-                    onChange={() => chooseMode(id)} aria-describedby={`image-compression-${id}`} />
-                  {label}
-                </label>
-                <p id={`image-compression-${id}`}>{description}</p>
-              </div>
-            ))}
-          </fieldset>
-        )}
+        {file && <ImageCompressionOptions mode={mode} disabled={busy} onChange={chooseMode} />}
         {error && <p className="error-panel" role="alert">{error}</p>}
         <p className="status" role="status">{status}</p>
         <div className="primary-actions merge-actions">

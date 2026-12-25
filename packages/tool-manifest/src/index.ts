@@ -493,13 +493,23 @@ export const borderImageTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.borderImage.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const compressImageBatchTool = {
+  id: "compress-image-batch",
+  category: "image",
+  path: "/fr/outils/compresser-images",
+  executionMode: "local",
+  acceptedMimeTypes: compressImageTool.acceptedMimeTypes,
+  limits: { ...compressImageTool.limits, maxFiles: 20, maxTotalBytes: 50 * 1024 * 1024 },
+  privacy: { uploadsFiles: false, messageKey: "tools.compressImageBatch.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
-  adjustImageColorsTool, assembleImagesTool, borderImageTool,
+  adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

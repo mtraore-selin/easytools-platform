@@ -218,6 +218,7 @@ body > main { flex: 1 0 auto; width: 100%; }
 .hero h1 { font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.045em; line-height: 1.07; margin: 0 0 .7rem; text-wrap: balance; }
 .hero-copy { color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.12rem); margin: 0 auto; max-width: 650px; }
 .hero .document-warning { margin: .55rem 0 0; }
+.related-tool-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--success); font-size: .9rem; font-weight: 650; text-underline-offset: .2em; }
 .hero:not(.merge-hero) { padding-block: clamp(1.35rem, 3vw, 2.1rem) 1.05rem; }
 .hero:not(.merge-hero) h1 { font-size: clamp(1.9rem, 3.7vw, 2.8rem); margin-bottom: .45rem; }
 .workspace { margin: 0 auto; max-width: 850px; padding: 0 1.25rem 3rem; }
@@ -324,6 +325,8 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .compression-modes label { align-items: center; cursor: pointer; display: flex; font-weight: 700; gap: .55rem; min-height: 44px; }
 .compression-modes input { accent-color: var(--accent-dark); margin: 0; }
 .compression-modes p { color: var(--muted); font-size: .9rem; margin: 0 0 .25rem 1.4rem; }
+.file-details .batch-image-error { color: #7d271f; overflow-wrap: anywhere; }
+.batch-image-actions { margin-top: .65rem; }
 .resize-dimensions p { margin: 0 0 .75rem; }
 .resize-fields { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .resize-fields .sign-name { align-items: stretch; display: grid; }

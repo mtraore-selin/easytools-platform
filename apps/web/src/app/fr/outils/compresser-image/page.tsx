@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { compressImageBatchTool } from "@easytools/tool-manifest";
 import { CompressImageWorkspace } from "../../../../features/compress-image/ui/CompressImageWorkspace";
 
 export const metadata: Metadata = {
@@ -15,6 +17,7 @@ export default function CompressImagePage() {
           Réduisez le poids de votre image sans changer ses dimensions.
           Les PNG sont convertis en WebP pour conserver la transparence.
         </p>
+        <Link className="related-tool-link" href={compressImageBatchTool.path}>Compresser plusieurs images</Link>
       </section>
       <CompressImageWorkspace />
     </main>
