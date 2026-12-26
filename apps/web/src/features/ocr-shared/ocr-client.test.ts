@@ -23,24 +23,24 @@ describe("createOcrClient", () => {
 
   it("réutilise le même Worker entre deux pages, puis le ferme", async () => {
     vi.stubGlobal("Worker", MockWorker);
-    const client = createOcrClient("fra");
+    const client = createOcrClient("fra", "pdf");
     const worker = MockWorker.current!;
     const signal = new AbortController().signal;
     const first = client.recognize(image, signal);
-    expect(worker.postMessage).toHaveBeenCalledWith({ image, language: "fra" });
+    expect(worker.postMessage).toHaveBeenCalledWith({ image, language: "fra", output: "pdf" });
     const layer = new ArrayBuffer(16);
-    worker.dispatchEvent(new MessageEvent("message", { data: { type: "complete", layer } }));
-    await expect(first).resolves.toBe(layer);
+    worker.dispatchEvent(new MessageEvent("message", { data: { type: "complete", text: "Bonjour", layer } }));
+    await expect(first).resolves.toEqual({ text: "Bonjour", layer });
     const second = client.recognize(image, signal);
-    worker.dispatchEvent(new MessageEvent("message", { data: { type: "complete", layer: null } }));
-    await expect(second).resolves.toBeNull();
+    worker.dispatchEvent(new MessageEvent("message", { data: { type: "complete", text: "", layer: null } }));
+    await expect(second).resolves.toEqual({ text: "", layer: null });
     client.close();
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
 
   it("transmet l’annulation ou l’échec du Worker", async () => {
     vi.stubGlobal("Worker", MockWorker);
-    const client = createOcrClient("eng");
+    const client = createOcrClient("eng", "text");
     const worker = MockWorker.current!;
     const controller = new AbortController();
     const pending = client.recognize(image, controller.signal);

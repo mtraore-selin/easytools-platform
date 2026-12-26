@@ -21,12 +21,14 @@ worker.addEventListener("message", async ({ data }: MessageEvent<OcrRequest>) =>
       errorHandler: () => rejectEngine(new Error("La reconnaissance a échoué.")),
     });
     const recognizer = await Promise.race([engine, engineFailure]);
+    const pdf = data.output === "pdf";
     const { data: result } = await Promise.race([
-      recognizer.recognize(data.image, { pdfTextOnly: true }, { pdf: true }),
+      recognizer.recognize(data.image, { pdfTextOnly: pdf }, { pdf, text: true }),
       engineFailure,
     ]);
-    const layer = result.text.trim() && result.pdf ? new Uint8Array(result.pdf).buffer : null;
-    worker.postMessage({ type: "complete", layer } satisfies OcrResponse, layer ? [layer] : []);
+    const text = result.text.trim();
+    const layer = pdf && text && result.pdf ? new Uint8Array(result.pdf).buffer : null;
+    worker.postMessage({ type: "complete", text, layer } satisfies OcrResponse, layer ? [layer] : []);
   } catch {
     worker.postMessage({ type: "error" } satisfies OcrResponse);
   }

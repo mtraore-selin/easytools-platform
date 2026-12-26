@@ -513,13 +513,23 @@ export const removeImageMetadataTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.removeImageMetadata.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const ocrImageTool = {
+  id: "ocr-image",
+  category: "image",
+  path: "/fr/outils/ocr-image",
+  executionMode: "local",
+  acceptedMimeTypes: enhanceImageTool.acceptedMimeTypes,
+  limits: enhanceImageTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.ocrImage.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
-  adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, removeImageMetadataTool,
+  adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, removeImageMetadataTool, ocrImageTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { downloadBlob } from "../../pdf-shared/download-blob";
+import { ExtractedTextResult } from "../../text-shared/ExtractedTextResult";
 import { extractPdfText } from "../infrastructure/extract-pdf-text";
 
 export function ExtractPdfTextWorkspace() {
@@ -11,10 +11,9 @@ export function ExtractPdfTextWorkspace() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
-  const [copyStatus, setCopyStatus] = useState("");
   const active = useRef<AbortController | null>(null);
   const workspace = useRef<HTMLElement>(null);
-  const preview = useRef<HTMLTextAreaElement>(null);
+  const basename = name.replace(/\.pdf$/i, "").slice(0, 130) || "document";
 
   useEffect(() => {
     workspace.current?.setAttribute("data-ready", "true");
@@ -26,7 +25,6 @@ export function ExtractPdfTextWorkspace() {
     const controller = new AbortController();
     active.current = controller;
     setText("");
-    setCopyStatus("");
     setError("");
     setName(file.name);
     setBusy(true);
@@ -50,20 +48,6 @@ export function ExtractPdfTextWorkspace() {
     } finally {
       active.current = null;
       setBusy(false);
-    }
-  }
-
-  async function copy(): Promise<void> {
-    const field = preview.current;
-    try {
-      await navigator.clipboard.writeText(text);
-      if (field && preview.current === field && field.value === text) setCopyStatus("Texte copié.");
-    } catch {
-      if (field && preview.current === field && field.value === text) {
-        field.focus();
-        field.select();
-        setCopyStatus("Texte sélectionné. Utilisez la commande Copier de votre appareil.");
-      }
     }
   }
 
@@ -97,20 +81,7 @@ export function ExtractPdfTextWorkspace() {
         {error && <p className="error-panel" role="alert">{error}</p>}
         <p className="status" role="status">{status}</p>
         {busy && <button className="cancel-button" type="button" onClick={() => active.current?.abort()}>Annuler</button>}
-        {text && (
-          <section aria-labelledby="extracted-text-title" className="extracted-text">
-            <h3 id="extracted-text-title">Texte extrait</h3>
-            <div className="primary-actions">
-              <button className="merge-button" type="button" onClick={() => void copy()}>Copier le texte</button>
-              <button className="cancel-button" type="button" onClick={() => {
-                const basename = name.replace(/\.pdf$/i, "").slice(0, 130) || "document";
-                downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), `${basename}.txt`);
-              }}>Télécharger le .txt</button>
-            </div>
-            <textarea aria-labelledby="extracted-text-title" rows={12} ref={preview} readOnly value={text} />
-            <p className="status" role="status">{copyStatus}</p>
-          </section>
-        )}
+        {text && <ExtractedTextResult text={text} title="Texte extrait" filename={`${basename}.txt`} />}
       </div>
     </section>
   );

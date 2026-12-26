@@ -2,11 +2,11 @@ import { PDFDocument } from "pdf-lib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { openPdfPreview } from "../../sign-pdf/infrastructure/pdf-preview";
-import { createOcrClient } from "./ocr-client";
+import { createOcrClient } from "../../ocr-shared/ocr-client";
 import { ocrPdf } from "./ocr-pdf";
 
 vi.mock("../../sign-pdf/infrastructure/pdf-preview", () => ({ openPdfPreview: vi.fn() }));
-vi.mock("./ocr-client", () => ({ createOcrClient: vi.fn() }));
+vi.mock("../../ocr-shared/ocr-client", () => ({ createOcrClient: vi.fn() }));
 
 const hasText = vi.fn();
 const preview = { pageCount: 2, hasText, render: vi.fn(), close: vi.fn() };
@@ -37,7 +37,7 @@ describe("ocrPdf", () => {
     });
     const layer = await PDFDocument.create();
     layer.addPage([300, 400]).drawText("Texte reconnu");
-    client.recognize.mockResolvedValueOnce(new Uint8Array(await layer.save()).buffer);
+    client.recognize.mockResolvedValueOnce({ text: "Texte reconnu", layer: new Uint8Array(await layer.save()).buffer });
     const onPage = vi.fn();
     const result = await ocrPdf(await fixture(), "fra", new AbortController().signal, onPage);
     expect(result).toMatchObject({ blob: expect.any(Blob), recognized: 1, alreadySearchable: 1, total: 2 });
