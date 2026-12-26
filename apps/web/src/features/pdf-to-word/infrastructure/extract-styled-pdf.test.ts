@@ -25,7 +25,7 @@ it("reconstruit une ligne modifiable avec couleur, gras, indice et alignement à
       styles: { font: { ascent: .8, fontFamily: "sans-serif" } },
     }),
     getViewport: () => viewport,
-    commonObjs: { has: () => true, get: () => ({ name: "ABCDEF+Arial-BoldMT" }) },
+    commonObjs: { has: () => true, get: () => ({ name: "ABCDEF+DejaVuSans-Bold" }) },
     render: () => ({ promise: Promise.resolve(), cancel: vi.fn() }),
     cleanup: vi.fn(),
   };

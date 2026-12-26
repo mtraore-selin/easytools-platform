@@ -5,6 +5,10 @@ import { cleanWordText } from "./word-document";
 import { layoutWordPage, type LocatedRun, type WordPage } from "./word-layout";
 
 const maxCharacters = 2_000_000;
+const portableFonts = new Map([
+  ["Deja Vu Sans", "Arial"], ["Deja Vu Sans Condensed", "Arial"], ["Deja Vu Serif", "Times New Roman"],
+  ["Deja Vu Sans Mono", "Courier New"], ["Noto Sans", "Arial"], ["Free Sans", "Arial"],
+]);
 
 function fontProperties(page: PDFPageProxy, fontName: string, style?: TextStyle) {
   const font = page.commonObjs.has(fontName) ? page.commonObjs.get(fontName) as {
@@ -16,7 +20,7 @@ function fontProperties(page: PDFPageProxy, fontName: string, style?: TextStyle)
   const fallback = style?.fontFamily === "serif" ? "Times New Roman"
     : style?.fontFamily === "monospace" ? "Courier New" : "Arial";
   return {
-    font: family === "Noto Sans" || family === "Free Sans" ? "Arial" : family || fallback,
+    font: portableFonts.get(family) ?? (family || fallback),
     bold: font?.bold || /bold|black|demi/i.test(original),
     italic: font?.italic || /italic|oblique/i.test(original),
   };

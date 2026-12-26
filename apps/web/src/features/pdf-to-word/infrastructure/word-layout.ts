@@ -18,6 +18,7 @@ export interface LocatedRun extends WordRun {
 export interface WordLine {
   readonly x: number;
   readonly right: number;
+  readonly baseline: number;
   readonly before: number;
   readonly tabs: readonly number[];
   readonly runs: readonly WordRun[];
@@ -48,7 +49,10 @@ export function layoutWordPage(width: number, height: number, content: readonly 
     }
   }
 
-  const top = rows[0] ? Math.max(0, rows[0].baseline - rows[0].size) : 0;
+  // PDF drawing order can put the footer before the title.
+  rows.sort((a, b) => a.baseline - b.baseline);
+  const first = rows.find(({ fragments }) => fragments.some(({ text }) => text.trim()));
+  const top = first ? Math.max(0, first.baseline - first.size) : 0;
   let bottom = top;
   const lines = rows.map(({ baseline, size, fragments }) => {
     const tabs: number[] = [];
@@ -78,10 +82,11 @@ export function layoutWordPage(width: number, height: number, content: readonly 
         : undefined;
       runs.push({ ...run, script, size: script ? size : run.size });
     }
+    if (!runs.length) return null;
     const before = Math.max(0, baseline - size - bottom);
     bottom = baseline + size * .2;
     const right = fragments.reduce((edge, run) => Math.max(edge, run.right), 0);
-    return { x: Math.max(0, fragments[0].x), right, before, tabs, runs };
-  }).filter(({ runs }) => runs.length);
+    return { x: Math.max(0, fragments[0].x), right, baseline, before, tabs, runs };
+  }).filter((line) => line !== null);
   return { width, height, top, lines };
 }
