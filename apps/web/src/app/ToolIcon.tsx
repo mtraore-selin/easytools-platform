@@ -1,6 +1,10 @@
+import type { ToolManifestEntry } from "@easytools/tool-manifest";
+
 const icons: Record<string, string> = {
   "catalog-pdf": "M5 3h8l6 6v12H5zM13 3v6h6M8 13h8m-8 4h6",
   "catalog-image": "M3 5h18v14H3zM6 17l5-6 3 3 2-2 3 4m-3-7h.01",
+  "catalog-convert": "M3 4h6v12H3zm12 4h6v12h-6zM9 10h6m-2-2 2 2-2 2",
+  "epub-to-pdf": "M3 5h4a5 5 0 0 1 5 5v10a5 5 0 0 0-5-4H3zm9 5a5 5 0 0 1 5-5h4v11h-4a5 5 0 0 0-5 4",
   "compress-image": "M4 4l5 5m0-4v4H5m15 11-5-5m0 4v-4h4M15 5v4h4M9 19v-4H5",
   "compress-image-batch": "M4 7h3m-3 0V4m16 13h-3m3 0v3M4 7l5 5m11 5-5-5M9 4h11v10M4 10v10h11",
   "resize-image-batch": "M7 3h14v14M3 7h14v14H3zM6 17l7-7m-5 0h5v5",
@@ -40,7 +44,7 @@ const icons: Record<string, string> = {
 const documentIcon = "M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6";
 const convertIcon = "M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4";
 
-export function ToolIcon({ toolId, category }: { readonly toolId: string; readonly category: "pdf" | "image" }) {
+export function ToolIcon({ toolId, category }: { readonly toolId: string; readonly category: ToolManifestEntry["category"] }) {
   return (
     <span className="catalog-tool-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

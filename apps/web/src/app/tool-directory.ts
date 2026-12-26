@@ -1,6 +1,6 @@
 import {
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
-  compressPdfTool, cropImageTool, enhanceImageTool,
+  compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
   orientImageTool, pdfToImagesTool,
@@ -24,6 +24,7 @@ interface ToolModule {
   readonly path: string;
   readonly title: string;
   readonly description: string;
+  readonly home: { readonly description: string; readonly cta: string; readonly featured: readonly string[] };
   readonly groups: readonly { readonly title: string; readonly items: readonly ToolLink[] }[];
 }
 
@@ -33,6 +34,7 @@ export const toolModules: Record<Category, ToolModule> = {
     path: "/fr/pdf",
     title: "Outils PDF",
     description: "Fusionnez, modifiez, signez et compressez vos documents PDF.",
+    home: { description: "Fusionnez, signez et compressez vos PDF.", cta: "Voir les outils PDF", featured: ["merge-pdf", "sign-pdf", "compress-pdf"] },
     groups: [
       { title: "Organiser les pages", items: [
         { tool: mergePdfTool, label: "Fusionner des PDF", shortcut: "Fusionner" },
@@ -66,6 +68,7 @@ export const toolModules: Record<Category, ToolModule> = {
     path: "/fr/images",
     title: "Outils image",
     description: "Retouchez ou convertissez vos images directement dans votre navigateur.",
+    home: { description: "Retouchez et convertissez vos images.", cta: "Voir les outils image", featured: ["compress-image", "crop-image", "heic-to-jpg"] },
     groups: [
       { title: "Ajuster une image", items: [
         { tool: compressImageTool, label: "Compresser une image" },
@@ -96,11 +99,23 @@ export const toolModules: Record<Category, ToolModule> = {
       ] },
     ],
   },
+  convert: {
+    name: "EasyConvert",
+    path: "/fr/convertir",
+    title: "Convertir des documents",
+    description: "Transformez vos documents dans le format dont vous avez besoin.",
+    home: { description: "Convertissez vos livres numériques et documents.", cta: "Voir les convertisseurs", featured: ["epub-to-pdf"] },
+    groups: [
+      { title: "Livres numériques", items: [
+        { tool: epubToPdfTool, label: "Convertir un EPUB en PDF" },
+      ] },
+    ],
+  },
 };
 
 export function getModuleCategory(pathname: string): Category | undefined {
-  if (pathname === toolModules.pdf.path) return "pdf";
-  if (pathname === toolModules.image.path) return "image";
+  const category = (Object.keys(toolModules) as Category[]).find((key) => toolModules[key].path === pathname);
+  if (category) return category;
   return tools.find((tool) => tool.path === pathname)?.category;
 }
 

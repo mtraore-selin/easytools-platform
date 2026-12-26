@@ -25,6 +25,7 @@ const aliases: Record<string, string> = {
   "ocr-pdf": "ocr numérisé rechercher",
   "ocr-image": "ocr extraire texte photo capture transcription",
   "protect-pdf": "verrouiller chiffrer",
+  "epub-to-pdf": "livre ebook imprimer",
 };
 
 function normalize(text: string) {
@@ -38,7 +39,9 @@ export function ToolDiscovery({ category, children }: { category?: keyof typeof 
   const terms = normalize(query).split(" ").filter(Boolean);
   const searching = terms.length > 0;
   const modules = category ? [toolModules[category]] : Object.values(toolModules);
-  const placeholder = category ? `Rechercher un outil ${category === "pdf" ? "PDF" : "image"}…` : "Rechercher un outil…";
+  const placeholder = category === "pdf" ? "Rechercher un outil PDF…"
+    : category === "image" ? "Rechercher un outil image…"
+      : category === "convert" ? "Rechercher un format…" : "Rechercher un outil…";
   const results = modules.flatMap((module) => module.groups.flatMap(({ items }) =>
     items.filter(({ tool, label }) => {
       const haystack = normalize(`${label} ${module.title} ${aliases[tool.id] ?? ""}`);

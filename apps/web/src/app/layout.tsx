@@ -7,10 +7,10 @@ import "./styles.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "EasyTools — Outils PDF et image",
+    default: "EasyTools — PDF, images et conversion de documents",
     template: "%s · EasyPDF",
   },
-  description: "Des outils gratuits pour vos PDF et vos images. Les fichiers restent sur votre appareil.",
+  description: "Des outils gratuits pour vos PDF, vos images et vos documents. Les fichiers restent sur votre appareil.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
