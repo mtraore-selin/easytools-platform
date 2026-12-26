@@ -7,6 +7,15 @@ export async function extractPdfText(
   signal: AbortSignal,
   onPage: (page: number, total: number) => void,
 ): Promise<{ text: string; pagesWithText: number; totalPages: number }> {
+  const { pages, totalPages } = await extractPdfTextPages(file, signal, onPage);
+  return { text: pages.join("\n\n"), pagesWithText: pages.length, totalPages };
+}
+
+export async function extractPdfTextPages(
+  file: File,
+  signal: AbortSignal,
+  onPage: (page: number, total: number) => void,
+): Promise<{ pages: string[]; totalPages: number }> {
   return withLocalExtractionPdf(file, signal, async (pdf, _, operation) => {
     const pages: string[] = [];
     let remaining = maxCharacters;
@@ -35,6 +44,6 @@ export async function extractPdfText(
       const text = fragments.join("").trim();
       if (text) pages.push(text);
     }
-    return { text: pages.join("\n\n"), pagesWithText: pages.length, totalPages: pdf.numPages };
+    return { pages, totalPages: pdf.numPages };
   });
 }

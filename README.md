@@ -74,6 +74,7 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 ### EasyConvert
 
 - EPUB en PDF : <http://localhost:3000/fr/outils/epub-en-pdf>. Le navigateur prépare une mise en page A4 simplifiée, puis permet de l’enregistrer en PDF depuis la fenêtre d’impression.
+- PDF en Word : <http://localhost:3000/fr/outils/pdf-en-word>. Le texte sélectionnable est exporté dans un DOCX modifiable avec une mise en page simplifiée.
 
 ## Vérification
 
