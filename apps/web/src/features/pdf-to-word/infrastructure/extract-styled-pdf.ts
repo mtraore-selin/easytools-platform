@@ -1,7 +1,7 @@
 import type { PDFPageProxy, TextItem, TextStyle } from "pdfjs-dist/types/src/display/api";
 
 import { waitForPdf, withLocalExtractionPdf } from "../../pdf-shared/local-extraction-pdf";
-import { cleanWordText } from "./word-document";
+import { cleanWordText } from "../../word-shared/word-package";
 import { layoutWordPage, type LocatedRun, type WordPage } from "./word-layout";
 
 const maxCharacters = 2_000_000;

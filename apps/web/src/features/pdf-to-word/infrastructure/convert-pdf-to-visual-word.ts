@@ -1,35 +1,16 @@
+import { wordImageDrawing } from "../../word-shared/word-image";
 import { waitForPdf } from "../../pdf-shared/local-extraction-pdf";
 import { openPdfPreview } from "../../sign-pdf/infrastructure/pdf-preview";
-import { documentRelationshipsNamespace, packageWordDocument } from "./word-document";
+import { documentRelationshipsNamespace, packageWordDocument } from "../../word-shared/word-package";
 
 const maxImageBytes = 64 * 1024 * 1024;
 const maxPagePoints = 22 * 72;
 const maxRenderEdge = 2_500;
-const drawingNamespace = "http://schemas.openxmlformats.org/drawingml/2006";
-const wordDrawingNamespace = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
-
 function imageParagraph(id: number, width: number, height: number, section: string) {
-  const cx = Math.round(width * 12700);
-  const cy = Math.round(height * 12700);
   return `<w:p><w:pPr>
-    <w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/>
-    <w:rPr><w:sz w:val="2"/></w:rPr>${section}
-  </w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:drawing>
-    <wp:inline xmlns:wp="${wordDrawingNamespace}" distT="0" distB="0" distL="0" distR="0">
-      <wp:extent cx="${cx}" cy="${cy}"/>
-      <wp:docPr id="${id}" name="Page ${id}"/>
-      <a:graphic xmlns:a="${drawingNamespace}/main"><a:graphicData uri="${drawingNamespace}/picture">
-        <pic:pic xmlns:pic="${drawingNamespace}/picture">
-          <pic:nvPicPr><pic:cNvPr id="${id}" name="Page ${id}.png"/><pic:cNvPicPr/></pic:nvPicPr>
-          <pic:blipFill><a:blip r:embed="rId${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
-          <pic:spPr>
-            <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
-            <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
-          </pic:spPr>
-        </pic:pic>
-      </a:graphicData></a:graphic>
-    </wp:inline>
-  </w:drawing></w:r></w:p>`;
+<w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/>
+<w:rPr><w:sz w:val="2"/></w:rPr>${section}
+</w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr>${wordImageDrawing(id, width, height)}</w:r></w:p>`;
 }
 
 export async function convertPdfToVisualWord(
