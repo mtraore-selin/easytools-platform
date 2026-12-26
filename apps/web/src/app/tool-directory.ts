@@ -5,7 +5,8 @@ import {
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
   orientImageTool, pdfToImagesTool,
   pngToJpgTool, protectPdfTool,
-  redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageTool, rotatePdfTool, signPdfTool,
+  redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
+  resizeImageTool, rotatePdfTool, signPdfTool,
   splitPdfTool, svgToPngTool, tools,
   watermarkImageTool, watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
@@ -70,6 +71,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: compressImageTool, label: "Compresser une image" },
         { tool: compressImageBatchTool, label: "Compresser des images par lot" },
         { tool: resizeImageTool, label: "Redimensionner une image" },
+        { tool: resizeImageBatchTool, label: "Redimensionner des images par lot" },
         { tool: cropImageTool, label: "Recadrer une image" },
         { tool: removeImageBackgroundTool, label: "Supprimer l’arrière-plan d’une image" },
         { tool: enhanceImageTool, label: "Améliorer une image" },

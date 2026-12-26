@@ -493,14 +493,26 @@ export const borderImageTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.borderImage.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const imageBatchLimits = { ...compressImageTool.limits, maxFiles: 20, maxTotalBytes: 50 * 1024 * 1024 } as const;
+
 export const compressImageBatchTool = {
   id: "compress-image-batch",
   category: "image",
   path: "/fr/outils/compresser-images",
   executionMode: "local",
   acceptedMimeTypes: compressImageTool.acceptedMimeTypes,
-  limits: { ...compressImageTool.limits, maxFiles: 20, maxTotalBytes: 50 * 1024 * 1024 },
+  limits: imageBatchLimits,
   privacy: { uploadsFiles: false, messageKey: "tools.compressImageBatch.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const resizeImageBatchTool = {
+  id: "resize-image-batch",
+  category: "image",
+  path: "/fr/outils/redimensionner-images",
+  executionMode: "local",
+  acceptedMimeTypes: resizeImageTool.acceptedMimeTypes,
+  limits: imageBatchLimits,
+  privacy: { uploadsFiles: false, messageKey: "tools.resizeImageBatch.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
 export const removeImageMetadataTool = {
@@ -529,7 +541,7 @@ export const tools = [
   comparePdfTool, redactPdfTool, protectPdfTool, ocrPdfTool, jpgToPngTool, pngToJpgTool, heicToJpgTool, webpToPngTool,
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
-  adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, removeImageMetadataTool, ocrImageTool,
+  adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

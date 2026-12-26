@@ -17,6 +17,7 @@ const aliases: Record<string, string> = {
   "assemble-images": "collage montage joindre photo",
   "border-image": "cadre contour encadrer",
   "compress-image-batch": "plusieurs zip poids",
+  "resize-image-batch": "plusieurs zip taille dimensions pixels",
   "remove-image-metadata": "exif gps xmp localisation nettoyer confidentialité",
   "merge-pdf": "assembler joindre combiner",
   "split-pdf": "séparer scinder",

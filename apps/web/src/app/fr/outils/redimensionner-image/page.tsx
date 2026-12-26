@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { resizeImageBatchTool } from "@easytools/tool-manifest";
 import { ResizeImageWorkspace } from "../../../../features/resize-image/ui/ResizeImageWorkspace";
 
 export const metadata: Metadata = {
@@ -15,6 +17,7 @@ export default function ResizeImagePage() {
           Réglez la taille en pixels en gardant les proportions et le format de votre image.
           La conversion se fait dans votre navigateur.
         </p>
+        <Link className="related-tool-link" href={resizeImageBatchTool.path}>Redimensionner plusieurs images</Link>
       </section>
       <ResizeImageWorkspace />
     </main>

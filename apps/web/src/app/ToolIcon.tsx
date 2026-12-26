@@ -3,6 +3,7 @@ const icons: Record<string, string> = {
   "catalog-image": "M3 5h18v14H3zM6 17l5-6 3 3 2-2 3 4m-3-7h.01",
   "compress-image": "M4 4l5 5m0-4v4H5m15 11-5-5m0 4v-4h4M15 5v4h4M9 19v-4H5",
   "compress-image-batch": "M4 7h3m-3 0V4m16 13h-3m3 0v3M4 7l5 5m11 5-5-5M9 4h11v10M4 10v10h11",
+  "resize-image-batch": "M7 3h14v14M3 7h14v14H3zM6 17l7-7m-5 0h5v5",
   "resize-image": "M9 9 4 4m0 5V4h5m6 11 5 5m0-5v5h-5M9 15h6V9",
   "crop-image": "M7 3v14h14M3 7h14v14",
   "remove-image-background": "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m3 1 4-5 3 3 2-2 2 4H7Z",
