@@ -5,6 +5,7 @@ const icons: Record<string, string> = {
   "catalog-image": "M3 5h18v14H3zM6 17l5-6 3 3 2-2 3 4m-3-7h.01",
   "catalog-convert": "M3 4h6v12H3zm12 4h6v12h-6zM9 10h6m-2-2 2 2-2 2",
   "epub-to-pdf": "M3 5h4a5 5 0 0 1 5 5v10a5 5 0 0 0-5-4H3zm9 5a5 5 0 0 1 5-5h4v11h-4a5 5 0 0 0-5 4",
+  "pdf-to-word": "M6 3h7l5 5v13H6zM13 3v5h5m-9 4 1 5 2-3 2 3 1-5",
   "compress-image": "M4 4l5 5m0-4v4H5m15 11-5-5m0 4v-4h4M15 5v4h4M9 19v-4H5",
   "compress-image-batch": "M4 7h3m-3 0V4m16 13h-3m3 0v3M4 7l5 5m11 5-5-5M9 4h11v10M4 10v10h11",
   "resize-image-batch": "M7 3h14v14M3 7h14v14H3zM6 17l7-7m-5 0h5v5",

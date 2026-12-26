@@ -11,6 +11,11 @@ export interface PdfPreviewPage {
   convertToPdfPoint(x: number, y: number): number[];
 }
 
+interface RenderedPdfPage extends PdfPreviewPage {
+  readonly pageWidth: number;
+  readonly pageHeight: number;
+}
+
 export interface PdfPreview {
   readonly pageCount: number;
   render(pageNumber: number, canvas: HTMLCanvasElement, signal: AbortSignal, maxEdge?: number): Promise<PdfPreviewPage>;
@@ -21,13 +26,19 @@ export interface OcrPdfPreview extends PdfPreview {
   hasText(pageNumber: number, signal: AbortSignal): Promise<boolean>;
 }
 
+export interface ExportPdfPreview extends PdfPreview {
+  render(pageNumber: number, canvas: HTMLCanvasElement, signal: AbortSignal, maxEdge?: number): Promise<RenderedPdfPage>;
+}
+
 function abortError(): DOMException {
   return new DOMException("Aperçu annulé.", "AbortError");
 }
 
 export function openPdfPreview(file: File, signal: AbortSignal, purpose: "ocr"): Promise<OcrPdfPreview>;
+export function openPdfPreview(file: File, signal: AbortSignal, purpose: "word"): Promise<ExportPdfPreview>;
 export function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "export"): Promise<PdfPreview>;
-export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "ocr" | "export"): Promise<OcrPdfPreview> {
+export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "ocr" | "export" | "word"):
+  Promise<OcrPdfPreview & ExportPdfPreview> {
   if (purpose && file.size > removePdfTool.limits.maxFileBytes) throw new Error("Le PDF dépasse la limite de 25 Mo.");
   const [pdfjs, bytes] = await waitForPdf(Promise.all([import("pdfjs-dist"), file.arrayBuffer()]), signal);
   signal.throwIfAborted();
@@ -117,7 +128,7 @@ export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: 
           if (!Number.isFinite(largestEdge) || largestEdge <= 0 || source.width <= 0 || source.height <= 0) {
             throw new Error("Les dimensions de cette page ne permettent pas de l’afficher.");
           }
-          const scaleLimit = purpose === "ocr" ? 3 : purpose === "redact" || purpose === "export" ? 2 : 1;
+          const scaleLimit = purpose === "ocr" || purpose === "word" ? 3 : purpose === "redact" || purpose === "export" ? 2 : 1;
           const viewport = page.getViewport({ scale: Math.min(scaleLimit, maxEdge / largestEdge) });
           const width = Math.max(1, Math.round(viewport.width));
           const height = Math.max(1, Math.round(viewport.height));
@@ -134,7 +145,10 @@ export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: 
           try {
             await render.promise;
             combined.throwIfAborted();
-            return { width, height, convertToPdfPoint: (x: number, y: number) => viewport.convertToPdfPoint(x / scaleX, y / scaleY) };
+            return {
+              width, height, pageWidth: source.width, pageHeight: source.height,
+              convertToPdfPoint: (x: number, y: number) => viewport.convertToPdfPoint(x / scaleX, y / scaleY),
+            };
           } catch (error) {
             combined.throwIfAborted();
             throw error;

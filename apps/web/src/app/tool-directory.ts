@@ -3,7 +3,7 @@ import {
   compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
-  orientImageTool, pdfToImagesTool,
+  orientImageTool, pdfToImagesTool, pdfToWordTool,
   pngToJpgTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
   resizeImageTool, rotatePdfTool, signPdfTool,
@@ -104,10 +104,13 @@ export const toolModules: Record<Category, ToolModule> = {
     path: "/fr/convertir",
     title: "Convertir des documents",
     description: "Transformez vos documents dans le format dont vous avez besoin.",
-    home: { description: "Convertissez vos livres numériques et documents.", cta: "Voir les convertisseurs", featured: ["epub-to-pdf"] },
+    home: { description: "Convertissez vos livres numériques et documents.", cta: "Voir les convertisseurs", featured: ["epub-to-pdf", "pdf-to-word"] },
     groups: [
       { title: "Livres numériques", items: [
         { tool: epubToPdfTool, label: "Convertir un EPUB en PDF" },
+      ] },
+      { title: "Documents bureautiques", items: [
+        { tool: pdfToWordTool, label: "Convertir un PDF en Word" },
       ] },
     ],
   },

@@ -25,7 +25,7 @@ export async function withLocalExtractionPdf<T>(
   file: File,
   signal: AbortSignal,
   extract: (pdf: PDFDocumentProxy, pdfjs: PdfJs, operation: AbortSignal) => Promise<T>,
-  maxImageSize?: number,
+  options?: { readonly maxImageSize?: number; readonly fontExtraProperties?: boolean },
 ): Promise<T> {
   signal.throwIfAborted();
   if (file.size > maxFileBytes) throw new Error("Le PDF dépasse la limite de 25 Mo.");
@@ -43,7 +43,7 @@ export async function withLocalExtractionPdf<T>(
     task = pdfjs.getDocument({
       data: new Uint8Array(bytes), worker: engine, disableWorkerRendering: true,
       useWorkerFetch: false, useWasm: false, enableXfa: false, stopAtErrors: true,
-      maxImageSize, isOffscreenCanvasSupported: false,
+      ...options, isOffscreenCanvasSupported: false,
     });
     const pdf = await waitForPdf(task.promise, operation);
     await assertUnencryptedPdf(pdf, operation);
