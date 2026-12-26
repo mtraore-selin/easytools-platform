@@ -8,7 +8,7 @@ import {
   redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
   resizeImageTool, rotatePdfTool, signPdfTool,
   splitPdfTool, svgToPngTool, tools,
-  watermarkImageTool, watermarkPdfTool, webpToPngTool, type ToolManifestEntry,
+  watermarkImageTool, watermarkPdfTool, webpToPngTool, wordToPdfTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
 
 type Category = ToolManifestEntry["category"];
@@ -104,13 +104,14 @@ export const toolModules: Record<Category, ToolModule> = {
     path: "/fr/convertir",
     title: "Convertir des documents",
     description: "Transformez vos documents dans le format dont vous avez besoin.",
-    home: { description: "Convertissez vos livres numériques et documents.", cta: "Voir les convertisseurs", featured: ["epub-to-pdf", "pdf-to-word"] },
+    home: { description: "Convertissez vos livres numériques et documents.", cta: "Voir les convertisseurs", featured: ["epub-to-pdf", "pdf-to-word", "word-to-pdf"] },
     groups: [
       { title: "Livres numériques", items: [
         { tool: epubToPdfTool, label: "Convertir un EPUB en PDF" },
       ] },
       { title: "Documents bureautiques", items: [
         { tool: pdfToWordTool, label: "Convertir un PDF en Word" },
+        { tool: wordToPdfTool, label: "Convertir un Word en PDF" },
       ] },
     ],
   },

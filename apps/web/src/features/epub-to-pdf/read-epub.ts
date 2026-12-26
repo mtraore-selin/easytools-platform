@@ -1,34 +1,8 @@
 import { epubToPdfTool } from "@easytools/tool-manifest";
-import { unzip, type Unzipped } from "fflate";
+import type { Unzipped } from "fflate";
+import { readDocumentZip } from "../document-print/read-document-zip";
 
-const maxExpandedBytes = 50 * 1024 * 1024;
 const invalidEpub = "Impossible de lire cet EPUB. Vérifiez que le fichier est valide.";
-
-function expand(bytes: Uint8Array, signal: AbortSignal): Promise<Unzipped> {
-  signal.throwIfAborted();
-  return new Promise((resolve, reject) => {
-    let total = 0;
-    let count = 0;
-    const stop = unzip(bytes, {
-      filter: ({ originalSize, size, compression }) => {
-        total += compression === 0 ? size : originalSize;
-        if (++count > 5_000 || total > maxExpandedBytes) throw new Error("Cet EPUB est trop volumineux une fois décompressé.");
-        return true;
-      },
-    }, (error, entries) => {
-      signal.removeEventListener("abort", cancel);
-      if (error) reject(error.message.includes("décompressé") ? error : new Error(invalidEpub));
-      else resolve(entries);
-    });
-
-    function cancel() {
-      stop();
-      reject(signal.reason);
-    }
-
-    signal.addEventListener("abort", cancel, { once: true });
-  });
-}
 
 export function resolveBookPath(from: string, href: string): string | null {
   const [reference] = href.trim().split(/[?#]/, 1);
@@ -70,7 +44,9 @@ function elements(parent: Document | Element, name: string) {
 
 export async function readEpub(file: File, signal: AbortSignal) {
   if (file.size > epubToPdfTool.limits.maxFileBytes) throw new Error("L’EPUB dépasse 25 Mo.");
-  const entries = await expand(new Uint8Array(await file.arrayBuffer()), signal);
+  const entries = await readDocumentZip(new Uint8Array(await file.arrayBuffer()), signal, {
+    invalid: invalidEpub, tooLarge: "Cet EPUB est trop volumineux une fois décompressé.",
+  });
   signal.throwIfAborted();
   if (new TextDecoder().decode(entries.mimetype).trim() !== "application/epub+zip") throw new Error(invalidEpub);
 
