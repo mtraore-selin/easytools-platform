@@ -18,6 +18,7 @@
     "@easytools/tool-manifest": "workspace:*",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/fra": "1.0.0",
+    "docx-preview": "0.4.1",
     "fflate": "0.8.4",
     "libheif-js": "1.23.7",
     "next": "16.5.3",
