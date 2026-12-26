@@ -3,7 +3,7 @@ import { PdfToWordWorkspace } from "../../../../features/pdf-to-word/ui/PdfToWor
 
 export const metadata: Metadata = {
   title: { absolute: "Convertir un PDF en Word · EasyConvert" },
-  description: "Convertissez un PDF en Word en conservant l’apparence de ses pages, ou récupérez son texte modifiable.",
+  description: "Convertissez votre PDF en document Word avec du texte modifiable et sa mise en forme.",
 };
 
 export default function PdfToWordPage() {
@@ -12,7 +12,7 @@ export default function PdfToWordPage() {
       <section className="hero" aria-labelledby="page-title">
         <h1 id="page-title">Convertir un PDF en Word</h1>
         <p className="hero-copy">
-          Enregistrez vos pages dans Word en gardant leur apparence, ou récupérez le texte pour le modifier.
+          Récupérez du texte modifiable dans Word avec les principaux styles du PDF. Vous pouvez aussi exporter les pages en images.
         </p>
       </section>
       <PdfToWordWorkspace />

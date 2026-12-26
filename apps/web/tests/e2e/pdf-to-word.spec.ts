@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
-import { degrees, PDFDocument, rgb } from "pdf-lib";
+import { degrees, PDFDocument, rgb, StandardFonts } from "pdf-lib";
 
 test("télécharge un Word modifiable dans l’ordre du PDF, sans téléverser le document", async ({ page }, testInfo) => {
   await page.goto("/fr/convertir");
@@ -9,12 +9,13 @@ test("télécharge un Word modifiable dans l’ordre du PDF, sans téléverser l
   await page.getByRole("link", { name: /Convertir un PDF en Word/ }).click();
   const workspace = page.getByRole("region", { name: "Choisissez votre PDF" });
   await expect(workspace).toHaveAttribute("data-ready", "true", { timeout: 15_000 });
-  await workspace.getByRole("radio", { name: "Modifier le texte" }).check();
+  await expect(workspace.getByRole("radio", { name: "Texte modifiable et mise en forme" })).toBeChecked();
 
   const pdf = await PDFDocument.create();
-  pdf.addPage().drawText("École & bibliothèque <Lyon>");
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  pdf.addPage().drawText("École & bibliothèque <Lyon>", { x: 42, y: 765, font: bold, size: 18, color: rgb(0, .5, 0) });
   pdf.addPage();
-  pdf.addPage().drawText("Dernière page");
+  pdf.addPage().drawText("Dernière page", { x: 42, y: 765 });
   const origin = new URL(page.url()).origin;
   const unexpected: string[] = [];
   page.on("request", (request) => {
@@ -37,7 +38,8 @@ test("télécharge un Word modifiable dans l’ordre du PDF, sans téléverser l
   const parts = unzipSync(new Uint8Array(await readFile(path)));
   expect(Object.keys(parts)).toEqual(["[Content_Types].xml", "_rels/.rels", "word/document.xml"]);
   const xml = strFromU8(parts["word/document.xml"]);
-  expect(xml).toMatch(/École &amp; bibliothèque &lt;Lyon&gt;.*<w:pageBreakBefore\/>.*Dernière page/s);
+  expect(xml).toMatch(/<w:b\/>.*<w:color w:val="00[78][0-9A-F]00"\/>.*<w:sz w:val="36"\/>.*École &amp; bibliothèque &lt;Lyon&gt;.*Dernière page/s);
+  expect(xml.match(/<w:sectPr>/g)).toHaveLength(2);
 
   const blank = await PDFDocument.create();
   blank.addPage();
@@ -49,11 +51,11 @@ test("télécharge un Word modifiable dans l’ordre du PDF, sans téléverser l
   expect(unexpected).toEqual([]);
 });
 
-test("conserve l’apparence, les dimensions et l’ordre des pages dans le Word par défaut", async ({ page }, testInfo) => {
+test("conserve l’apparence, les dimensions et l’ordre des pages dans le mode images", async ({ page }, testInfo) => {
   await page.goto("/fr/outils/pdf-en-word");
   const workspace = page.getByRole("region", { name: "Choisissez votre PDF" });
   await expect(workspace).toHaveAttribute("data-ready", "true");
-  await expect(workspace.getByRole("radio", { name: "Conserver la mise en page" })).toBeChecked();
+  await workspace.getByRole("radio", { name: "Pages en images" }).check();
   const source = await PDFDocument.create();
   const portrait = source.addPage([180, 240]);
   portrait.drawRectangle({ width: 180, height: 240, color: rgb(0, .5, 0) });

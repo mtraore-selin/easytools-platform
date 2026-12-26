@@ -23,7 +23,6 @@ it("remplace le résultat précédent et annule une nouvelle conversion en cours
   }));
   const user = userEvent.setup();
   render(<PdfToWordWorkspace />);
-  await user.click(screen.getByRole("radio", { name: "Modifier le texte" }));
   await user.upload(screen.getByLabelText("Choisir un fichier PDF"), pdf);
   expect(await screen.findByRole("textbox", { name: "Aperçu du texte" })).toHaveValue("Notes de test");
   expect(screen.getByText(/L’aperçu affiche le début du document/)).toBeVisible();
@@ -41,7 +40,6 @@ it("signale le dépôt multiple et l’échec de lecture d’un PDF", async () =
   const user = userEvent.setup();
   convert.mockRejectedValueOnce(new Error("PDF illisible."));
   render(<PdfToWordWorkspace />);
-  await user.click(screen.getByRole("radio", { name: "Modifier le texte" }));
   fireEvent.drop(screen.getByText("Déposez un PDF ici").parentElement!, {
     dataTransfer: { files: [pdf, pdf] },
   });
@@ -51,17 +49,18 @@ it("signale le dépôt multiple et l’échec de lecture d’un PDF", async () =
   expect(await screen.findByText("PDF illisible.")).toBeVisible();
 });
 
-it("prépare l’export visuel par défaut et recharge le même PDF en mode texte", async () => {
+it("prépare l’export visuel sur demande et recharge le même PDF en mode texte", async () => {
   const visual = vi.mocked(convertPdfToVisualWord);
   visual.mockResolvedValue({ blob: new Blob(["Word"]), preview: new Blob(["PNG"]), totalPages: 2 });
   convert.mockResolvedValue({ blob: null, preview: "", previewTruncated: false, pagesWithText: 0, totalPages: 2 });
   const revoke = vi.spyOn(URL, "revokeObjectURL");
   const user = userEvent.setup();
   render(<PdfToWordWorkspace />);
+  await user.click(screen.getByRole("radio", { name: "Pages en images" }));
   await user.upload(screen.getByLabelText("Choisir un fichier PDF"), pdf);
   expect(await screen.findByRole("img", { name: "Première page du document Word" })).toHaveAttribute("src", "blob:easytools-test");
   expect(screen.getByRole("status")).toHaveTextContent("Document Word prêt · 2 pages.");
-  await user.click(screen.getByRole("radio", { name: "Modifier le texte" }));
+  await user.click(screen.getByRole("radio", { name: "Texte modifiable et mise en forme" }));
   expect(await screen.findByText("Aucun texte sélectionnable trouvé dans ce PDF.")).toBeVisible();
   expect(visual).toHaveBeenCalledWith(pdf, expect.any(AbortSignal), expect.any(Function));
   expect(convert).toHaveBeenCalledWith(pdf, expect.any(AbortSignal), expect.any(Function));

@@ -15,7 +15,7 @@ type WordResult =
 
 export function PdfToWordWorkspace() {
   const [file, setFile] = useState<File | null>(null);
-  const [mode, setMode] = useState<Mode>("visual");
+  const [mode, setMode] = useState<Mode>("text");
   const [result, setResult] = useState<WordResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -97,17 +97,17 @@ export function PdfToWordWorkspace() {
         <fieldset className="compression-modes" disabled={busy}>
           <legend>Dans le document Word</legend>
           <label>
-            <input type="radio" name="word-mode" checked={mode === "visual"} onChange={() => changeMode("visual")}
-              aria-describedby="word-visual-help" />
-            <span>Conserver la mise en page</span>
-          </label>
-          <p id="word-visual-help">Chaque page devient une image dans Word. Les couleurs, les tableaux et les formules restent visibles.</p>
-          <label>
             <input type="radio" name="word-mode" checked={mode === "text"} onChange={() => changeMode("text")}
               aria-describedby="word-text-help" />
-            <span>Modifier le texte</span>
+            <span>Texte modifiable et mise en forme</span>
           </label>
-          <p id="word-text-help">Le texte sélectionnable devient modifiable dans une mise en page simple.</p>
+          <p id="word-text-help">Récupérez le texte, les tailles, les couleurs et les emphases. Les tableaux et les formules complexes peuvent différer.</p>
+          <label>
+            <input type="radio" name="word-mode" checked={mode === "visual"} onChange={() => changeMode("visual")}
+              aria-describedby="word-visual-help" />
+            <span>Pages en images</span>
+          </label>
+          <p id="word-visual-help">Chaque page devient une image dans Word. Le texte fait partie de l’image.</p>
         </fieldset>
         <div className={file ? "reorder-file" : "drop-zone"} onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
           event.preventDefault();

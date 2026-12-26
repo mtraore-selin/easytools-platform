@@ -11,7 +11,7 @@ export async function extractPdfText(
   return { text: pages.join("\n\n"), pagesWithText: pages.length, totalPages };
 }
 
-export async function extractPdfTextPages(
+async function extractPdfTextPages(
   file: File,
   signal: AbortSignal,
   onPage: (page: number, total: number) => void,
