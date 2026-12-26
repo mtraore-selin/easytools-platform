@@ -76,7 +76,7 @@ body > main { flex: 1 0 auto; width: 100%; }
 .tool-chevron { border: solid currentColor; border-width: 0 1.5px 1.5px 0; height: 6px; margin-bottom: 3px; transform: rotate(45deg); width: 6px; }
 .tool-menu-trigger[aria-expanded="true"] .tool-chevron { margin-bottom: -3px; transform: rotate(225deg); }
 .tool-directory { background: var(--white); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 40px #17233c20; display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: min(68dvh, 34rem); overflow: auto; padding: .65rem; position: absolute; right: 0; top: calc(100% + .55rem); width: min(32rem, calc(100vw - 2rem)); }
-.tool-directory--image { grid-template-columns: 1fr; width: min(19rem, calc(100vw - 2rem)); }
+.tool-directory--image, .tool-directory--convert { grid-template-columns: 1fr; width: min(19rem, calc(100vw - 2rem)); }
 .tool-directory[hidden] { display: none; }
 .tool-group p { color: var(--muted); font-size: .79rem; font-weight: 700; margin: .35rem .7rem; }
 .tool-group ul { list-style: none; margin: 0; padding: 0; }
@@ -98,13 +98,14 @@ body > main { flex: 1 0 auto; width: 100%; }
 }
 .directory-heading--pdf { --hero-surface: #582622; --hero-art: #ffd5c1; }
 .directory-heading--image { --hero-surface: #12443d; --hero-art: #b6f1db; }
+.directory-heading--convert { --hero-surface: #203861; --hero-art: #c9dcff; }
 .directory-heading h1 { font-size: clamp(1.95rem, 4.5vw, 3.1rem); letter-spacing: -.045em; line-height: 1.08; margin: 0 0 .55rem; text-wrap: balance; }
 .directory-heading p { color: #fff; font-size: clamp(.92rem, 2vw, 1.12rem); margin: 0; max-width: 46ch; }
 .directory-art { position: relative; padding-inline: clamp(.2rem, 3vw, 2rem); }
 .directory-art::before { content: ""; position: absolute; inset: .1rem 15% -.25rem 18%; border: 1px solid var(--hero-art); border-radius: 16px; opacity: .46; transform: rotate(12deg); }
 .directory-art .catalog-tool-icon { position: relative; width: clamp(46px, 9vw, 96px); height: clamp(46px, 9vw, 96px); background: var(--hero-art); color: var(--hero-surface); border-radius: 16px; transform: rotate(-8deg); }
 .directory-art .catalog-tool-icon svg { width: 52%; height: 52%; }
-.module-grid { display: grid; gap: clamp(1rem, 3vw, 1.5rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.module-grid { display: grid; gap: clamp(1rem, 3vw, 1.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .catalog-grid { display: grid; gap: clamp(1.3rem, 4vw, 2.3rem); }
 .catalog-section:nth-child(2) { --module-tint: #eaf0ff; --module-color: #284986; }
 .catalog-section:nth-child(3) { --module-tint: #f9edda; --module-color: #795019; }
@@ -171,6 +172,7 @@ body > main { flex: 1 0 auto; width: 100%; }
 }
 .module-tint--pdf { --module-tint: #fff3ef; --module-color: #9c2c22; }
 .module-tint--image { --module-tint: #e7f6f1; --module-color: #145e50; }
+.module-tint--convert { --module-tint: #eaf0ff; --module-color: #2b4a81; }
 .module-card-heading { background: var(--module-tint); border-radius: 12px; padding: clamp(1rem, 3vw, 1.3rem); }
 .module-card h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); letter-spacing: -.03em; line-height: 1.2; margin: 0; }
 .module-card-heading p { margin: .4rem 0 0; }
@@ -546,6 +548,25 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .how-it-works li p { color: var(--muted); font-size: .88rem; margin: .12rem 0 0; }
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; padding: .85rem 1rem; text-align: center; }
 .site-footer p { margin: 0; }
+.epub-controls { padding-bottom: 1.5rem; }
+.epub-paper { max-width: 46rem; max-height: 65vh; margin: 0 auto 2.5rem; padding: clamp(1.15rem, 5vw, 3rem); overflow: auto; overflow-wrap: anywhere; background: var(--white); border: 1px solid var(--line); border-radius: 14px; color: #17233c; font: 1.04rem/1.65 Georgia, serif; }
+.epub-paper > header { margin-bottom: 1.75rem; border-bottom: 1px solid var(--line); }
+.epub-paper > header h2 { font-size: clamp(1.45rem, 4vw, 2rem); margin: 0; }
+.epub-paper .epub-chapter + .epub-chapter { margin-top: 2rem; }
+.epub-paper img { display: block; max-width: 100%; max-height: 32rem; height: auto; margin: 1rem auto; object-fit: contain; }
+.epub-paper figure { margin-inline: 0; }
+.epub-paper pre { white-space: pre-wrap; }
+.epub-paper table { width: 100%; border-collapse: collapse; }
+.epub-paper td, .epub-paper th { border: 1px solid #aeb8cc; padding: .25em .4em; }
+@page epub-book { size: A4; margin: 18mm; }
+@media print {
+  body:has(.epub-paper) { background: white; }
+  body:has(.epub-paper) > :not(.epub-print-page),
+  .epub-print-page:has(.epub-paper) > :not(.epub-paper) { display: none; }
+  .epub-paper { page: epub-book; max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; color: black; font-size: 11pt; }
+  .epub-paper :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
+  .epub-paper :is(img, figure, tr) { break-inside: avoid; }
+}
 @media (max-width: 960px) {
   .tool-shortcuts { display: none; }
   .catalog-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -577,14 +598,16 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
   .how-it-works ol { grid-template-columns: 1fr; }
 }
 @media (max-width: 450px) {
-  .module-links a, .tool-menu-trigger { font-size: .82rem; padding-inline: .5rem; }
+  .module-links a, .tool-menu-trigger { font-size: .82rem; padding-inline: .38rem; }
   .tool-menu-trigger { gap: .4rem; }
   .reorder-actions { margin-inline-start: 0; }
 }
-@media (max-width: 365px) {
-  .header-inner { padding-inline: .75rem; }
+@media (max-width: 540px) {
   .header-inner:has(.tool-nav) { flex-wrap: wrap; gap: .25rem .5rem; padding-block: .3rem; }
   .tool-nav { justify-content: flex-end; width: 100%; }
+}
+@media (max-width: 365px) {
+  .header-inner { padding-inline: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }

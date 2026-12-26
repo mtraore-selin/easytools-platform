@@ -1,9 +1,10 @@
 import { ToolIcon } from "./ToolIcon";
+import type { ToolManifestEntry } from "@easytools/tool-manifest";
 
 export function DirectoryHeading({ title, description, category }: {
   readonly title: string;
   readonly description: string;
-  readonly category?: "pdf" | "image";
+  readonly category?: ToolManifestEntry["category"];
 }) {
   return (
     <header className={`directory-heading directory-heading--${category ?? "home"}`}>
@@ -12,7 +13,7 @@ export function DirectoryHeading({ title, description, category }: {
         <p>{description}</p>
       </div>
       <div className="directory-art" aria-hidden="true">
-        <ToolIcon toolId={category === "image" ? "catalog-image" : "catalog-pdf"} category={category ?? "pdf"} />
+        <ToolIcon toolId={`catalog-${category ?? "pdf"}`} category={category ?? "pdf"} />
       </div>
     </header>
   );

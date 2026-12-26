@@ -2,25 +2,25 @@ import Link from "next/link";
 import { DirectoryHeading } from "./DirectoryHeading";
 import { ToolDiscovery } from "./ToolDiscovery";
 import { ToolIcon } from "./ToolIcon";
-import { getToolShortcuts, toolModules } from "./tool-directory";
+import { toolModules } from "./tool-directory";
 
 export default function HomePage() {
   return (
     <main id="contenu" className="directory-page tool-catalog tools-home">
-      <DirectoryHeading title="Que voulez-vous faire ?" description="Modifiez vos PDF et vos images directement dans votre navigateur." />
+      <DirectoryHeading title="Que voulez-vous faire ?" description="Travaillez sur vos PDF, vos images et vos documents directement dans votre navigateur." />
       <ToolDiscovery>
         <div className="module-grid">
-          {(["pdf", "image"] as const).map((id) => {
+          {(Object.keys(toolModules) as (keyof typeof toolModules)[]).map((id) => {
             const toolModule = toolModules[id];
-            const shortcuts = id === "pdf" ? getToolShortcuts(toolModule) : toolModule.groups
+            const shortcuts = toolModule.groups
               .flatMap(({ items }) => items)
-              .filter(({ tool }) => ["compress-image", "crop-image", "heic-to-jpg"].includes(tool.id));
+              .filter(({ tool }) => toolModule.home.featured.includes(tool.id));
             return (
               <section className={`module-card module-tint--${id}`} aria-labelledby={`module-${id}`} key={id}>
                 <div className="module-card-heading">
                   <ToolIcon toolId={`catalog-${id}`} category={id} />
                   <h2 id={`module-${id}`}>{toolModule.title}</h2>
-                  <p>{id === "pdf" ? "Fusionnez, signez et compressez vos PDF." : "Retouchez et convertissez vos images."}</p>
+                  <p>{toolModule.home.description}</p>
                 </div>
                 <ul className="directory-links">
                   {shortcuts.map(({ tool, label }) => (
@@ -34,7 +34,7 @@ export default function HomePage() {
                   ))}
                 </ul>
                 <Link className="module-cta" href={toolModule.path}>
-                  {id === "pdf" ? "Voir les outils PDF" : "Voir les outils image"}<span aria-hidden="true">→</span>
+                  {toolModule.home.cta}<span aria-hidden="true">→</span>
                 </Link>
               </section>
             );

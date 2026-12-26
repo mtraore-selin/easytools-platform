@@ -19,6 +19,7 @@ interface ToolManifestBase {
 export type ToolManifestEntry = ToolManifestBase & (
   | { readonly category: "pdf"; readonly limits: ToolManifestBase["limits"] & { readonly maxPages: number } }
   | { readonly category: "image"; readonly limits: ToolManifestBase["limits"] & { readonly maxPixels: number } }
+  | { readonly category: "convert" }
 );
 
 export const mergePdfTool = {
@@ -535,6 +536,16 @@ export const ocrImageTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.ocrImage.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const epubToPdfTool = {
+  id: "epub-to-pdf",
+  category: "convert",
+  path: "/fr/outils/epub-en-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/epub+zip"],
+  limits: { maxFiles: 1, maxFileBytes: 25 * 1024 * 1024, maxTotalBytes: 25 * 1024 * 1024 },
+  privacy: { uploadsFiles: false, messageKey: "tools.epubToPdf.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -542,6 +553,7 @@ export const tools = [
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
+  epubToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

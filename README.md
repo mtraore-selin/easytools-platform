@@ -15,7 +15,7 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Ouvrir [l’accueil EasyTools](http://localhost:3000), le [catalogue PDF](http://localhost:3000/fr/pdf) ou le [catalogue image](http://localhost:3000/fr/images).
+Ouvrir [l’accueil EasyTools](http://localhost:3000), le [catalogue PDF](http://localhost:3000/fr/pdf), le [catalogue image](http://localhost:3000/fr/images) ou le [catalogue EasyConvert](http://localhost:3000/fr/convertir).
 
 - Fusionner : <http://localhost:3000/fr/outils/fusionner-pdf>
 - Diviser : <http://localhost:3000/fr/outils/diviser-pdf>
@@ -70,6 +70,10 @@ La conversion HEIC utilise libheif-js dans un worker local. [Notices de licence]
 Les exports de pages PDF en ZIP utilisent fflate. [Licence MIT](apps/web/public/licenses/fflate-0.8.4.txt)
 
 Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx) avec ONNX Runtime Web 1.31.1. Le modèle et le moteur sont servis par l’application au premier détourage. [Licence U²-Net](apps/web/public/licenses/u2netp.txt) · [Licence ONNX Runtime](apps/web/public/licenses/onnxruntime-web.txt) · [Notices tierces](apps/web/public/licenses/onnxruntime-third-party.txt)
+
+### EasyConvert
+
+- EPUB en PDF : <http://localhost:3000/fr/outils/epub-en-pdf>. Le navigateur prépare une mise en page A4 simplifiée, puis permet de l’enregistrer en PDF depuis la fenêtre d’impression.
 
 ## Vérification
 
