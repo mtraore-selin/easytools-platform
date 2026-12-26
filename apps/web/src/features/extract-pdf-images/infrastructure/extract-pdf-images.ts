@@ -135,5 +135,5 @@ export async function extractPdfImages(
       }
     }
     return { images, omitted, limited: false };
-  }, maxImagePixels);
+  }, { maxImageSize: maxImagePixels });
 }
