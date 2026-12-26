@@ -1,6 +1,7 @@
 import { unzipSync } from "fflate";
 import { afterEach, expect, it, vi } from "vitest";
-import { compressImageBatch, getBatchSelectionError } from "./compress-image-batch";
+import { getBatchSelectionError } from "../../image-batch/infrastructure/process-image-batch";
+import { compressImageBatch } from "./compress-image-batch";
 import { compressImage } from "./compress-image";
 
 vi.mock("./compress-image", () => ({ compressImage: vi.fn() }));

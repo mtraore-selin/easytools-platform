@@ -50,6 +50,7 @@ La protection par mot de passe utilise qpdf WebAssembly. [Notices de licence](ap
 - Compresser une image : <http://localhost:3000/fr/outils/compresser-image>
 - Compresser des images par lot : <http://localhost:3000/fr/outils/compresser-images>
 - Redimensionner une image : <http://localhost:3000/fr/outils/redimensionner-image>
+- Redimensionner des images par lot : <http://localhost:3000/fr/outils/redimensionner-images>
 - Recadrer une image : <http://localhost:3000/fr/outils/recadrer-image>
 - Supprimer l’arrière-plan : <http://localhost:3000/fr/outils/supprimer-arriere-plan>
 - Améliorer une image : <http://localhost:3000/fr/outils/ameliorer-image>
