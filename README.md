@@ -78,6 +78,7 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - EPUB en PowerPoint : <http://localhost:3000/fr/outils/epub-en-powerpoint>. Parcourez les diapositives 16:9 et téléchargez un PPTX au texte modifiable généré localement avec [PptxGenJS](apps/web/public/licenses/pptxgenjs-4.0.1.txt).
 - PDF en Word : <http://localhost:3000/fr/outils/pdf-en-word>. Le mode par défaut reconstruit du texte modifiable avec ses principaux styles. Les tableaux et les formules complexes peuvent différer. Le mode Pages en images conserve le rendu visuel.
 - PDF en Excel : <http://localhost:3000/fr/outils/pdf-en-excel>. Vérifiez les tableaux à colonnes régulières dans un aperçu, puis téléchargez un classeur XLSX qui contient une feuille par tableau détecté.
+- PDF en PowerPoint : <http://localhost:3000/fr/outils/pdf-en-powerpoint>. Exportez une diapositive 16:9 par page, avec des zones de texte modifiables ou avec le rendu de la page en image.
 - Word en PDF : <http://localhost:3000/fr/outils/word-en-pdf>. Prévisualisez un DOCX puis enregistrez-le en PDF depuis la fenêtre d’impression. Le rendu se fait dans le navigateur avec [docx-preview](apps/web/public/licenses/docx-preview-0.4.1.txt) et [JSZip](apps/web/public/licenses/jszip-3.10.2.txt).
 
 ## Vérification
