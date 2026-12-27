@@ -19,7 +19,7 @@ interface ToolManifestBase {
 export type ToolManifestEntry = ToolManifestBase & (
   | { readonly category: "pdf"; readonly limits: ToolManifestBase["limits"] & { readonly maxPages: number } }
   | { readonly category: "image"; readonly limits: ToolManifestBase["limits"] & { readonly maxPixels: number } }
-  | { readonly category: "convert" }
+  | { readonly category: "convert"; readonly limits: ToolManifestBase["limits"] & { readonly maxPages?: number } }
 );
 
 export const mergePdfTool = {
@@ -606,6 +606,16 @@ export const excelToPdfTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.excelToPdf.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const powerpointToPdfTool = {
+  id: "powerpoint-to-pdf",
+  category: "convert",
+  path: "/fr/outils/powerpoint-en-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+  limits: { ...epubToPdfTool.limits, maxPages: 200 },
+  privacy: { uploadsFiles: false, messageKey: "tools.powerpointToPdf.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const wordToPdfTool = {
   id: "word-to-pdf",
   category: "convert",
@@ -623,7 +633,8 @@ export const tools = [
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
-  epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool, wordToPdfTool,
+  epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
+  powerpointToPdfTool, wordToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
