@@ -26,6 +26,7 @@ const aliases: Record<string, string> = {
   "ocr-image": "ocr extraire texte photo capture transcription",
   "protect-pdf": "verrouiller chiffrer",
   "epub-to-pdf": "livre ebook imprimer",
+  "epub-to-word": "livre ebook docx modifiable",
   "pdf-to-word": "docx bureautique modifiable éditable",
   "word-to-pdf": "docx bureautique imprimer",
 };

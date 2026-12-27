@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { beforeEach, expect, it, vi } from "vitest";
 import { convertPdfToWord } from "./convert-pdf-to-word";
 import { extractStyledPdf } from "./extract-styled-pdf";
-import { cleanWordText } from "./word-document";
+import { cleanWordText } from "../../word-shared/word-package";
 import { layoutWordPage } from "./word-layout";
 
 vi.mock("./extract-styled-pdf", () => ({ extractStyledPdf: vi.fn() }));

@@ -31,9 +31,11 @@ export async function preparePrintableEpub(file: File, signal: AbortSignal) {
   const content = document.createElement("div");
   const images: HTMLImageElement[] = [];
   const urls = new Map<string, string>();
+  const imageAssets = new Map<string, Blob>();
   const release = () => {
     for (const url of urls.values()) URL.revokeObjectURL(url);
     urls.clear();
+    imageAssets.clear();
   };
   let omittedImages = 0;
 
@@ -46,6 +48,7 @@ export async function preparePrintableEpub(file: File, signal: AbortSignal) {
       if (blob) {
         url = URL.createObjectURL(blob);
         urls.set(path, url);
+        imageAssets.set(url, blob);
       }
     }
     if (!url) {
@@ -99,7 +102,7 @@ export async function preparePrintableEpub(file: File, signal: AbortSignal) {
     if (!content.textContent?.trim() && !content.querySelector("img")) {
       throw new Error("Cet EPUB ne contient aucun contenu imprimable.");
     }
-    return { title: book.title, author: book.author, language: book.language, content, omittedImages, release };
+    return { title: book.title, author: book.author, language: book.language, content, omittedImages, imageAssets, release };
   } catch (reason) {
     release();
     throw reason;

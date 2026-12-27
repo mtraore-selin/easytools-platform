@@ -546,6 +546,16 @@ export const epubToPdfTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.epubToPdf.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const epubToWordTool = {
+  id: "epub-to-word",
+  category: "convert",
+  path: "/fr/outils/epub-en-word",
+  executionMode: "local",
+  acceptedMimeTypes: epubToPdfTool.acceptedMimeTypes,
+  limits: epubToPdfTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.epubToWord.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const pdfToWordTool = {
   id: "pdf-to-word",
   category: "convert",
@@ -573,7 +583,7 @@ export const tools = [
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
-  epubToPdfTool, pdfToWordTool, wordToPdfTool,
+  epubToPdfTool, epubToWordTool, pdfToWordTool, wordToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

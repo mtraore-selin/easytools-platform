@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { downloadBlob } from "../pdf-shared/download-blob";
 import { preparePrintableEpub } from "./printable-epub";
 
 type PrintableBook = Awaited<ReturnType<typeof preparePrintableEpub>>;
 
-export function EpubToPdfWorkspace() {
-  const [book, setBook] = useState<PrintableBook | null>(null);
+function EpubWorkspace({ format }: { readonly format: "pdf" | "docx" }) {
+  const [book, setBook] = useState<(PrintableBook & { readonly docx?: Blob }) | null>(null);
   const [filename, setFilename] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -42,11 +43,18 @@ export function EpubToPdfWorkspace() {
     setBook(null);
     setError("");
     setBusy(true);
+    let prepared: PrintableBook | undefined;
     try {
-      const prepared = await preparePrintableEpub(file, controller.signal);
-      if (controller.signal.aborted) prepared.release();
-      else setBook(prepared);
+      prepared = await preparePrintableEpub(file, controller.signal);
+      let docx: Blob | undefined;
+      if (format === "docx") {
+        const { createEpubWordDocument } = await import("../epub-to-word/epub-word-document");
+        docx = await createEpubWordDocument(prepared, controller.signal);
+      }
+      controller.signal.throwIfAborted();
+      setBook({ ...prepared, docx });
     } catch (reason) {
+      prepared?.release();
       if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Impossible de préparer cet EPUB.");
     } finally {
       active.current = null;
@@ -75,14 +83,18 @@ export function EpubToPdfWorkspace() {
             </label>
           </div>
           {error && <p className="error-panel" role="alert">{error}</p>}
-          <p className="status" role="status">{busy ? "Préparation de l’aperçu…" : book ? "Aperçu prêt pour l’impression." : ""}</p>
+          <p className="status" role="status">{busy ? "Préparation de l’aperçu…" : book
+            ? format === "docx" ? "Document Word prêt à télécharger." : "Aperçu prêt pour l’impression." : ""}</p>
           {book && (
             <>
               {book.omittedImages > 0 && <p className="muted">Certaines illustrations ne sont pas disponibles dans l’aperçu.</p>}
               <div className="primary-actions merge-actions">
-                <button className="merge-button" type="button" onClick={() => window.print()}>Enregistrer en PDF</button>
+                <button className="merge-button" type="button" onClick={() => {
+                  if (book.docx) downloadBlob(book.docx, `${filename.replace(/\.epub$/i, "").slice(0, 130) || "livre"}.docx`);
+                  else window.print();
+                }}>{format === "docx" ? "Télécharger le document Word" : "Enregistrer en PDF"}</button>
               </div>
-              <p className="muted">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».</p>
+              {format === "pdf" && <p className="muted">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».</p>}
             </>
           )}
         </div>
@@ -98,4 +110,12 @@ export function EpubToPdfWorkspace() {
       )}
     </>
   );
+}
+
+export function EpubToPdfWorkspace() {
+  return <EpubWorkspace format="pdf" />;
+}
+
+export function EpubToWordWorkspace() {
+  return <EpubWorkspace format="docx" />;
 }

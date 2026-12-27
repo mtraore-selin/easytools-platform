@@ -1,6 +1,6 @@
 import {
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
-  compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool,
+  compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool, epubToWordTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
   orientImageTool, pdfToImagesTool, pdfToWordTool,
@@ -108,6 +108,7 @@ export const toolModules: Record<Category, ToolModule> = {
     groups: [
       { title: "Livres numériques", items: [
         { tool: epubToPdfTool, label: "Convertir un EPUB en PDF" },
+        { tool: epubToWordTool, label: "Convertir un EPUB en Word" },
       ] },
       { title: "Documents bureautiques", items: [
         { tool: pdfToWordTool, label: "Convertir un PDF en Word" },
