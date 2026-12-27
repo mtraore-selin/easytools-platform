@@ -5,15 +5,17 @@ interface WordTableRow {
   readonly cells: readonly (readonly WordRun[])[];
 }
 
-function readRows(lines: readonly WordLine[], start: number) {
+function readRows(lines: readonly WordLine[], start: number, forSpreadsheet: boolean) {
   const first = lines[start];
   if (!first?.tabs.length) return [];
   const tolerance = first.tabs.length === 1 ? 12 : 40;
   const rows: WordTableRow[] = [];
   for (let index = start; index < lines.length; index++) {
     const line = lines[index];
-    if (line.tabs.length !== first.tabs.length || Math.abs(line.x - first.x) > 5
-      || line.tabs.some((position, column) => Math.abs(position - first.tabs[column]) > tolerance)
+    if (line.tabs.length !== first.tabs.length
+      || (Math.abs(line.x - first.x) > 5 && (!forSpreadsheet || Math.abs(line.columnEnds[0] - first.columnEnds[0]) > 7))
+      || line.tabs.some((position, column) => Math.abs(position - first.tabs[column]) > (forSpreadsheet ? 40 : tolerance)
+        && (!forSpreadsheet || Math.abs(line.columnEnds[column + 1] - first.columnEnds[column + 1]) > 8))
       || (index > start && line.before > 22)) break;
     const cells: WordRun[][] = [[]];
     for (const run of line.runs) {
@@ -42,13 +44,13 @@ function readWrappedHeader(lines: readonly WordLine[], firstRow: WordLine): Word
   };
 }
 
-export function detectWordTable(lines: readonly WordLine[], start: number, pageWidth: number) {
+export function detectWordTable(lines: readonly WordLine[], start: number, pageWidth: number, forSpreadsheet = false) {
   let firstRow = start;
   // A shaded header can span several PDF baselines, with each column drawn independently.
   while (firstRow - start < 4 && lines[firstRow] && !lines[firstRow].tabs.length
     && lines[firstRow].runs.some(({ shading }) => shading)) firstRow++;
-  const rows = readRows(lines, firstRow);
-  if (rows.length < 3) return null;
+  const rows = readRows(lines, firstRow, forSpreadsheet);
+  if (rows.length < (forSpreadsheet ? 2 : 3)) return null;
   const first = rows[0].line;
   const header = firstRow === start ? null : readWrappedHeader(lines.slice(start, firstRow), first);
   if (firstRow !== start && !header) return null;
