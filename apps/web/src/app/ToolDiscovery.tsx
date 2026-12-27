@@ -27,6 +27,7 @@ const aliases: Record<string, string> = {
   "protect-pdf": "verrouiller chiffrer",
   "epub-to-pdf": "livre ebook imprimer",
   "epub-to-word": "livre ebook docx modifiable",
+  "epub-to-powerpoint": "livre ebook pptx présentation diapositives modifiables",
   "pdf-to-word": "docx bureautique modifiable éditable",
   "word-to-pdf": "docx bureautique imprimer",
 };
