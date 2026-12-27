@@ -576,6 +576,16 @@ export const pdfToExcelTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.pdfToExcel.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const pdfToPowerPointTool = {
+  id: "pdf-to-powerpoint",
+  category: "convert",
+  path: "/fr/outils/pdf-en-powerpoint",
+  executionMode: "local",
+  acceptedMimeTypes: extractPdfTextTool.acceptedMimeTypes,
+  limits: extractPdfTextTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.pdfToPowerPoint.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const pdfToWordTool = {
   id: "pdf-to-word",
   category: "convert",
@@ -603,7 +613,7 @@ export const tools = [
   svgToPngTool, imagesToPdfTool, pdfToImagesTool, compressImageTool, resizeImageTool, removeImageBackgroundTool,
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
-  epubToPdfTool, epubToPowerPointTool, epubToWordTool, pdfToExcelTool, pdfToWordTool, wordToPdfTool,
+  epubToPdfTool, epubToPowerPointTool, epubToWordTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool, wordToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

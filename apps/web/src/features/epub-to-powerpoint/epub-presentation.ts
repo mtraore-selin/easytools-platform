@@ -1,6 +1,7 @@
 import PptxGenJS from "pptxgenjs";
 import type { preparePrintableEpub } from "../epub-to-pdf/printable-epub";
 import { encodeCanvasImage } from "../image-conversion/infrastructure/raster-image";
+import { asDataUrl } from "../presentation-shared/as-data-url";
 
 type Book = Awaited<ReturnType<typeof preparePrintableEpub>>;
 
@@ -140,15 +141,6 @@ function layoutBook(book: Book, signal: AbortSignal): EpubSlide[] {
   return slides;
 }
 
-function asDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener("load", () => resolve(String(reader.result)), { once: true });
-    reader.addEventListener("error", () => reject(new Error("Impossible d’intégrer une illustration.")), { once: true });
-    reader.readAsDataURL(blob);
-  });
-}
-
 export async function createEpubPresentation(book: Book, signal: AbortSignal) {
   const slides = layoutBook(book, signal);
   const pptx = new PptxGenJS();
@@ -186,7 +178,7 @@ export async function createEpubPresentation(book: Book, signal: AbortSignal) {
           ? (await encodeCanvasImage(image, image.naturalWidth, image.naturalHeight, "png", { alpha: true }, signal)).blob
           : original;
         if (totalImageBytes + blob.size > maxImageBytes) throw new Error("Les illustrations dépassent 32 Mo pour cette présentation.");
-        asset = { data: await asDataUrl(blob), size: blob.size };
+        asset = { data: await asDataUrl(blob, "Impossible d’intégrer une illustration."), size: blob.size };
         illustrations.set(image.src, asset);
       }
       totalImageBytes += asset.size;
