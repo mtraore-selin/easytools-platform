@@ -66,11 +66,13 @@ export async function extractStyledPdf(
   file: File,
   signal: AbortSignal,
   onPage: (page: number, total: number) => void,
-): Promise<{ pages: WordPage[]; totalPages: number }> {
+  mode: "styled" | "geometry" = "styled",
+): Promise<{ pages: WordPage[]; pageNumbers: number[]; totalPages: number }> {
   const canvas = document.createElement("canvas");
   try {
     return await withLocalExtractionPdf(file, signal, async (pdf, pdfjs, operation) => {
       const pages: WordPage[] = [];
+      const pageNumbers: number[] = [];
       let characters = 0;
       for (let number = 1; number <= pdf.numPages; number++) {
         onPage(number, pdf.numPages);
@@ -87,43 +89,50 @@ export async function extractStyledPdf(
           if (!Number.isFinite(longest) || longest <= 0) throw new Error("Dimensions de page invalides.");
           const viewport = page.getViewport({ scale: Math.min(1, 1584 / longest) });
           const scale = Math.min(2, 1_800 / Math.max(viewport.width, viewport.height));
-          canvas.width = Math.max(1, Math.ceil(viewport.width * scale));
-          canvas.height = Math.max(1, Math.ceil(viewport.height * scale));
-          const context = canvas.getContext("2d", { willReadFrequently: true });
-          const render = page.render({ canvas, viewport, transform: [scale, 0, 0, scale, 0, 0] });
-          const cancel = () => render.cancel();
-          operation.addEventListener("abort", cancel, { once: true });
-          try {
-            await waitForPdf(render.promise, operation);
-          } finally {
-            operation.removeEventListener("abort", cancel);
+          let pixels: ImageData | undefined;
+          if (mode === "styled") {
+            canvas.width = Math.max(1, Math.ceil(viewport.width * scale));
+            canvas.height = Math.max(1, Math.ceil(viewport.height * scale));
+            const context = canvas.getContext("2d", { willReadFrequently: true });
+            const render = page.render({ canvas, viewport, transform: [scale, 0, 0, scale, 0, 0] });
+            const cancel = () => render.cancel();
+            operation.addEventListener("abort", cancel, { once: true });
+            try {
+              await waitForPdf(render.promise, operation);
+            } finally {
+              operation.removeEventListener("abort", cancel);
+            }
+            pixels = context?.getImageData(0, 0, canvas.width, canvas.height);
           }
-          const pixels = context?.getImageData(0, 0, canvas.width, canvas.height);
           const fonts = new Map<string, ReturnType<typeof fontProperties>>();
-          const fragments: LocatedRun[] = items.map((item) => {
+          const fragments = items.map<LocatedRun | null>((item) => {
             const transform = pdfjs.Util.transform(viewport.transform, item.transform);
             const size = Math.max(1, Math.hypot(transform[2], transform[3]));
+            if (mode === "geometry" && Math.abs(transform[1]) >= size * .1) return null;
             const x = transform[4];
             const y = transform[5];
             const width = Math.abs(item.width) * viewport.scale;
             const style = text.styles[item.fontName];
             let font = fonts.get(item.fontName);
             if (!font) {
-              font = fontProperties(page, item.fontName, style);
+              font = mode === "styled" ? fontProperties(page, item.fontName, style) : { font: "", bold: false, italic: false };
               fonts.set(item.fontName, font);
             }
             const ascent = style?.ascent;
             const paint = pixels && item.str.trim() && Math.abs(transform[1]) < size * .1
               ? colors(pixels, scale, x, y, width, size, ascent && ascent > 0 ? ascent : .8) : {};
             return { text: cleanWordText(item.str), x, y, right: x + width, size, ...font, ...paint };
-          }).filter(({ text, x, y, right, size }) => text && [x, y, right, size].every(Number.isFinite));
-          if (fragments.some(({ text }) => text.trim())) pages.push(layoutWordPage(viewport.width, viewport.height, fragments));
+          }).filter((run): run is LocatedRun => !!run?.text && [run.x, run.y, run.right, run.size].every(Number.isFinite));
+          if (fragments.some(({ text }) => text.trim())) {
+            pages.push(layoutWordPage(viewport.width, viewport.height, fragments, mode === "geometry"));
+            pageNumbers.push(number);
+          }
         } finally {
           page.cleanup();
         }
       }
-      return { pages, totalPages: pdf.numPages };
-    }, { fontExtraProperties: true, maxImageSize: 24_000_000 });
+      return { pages, pageNumbers, totalPages: pdf.numPages };
+    }, { fontExtraProperties: mode === "styled", maxImageSize: 24_000_000 });
   } finally {
     canvas.width = canvas.height = 0;
   }

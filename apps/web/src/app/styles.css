@@ -507,6 +507,17 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .extracted-text textarea { border: 1px solid var(--line); border-radius: 8px; color: var(--ink); display: block; font: inherit; margin-top: .75rem; padding: .8rem; resize: vertical; width: 100%; }
 .extracted-text textarea:focus-visible { outline: 3px solid #3478f6; outline-offset: 3px; }
 .extracted-text .status:empty { display: none; }
+.excel-preview { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.excel-preview h3 { margin: 0 0 .75rem; }
+.excel-preview label { display: grid; max-width: 24rem; gap: .35rem; font-weight: 700; }
+.excel-preview-scroll { overflow: auto; margin-top: .85rem; max-height: 22rem; border: 1px solid var(--line); border-radius: 10px; }
+.excel-preview-scroll table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.excel-preview-scroll :is(th, td) { min-width: 5rem; max-width: 19rem; padding: .5rem .7rem; border-block-end: 1px solid var(--line); border-inline-end: 1px solid var(--line); overflow-wrap: anywhere; }
+.excel-preview-scroll th { position: sticky; top: 0; background: var(--paper); text-align: left; }
+.excel-preview-scroll tr:nth-child(even) td { background: #f7f8fb; }
+.excel-preview-scroll tr:last-child td { border-block-end: 0; }
+.excel-preview-scroll tr > :last-child { border-inline-end: 0; }
+.excel-preview > .muted { font-size: .88rem; }
 .compare-workspace { max-width: 1080px; }
 .compare-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
 .compare-file, .compare-previews figure { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-width: 0; padding: .8rem; }

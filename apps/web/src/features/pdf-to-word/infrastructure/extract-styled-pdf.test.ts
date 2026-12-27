@@ -60,3 +60,37 @@ it("reconstruit une ligne modifiable avec couleur, gras, indice et alignement à
   expect(page.cleanup).toHaveBeenCalledOnce();
   expect(blank.cleanup).toHaveBeenCalledOnce();
 });
+
+it("exporte des colonnes tracées séparément sans rendre la page et indique sa position dans le PDF", async () => {
+  const { convertPdfToExcel } = await import("../../pdf-to-excel/convert-pdf-to-excel");
+  const viewport = { width: 400, height: 600, scale: 1, transform: [1, 0, 0, 1, 0, 0] };
+  const cell = (str: string, x: number, y: number, width: number) => ({
+    str, transform: [12, 0, 0, 12, x, y], fontName: "font", width,
+  });
+  const page = {
+    getTextContent: async () => ({
+      items: [
+        cell("Montant", 220, 100, 80), cell("1250,25", 255, 120, 45),
+        cell("15,5", 276, 140, 24), cell("Rubrique", 35, 100, 54),
+        cell("Poires", 35, 120, 36), cell("Confiture", 35, 140, 52),
+      ],
+      styles: {},
+    }),
+    getViewport: () => viewport,
+    render: vi.fn(),
+    cleanup: vi.fn(),
+  };
+  const blank = { getTextContent: async () => ({ items: [] }), cleanup: vi.fn() };
+  const pdf = { numPages: 2, getPage: async (number: number) => number === 1 ? blank : page } as unknown as PDFDocumentProxy;
+  const pdfjs = { Util: { transform: (_a: number[], b: number[]) => b } } as unknown as PdfJs;
+  vi.mocked(withLocalExtractionPdf).mockImplementation((_file, signal, extract) => extract(pdf, pdfjs, signal));
+  const result = await convertPdfToExcel(new File(["%PDF-"], "notes.pdf"), new AbortController().signal, vi.fn());
+
+  expect(result.tables).toEqual([{
+    name: "Page 2 - Tableau 1", rows: [["Rubrique", "Montant"], ["Poires", "1250,25"], ["Confiture", "15,5"]],
+  }]);
+  expect(result.pagesWithText).toBe(1);
+  expect(result.blob?.size).toBeGreaterThan(0);
+  expect(page.render).not.toHaveBeenCalled();
+  expect(page.cleanup).toHaveBeenCalledOnce();
+});

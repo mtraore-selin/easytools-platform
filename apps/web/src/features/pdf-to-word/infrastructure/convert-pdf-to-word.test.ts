@@ -16,7 +16,7 @@ const page = (...lines: string[]) => layoutWordPage(595, 842, lines.map((text, i
 beforeEach(() => vi.resetAllMocks());
 
 it("échappe le texte XML, préserve les tabulations et conserve les pages de texte dans l’ordre", async () => {
-  extract.mockResolvedValue({ pages: [page("Révision & <résumé>\tété\u0001", "Une ligne 📚"), page("Fin")], totalPages: 4 });
+  extract.mockResolvedValue({ pages: [page("Révision & <résumé>\tété\u0001", "Une ligne 📚"), page("Fin")], pageNumbers: [1, 4], totalPages: 4 });
   const output = await convertPdfToWord(file, new AbortController().signal, vi.fn());
   expect(output).toMatchObject({
     preview: "Révision & <résumé>\tété\nUne ligne 📚\n\nFin", previewTruncated: false, pagesWithText: 2, totalPages: 4,
@@ -39,7 +39,7 @@ it("échappe le texte XML, préserve les tabulations et conserve les pages de te
 
 it("limite l’aperçu sans raccourcir le texte exporté", async () => {
   const text = "à".repeat(5_001) + " fin";
-  extract.mockResolvedValue({ pages: [page(text)], totalPages: 1 });
+  extract.mockResolvedValue({ pages: [page(text)], pageNumbers: [1], totalPages: 1 });
   const output = await convertPdfToWord(file, new AbortController().signal, vi.fn());
   expect(output.preview).toHaveLength(5_000);
   expect(output.previewTruncated).toBe(true);
@@ -48,7 +48,7 @@ it("limite l’aperçu sans raccourcir le texte exporté", async () => {
 });
 
 it("ne prépare aucun fichier pour un PDF sans texte", async () => {
-  extract.mockResolvedValue({ pages: [], totalPages: 2 });
+  extract.mockResolvedValue({ pages: [], pageNumbers: [], totalPages: 2 });
   await expect(convertPdfToWord(file, new AbortController().signal, vi.fn())).resolves.toEqual({
     blob: null, preview: "", previewTruncated: false, pagesWithText: 0, totalPages: 2,
   });
@@ -66,7 +66,7 @@ it("reconstruit en tableau Word une grille régulière séparée par de grands e
     const run = { text, font: "Arial", size: 10, x, y, right: x + 40, shading: row ? undefined : "107C70" };
     return column < cells.length - 1 ? [run, { ...run, text: " ", x: x + 40, right: x + 120 }] : [run];
   }));
-  extract.mockResolvedValue({ pages: [layoutWordPage(595, 842, fragments)], totalPages: 1 });
+  extract.mockResolvedValue({ pages: [layoutWordPage(595, 842, fragments)], pageNumbers: [1], totalPages: 1 });
   const output = await convertPdfToWord(file, new AbortController().signal, vi.fn());
   const files = unzipSync(new Uint8Array(await output.blob!.arrayBuffer()));
   const document = new DOMParser().parseFromString(strFromU8(files["word/document.xml"]), "application/xml");
@@ -96,7 +96,7 @@ it("replace le pied de page et réunit les titres et en-têtes multilignes", asy
   const formatted = layoutWordPage(595, 842, fragments);
   expect(formatted.top).toBe(57);
   expect(formatted.lines.at(-1)?.runs[0].text).toBe("Pied de page");
-  extract.mockResolvedValue({ pages: [formatted], totalPages: 1 });
+  extract.mockResolvedValue({ pages: [formatted], pageNumbers: [1], totalPages: 1 });
   const output = await convertPdfToWord(file, new AbortController().signal, vi.fn());
   const files = unzipSync(new Uint8Array(await output.blob!.arrayBuffer()));
   const xml = strFromU8(files["word/document.xml"]);
