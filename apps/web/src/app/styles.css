@@ -518,6 +518,8 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .excel-preview-scroll tr:last-child td { border-block-end: 0; }
 .excel-preview-scroll tr > :last-child { border-inline-end: 0; }
 .excel-preview > .muted { font-size: .88rem; }
+.excel-print-sheets { max-height: 16rem; overflow: auto; }
+.excel-print-sheets label span { min-width: 0; overflow-wrap: anywhere; }
 .compare-workspace { max-width: 1080px; }
 .compare-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
 .compare-file, .compare-previews figure { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-width: 0; padding: .8rem; }
