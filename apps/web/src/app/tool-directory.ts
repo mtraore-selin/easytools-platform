@@ -1,6 +1,6 @@
 import {
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
-  compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool,
+  compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
   orientImageTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
@@ -116,6 +116,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: pdfToExcelTool, label: "Convertir un PDF en Excel" },
         { tool: pdfToPowerPointTool, label: "Convertir un PDF en PowerPoint" },
         { tool: wordToPdfTool, label: "Convertir un Word en PDF" },
+        { tool: excelToPdfTool, label: "Convertir un Excel en PDF" },
       ] },
     ],
   },

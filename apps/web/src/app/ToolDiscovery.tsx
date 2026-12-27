@@ -32,6 +32,7 @@ const aliases: Record<string, string> = {
   "pdf-to-excel": "xlsx tableaux tableur feuilles cellules",
   "pdf-to-powerpoint": "pptx présentation diapositives modifiables",
   "word-to-pdf": "docx bureautique imprimer",
+  "excel-to-pdf": "xlsx tableur feuilles tableaux imprimer",
 };
 
 function normalize(text: string) {
