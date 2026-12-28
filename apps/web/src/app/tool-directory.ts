@@ -3,7 +3,7 @@ import {
   compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
-  orientImageTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
+  orientImageTool, pdfToEpubTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
   pngToJpgTool, powerpointToPdfTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
   resizeImageTool, rotatePdfTool, signPdfTool,
@@ -110,6 +110,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: epubToPdfTool, label: "Convertir un EPUB en PDF" },
         { tool: epubToWordTool, label: "Convertir un EPUB en Word" },
         { tool: epubToPowerPointTool, label: "Convertir un EPUB en PowerPoint" },
+        { tool: pdfToEpubTool, label: "Convertir un PDF en EPUB" },
       ] },
       { title: "Documents bureautiques", items: [
         { tool: pdfToWordTool, label: "Convertir un PDF en Word" },

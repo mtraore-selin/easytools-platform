@@ -28,6 +28,7 @@ const aliases: Record<string, string> = {
   "epub-to-pdf": "livre ebook imprimer",
   "epub-to-word": "livre ebook docx modifiable",
   "epub-to-powerpoint": "livre ebook pptx présentation diapositives modifiables",
+  "pdf-to-epub": "livre ebook liseuse lecture adaptable",
   "pdf-to-word": "docx bureautique modifiable éditable",
   "pdf-to-excel": "xlsx tableaux tableur feuilles cellules",
   "pdf-to-powerpoint": "pptx présentation diapositives modifiables",
