@@ -81,6 +81,7 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - PDF en PowerPoint : <http://localhost:3000/fr/outils/pdf-en-powerpoint>. Exportez une diapositive 16:9 par page, avec des zones de texte modifiables ou avec le rendu de la page en image.
 - Word en PDF : <http://localhost:3000/fr/outils/word-en-pdf>. Prévisualisez un DOCX puis enregistrez-le en PDF depuis la fenêtre d’impression. Le rendu se fait dans le navigateur avec [docx-preview](apps/web/public/licenses/docx-preview-0.4.1.txt) et [JSZip](apps/web/public/licenses/jszip-3.10.2.txt).
 - Excel en PDF : <http://localhost:3000/fr/outils/excel-en-pdf>. Sélectionnez les feuilles XLSX à imprimer et vérifiez les cellules dans l’aperçu. Chaque feuille sélectionnée commence sur une nouvelle page. Les formules utilisent les résultats enregistrés.
+- PowerPoint en PDF : <http://localhost:3000/fr/outils/powerpoint-en-pdf>. Parcourez les diapositives visibles et enregistrez leur rendu statique en PDF, avec une diapositive par page et aux proportions du PPTX. Le rendu local utilise [PPTXjs](apps/web/public/licenses/pptxjs-2.0.0.txt).
 
 ## Vérification
 

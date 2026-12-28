@@ -16,6 +16,7 @@
   "dependencies": {
     "@arshad-shah/qpdf-wasm": "0.1.0",
     "@easytools/tool-manifest": "workspace:*",
+    "@meshesha/pptxjs": "2.0.0",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/fra": "1.0.0",
     "docx-preview": "0.4.1",
