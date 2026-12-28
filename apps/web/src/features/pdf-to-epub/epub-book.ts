@@ -15,19 +15,22 @@ export function epubParagraphs(text: string): string[] {
     .filter(Boolean);
 }
 
-function xhtml(title: string, body: string, language = "und") {
+function xhtml(title: string, body: string, language = "und", extraHead = "") {
   return `${declaration}<html xmlns="${xhtmlNamespace}" xmlns:epub="${epubNamespace}" lang="${language}" xml:lang="${language}">
-<head><title>${title}</title><link rel="stylesheet" type="text/css" href="book.css"/></head>
+<head><title>${title}</title><link rel="stylesheet" type="text/css" href="book.css"/>${extraHead}</head>
 <body>${body}</body></html>`;
 }
 
-export function createEpubBook(title: string, pages: readonly PdfTextPage[]) {
+interface Chapter {
+  id: string;
+  body: string;
+  label: string;
+  head?: string;
+}
+
+function packageEpub(title: string, chapters: readonly Chapter[], images?: Record<string, Uint8Array>) {
   const name = escapeXml(cleanXmlText(title).trim()) || "Document";
-  const chapters = pages.flatMap(({ number, text }) => {
-    const paragraphs = epubParagraphs(text);
-    return paragraphs.length ? [{ id: `page-${number}`, label: `Page ${number}`, paragraphs }] : [];
-  });
-  if (!chapters.length) throw new Error("Aucun texte sélectionnable trouvé dans ce PDF.");
+  const fixed = !!images;
   const identifier = `urn:uuid:${crypto.randomUUID()}`;
   const modified = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const files: Zippable = {
@@ -41,24 +44,66 @@ export function createEpubBook(title: string, pages: readonly PdfTextPage[]) {
     <dc:identifier id="book-id">${identifier}</dc:identifier>
     <dc:title>${name}</dc:title><dc:language>und</dc:language>
     <meta property="dcterms:modified">${modified}</meta>
+    ${fixed ? '<meta property="rendition:layout">pre-paginated</meta><meta property="rendition:spread">none</meta>' : ""}
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>
     <item id="style" href="book.css" media-type="text/css"/>
     ${chapters.map(({ id }) => `<item id="${id}" href="${id}.xhtml" media-type="application/xhtml+xml"/>`).join("\n")}
+    ${Object.keys(images ?? {}).map((id) => `<item id="${id}-image" href="${id}.png" media-type="image/png"/>`).join("\n")}
   </manifest>
   <spine>${chapters.map(({ id }) => `<itemref idref="${id}"/>`).join("")}</spine>
 </package>`),
     "EPUB/nav.xhtml": strToU8(xhtml("Sommaire", `<nav epub:type="toc" id="toc">
 <h1>Sommaire</h1><ol>${chapters.map(({ id, label }) => `<li><a href="${id}.xhtml">${label}</a></li>`).join("")}</ol>
 </nav>`, "fr")),
-    "EPUB/book.css": strToU8("body{line-height:1.55}h1{font-size:1.35em}p{margin:0 0 .85em;overflow-wrap:break-word}"),
+    "EPUB/book.css": strToU8(fixed
+      ? "html,body{margin:0;padding:0}img{display:block;width:100%;height:auto}"
+      : "body{line-height:1.55}h1{font-size:1.35em}p{margin:0 0 .85em;overflow-wrap:break-word}"),
   };
-  for (const { id, label, paragraphs } of chapters) {
-    files[`EPUB/${id}.xhtml`] = strToU8(xhtml(`${name} — ${label}`, `<section>
-<h1 lang="fr" xml:lang="fr">${label}</h1>
-${paragraphs.map((paragraph) => `<p dir="auto">${escapeXml(paragraph)}</p>`).join("\n")}
-</section>`));
+  for (const { id, label, body, head } of chapters) {
+    files[`EPUB/${id}.xhtml`] = strToU8(xhtml(`${name} — ${label}`, body, "und", head));
+  }
+  for (const [id, image] of Object.entries(images ?? {})) {
+    files[`EPUB/${id}.png`] = [image, { level: 0 }];
   }
   return new Blob([zipSync(files, { level: 6 })], { type: mimeType });
+}
+
+export function createEpubBook(title: string, pages: readonly PdfTextPage[]) {
+  const chapters = pages.flatMap(({ number, text }) => {
+    const paragraphs = epubParagraphs(text);
+    const label = `Page ${number}`;
+    return paragraphs.length ? [{
+      id: `page-${number}`, label,
+      body: `<section><h1 lang="fr" xml:lang="fr">${label}</h1>
+${paragraphs.map((paragraph) => `<p dir="auto">${escapeXml(paragraph)}</p>`).join("\n")}</section>`,
+    }] : [];
+  });
+  if (!chapters.length) throw new Error("Aucun texte sélectionnable trouvé dans ce PDF.");
+  return packageEpub(title, chapters);
+}
+
+export interface FixedEpubPage {
+  readonly number: number;
+  readonly width: number;
+  readonly height: number;
+  readonly image: Blob;
+}
+
+export async function createFixedEpubBook(title: string, pages: readonly FixedEpubPage[]) {
+  const images: Record<string, Uint8Array> = {};
+  const chapters: Chapter[] = [];
+  if (!pages.length) throw new Error("Ce PDF ne contient aucune page.");
+  for (const { number, width, height, image } of pages) {
+    const id = `page-${number}`;
+    const label = `Page ${number}`;
+    images[id] = new Uint8Array(await image.arrayBuffer());
+    chapters.push({
+      id, label,
+      head: `<meta name="viewport" content="width=${width}, height=${height}"/>`,
+      body: `<img src="${id}.png" width="${width}" height="${height}" alt="${label} du PDF"/>`,
+    });
+  }
+  return packageEpub(title, chapters, images);
 }

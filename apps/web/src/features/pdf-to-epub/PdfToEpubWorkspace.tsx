@@ -5,22 +5,37 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { extractPdfTextPages } from "../extract-pdf-text/infrastructure/extract-pdf-text";
 import { downloadBlob } from "../pdf-shared/download-blob";
-import { createEpubBook, epubParagraphs } from "./epub-book";
+import { createEpubBook, createFixedEpubBook, epubParagraphs, type FixedEpubPage } from "./epub-book";
 
 type Extraction = Awaited<ReturnType<typeof extractPdfTextPages>>;
+type Mode = "fixed" | "text";
+type Result = ({ mode: "text" } & Extraction) | { mode: "fixed"; pages: FixedEpubPage[] };
 
 const previewLimit = 5_000;
 
+function PageImage({ page }: { page: FixedEpubPage }) {
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(page.image);
+    if (image.current) image.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [page]);
+  // eslint-disable-next-line @next/next/no-img-element -- Local image with a managed object URL.
+  return <img ref={image} className="pdf-epub-page-image" alt={`Aperçu de la page ${page.number}`} width={page.width} height={page.height} />;
+}
+
 export function PdfToEpubWorkspace() {
-  const [filename, setFilename] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
-  const [result, setResult] = useState<Extraction | null>(null);
+  const [mode, setMode] = useState<Mode>("fixed");
+  const [result, setResult] = useState<Result | null>(null);
   const [selection, setSelection] = useState(0);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const workspace = useRef<HTMLElement>(null);
   const active = useRef<AbortController | null>(null);
+  const filename = file?.name ?? "";
   const basename = filename.replace(/\.pdf$/i, "").trim().slice(0, 130) || "Document";
 
   useEffect(() => {
@@ -35,22 +50,41 @@ export function PdfToEpubWorkspace() {
       return;
     }
     const source = files[0];
+    setFile(source);
+    setTitle(source.name.replace(/\.pdf$/i, "").trim().slice(0, 130) || "Document");
+    await convert(source, mode);
+  }
+
+  function changeMode(next: Mode) {
+    if (active.current || next === mode) return;
+    setMode(next);
+    if (file) void convert(file, next);
+  }
+
+  async function convert(source: File, selectedMode: Mode) {
     const controller = new AbortController();
     active.current = controller;
-    setFilename(source.name);
-    setTitle(source.name.replace(/\.pdf$/i, "").trim().slice(0, 130) || "Document");
     setResult(null);
     setSelection(0);
     setError("");
     setBusy(true);
     setStatus("Lecture du PDF…");
     try {
-      const { extractPdfTextPages } = await import("../extract-pdf-text/infrastructure/extract-pdf-text");
-      const output = await extractPdfTextPages(source, controller.signal, (page, total) => {
+      const progress = (page: number, total: number) => {
         setStatus(`Analyse de la page ${page} sur ${total}…`);
-      });
+      };
+      if (selectedMode === "fixed") {
+        const { renderEpubPages } = await import("./render-epub-pages");
+        const pages = await renderEpubPages(source, controller.signal, progress);
+        controller.signal.throwIfAborted();
+        setResult({ mode: "fixed", pages });
+        setStatus(`${pages.length} ${pages.length === 1 ? "page prête" : "pages prêtes"} avec la mise en page d’origine.`);
+        return;
+      }
+      const { extractPdfTextPages } = await import("../extract-pdf-text/infrastructure/extract-pdf-text");
+      const output = await extractPdfTextPages(source, controller.signal, progress);
       controller.signal.throwIfAborted();
-      setResult(output);
+      setResult({ mode: "text", ...output });
       const count = output.pages.length;
       setStatus(count
         ? `${count} ${count === 1 ? "page de texte récupérée" : "pages de texte récupérées"} sur ${output.totalPages}.`
@@ -68,14 +102,26 @@ export function PdfToEpubWorkspace() {
     }
   }
 
-  function download() {
-    if (!result?.pages.length) return;
+  async function download() {
+    if (active.current || !result?.pages.length) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(true);
+    setStatus("Création du livre EPUB…");
     try {
       setError("");
-      downloadBlob(createEpubBook(title, result.pages), `${basename}.epub`);
+      const book = result.mode === "fixed" ? await createFixedEpubBook(title, result.pages) : createEpubBook(title, result.pages);
+      controller.signal.throwIfAborted();
+      downloadBlob(book, `${basename}.epub`);
       setStatus("Livre EPUB prêt.");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Impossible de créer le livre EPUB.");
+      if (workspace.current) {
+        setStatus(controller.signal.aborted ? "Conversion annulée." : "");
+        if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Impossible de créer le livre EPUB.");
+      }
+    } finally {
+      active.current = null;
+      if (workspace.current) setBusy(false);
     }
   }
 
@@ -98,10 +144,23 @@ export function PdfToEpubWorkspace() {
             }} />
           </label>
         </div>
+        <fieldset className="compression-modes" disabled={busy}>
+          <legend>Format de lecture</legend>
+          <label>
+            <input type="radio" name="epub-mode" checked={mode === "fixed"} onChange={() => changeMode("fixed")} aria-describedby="epub-mode-fixed-help" />
+            <span>Conserver la mise en page</span>
+          </label>
+          <p id="epub-mode-fixed-help">Chaque page devient une image avec ses couleurs, graphiques et proportions. Le texte fait partie de l’image.</p>
+          <label>
+            <input type="radio" name="epub-mode" checked={mode === "text"} onChange={() => changeMode("text")} aria-describedby="epub-mode-text-help" />
+            <span>Texte adaptable</span>
+          </label>
+          <p id="epub-mode-text-help">Le texte sélectionnable se réorganise selon la taille de l’écran de la liseuse.</p>
+        </fieldset>
         {error && <p className="error-panel" role="alert">{error}</p>}
         <p role="status" className="status">{status}</p>
         {busy && <button className="cancel-button" type="button" onClick={() => active.current?.abort()}>Annuler</button>}
-        {result && result.pages.length < result.totalPages && (
+        {result?.mode === "text" && result.pages.length < result.totalPages && (
           <p className="muted">
             Pour récupérer le texte des pages scannées, utilisez d’abord <Link href={ocrPdfTool.path}>la reconnaissance de texte (OCR)</Link>.
           </p>
@@ -121,12 +180,12 @@ export function PdfToEpubWorkspace() {
                 </select>
               </label>
             </div>
-            <article className="pdf-epub-reader" aria-label={`Texte de la page ${page.number}`} tabIndex={0}>
+            {"image" in page ? <PageImage page={page} /> : <article className="pdf-epub-reader" aria-label={`Texte de la page ${page.number}`} tabIndex={0}>
               {epubParagraphs(page.text.slice(0, previewLimit)).map((paragraph, index) => <p key={index} dir="auto">{paragraph}</p>)}
-            </article>
-            {page.text.length > previewLimit && <p className="muted">L’aperçu affiche le début de la page. L’EPUB contient le texte complet récupéré.</p>}
+            </article>}
+            {"text" in page && page.text.length > previewLimit && <p className="muted">L’aperçu affiche le début de la page. L’EPUB contient le texte complet récupéré.</p>}
             <div className="primary-actions merge-actions">
-              <button className="merge-button" type="button" onClick={download}>Télécharger le livre EPUB</button>
+              <button className="merge-button" type="button" disabled={busy} onClick={() => void download()}>Télécharger le livre EPUB</button>
             </div>
           </section>
         )}

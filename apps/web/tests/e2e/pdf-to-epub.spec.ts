@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, rgb } from "pdf-lib";
 
 test("télécharge un EPUB adaptable puis le rouvre avec les pages du PDF dans le bon ordre", async ({ page }, testInfo) => {
   await page.goto("/fr/convertir");
@@ -9,6 +9,7 @@ test("télécharge un EPUB adaptable puis le rouvre avec les pages du PDF dans l
   await page.getByRole("link", { name: /Convertir un PDF en EPUB/ }).click();
   const workspace = page.getByRole("region", { name: "Choisissez votre PDF" });
   await expect(workspace).toHaveAttribute("data-ready", "true", { timeout: 15_000 });
+  await workspace.getByRole("radio", { name: "Texte adaptable" }).check();
   const pdf = await PDFDocument.create();
   pdf.addPage().drawText("École & bibliothèque", { x: 45, y: 765 });
   pdf.addPage();
@@ -47,4 +48,38 @@ test("télécharge un EPUB adaptable puis le rouvre avec les pages du PDF dans l
   await expect(chapters.nth(0)).toContainText("École & bibliothèque");
   await expect(chapters.nth(1)).toContainText("Dernière page");
   expect(unexpected).toEqual([]);
+});
+
+test("conserve les couleurs et les proportions de chaque page, y compris les pages sans texte", async ({ page }, testInfo) => {
+  await page.goto("/fr/outils/pdf-en-epub");
+  const workspace = page.getByRole("region", { name: "Choisissez votre PDF" });
+  await expect(workspace).toHaveAttribute("data-ready", "true");
+  await expect(workspace.getByRole("radio", { name: "Conserver la mise en page" })).toBeChecked();
+  const pdf = await PDFDocument.create();
+  pdf.addPage([180, 90]).drawRectangle({ width: 180, height: 90, color: rgb(0, .5, 0) });
+  pdf.addPage([120, 200]).drawRectangle({ width: 120, height: 200, color: rgb(0, 0, 1) });
+  await workspace.getByLabel("Choisir un fichier PDF").setInputFiles({
+    name: "diapositives.pdf", mimeType: "application/pdf", buffer: Buffer.from(await pdf.save()),
+  });
+  await expect(workspace.getByRole("status")).toHaveText("2 pages prêtes avec la mise en page d’origine.");
+  await workspace.getByRole("combobox", { name: "Page du PDF" }).selectOption("1");
+  await expect(workspace.getByRole("img", { name: "Aperçu de la page 2" })).toBeVisible();
+
+  const pending = page.waitForEvent("download");
+  await workspace.getByRole("button", { name: "Télécharger le livre EPUB" }).click();
+  const download = await pending;
+  const path = testInfo.outputPath("diapositives.epub");
+  await download.saveAs(path);
+  const parts = unzipSync(new Uint8Array(await readFile(path)));
+  expect(strFromU8(parts["EPUB/book.opf"])).toContain('<meta property="rendition:layout">pre-paginated</meta>');
+  expect(strFromU8(parts["EPUB/page-1.xhtml"])).toContain('content="width=360, height=180"');
+  expect(strFromU8(parts["EPUB/page-2.xhtml"])).toContain('content="width=240, height=400"');
+  const pixels = await page.evaluate(async (images) => Promise.all(images.map(async (bytes) => {
+    const bitmap = await createImageBitmap(new Blob([Uint8Array.from(bytes)], { type: "image/png" }));
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+    context.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return [...context.getImageData(5, 5, 1, 1).data];
+  })), [[...parts["EPUB/page-1.png"]], [...parts["EPUB/page-2.png"]]]);
+  expect(pixels).toEqual([[0, 128, 0, 255], [0, 0, 255, 255]]);
 });

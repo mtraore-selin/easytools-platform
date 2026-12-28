@@ -526,6 +526,7 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .pdf-epub-reader { margin: .85rem 0 0; padding: 1rem 1.15rem; overflow: auto; overflow-wrap: anywhere; max-height: 23rem; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; font: 1rem/1.65 Georgia, serif; }
 .pdf-epub-reader p { max-width: 66ch; margin: 0 auto .8em; }
 .pdf-epub-reader p:last-child { margin-bottom: 0; }
+.pdf-epub-page-image { display: block; width: auto; height: auto; max-width: 100%; max-height: 65vh; margin: .85rem auto 0; border: 1px solid var(--line); border-radius: 8px; }
 .pdf-epub-result > .muted { font-size: .88rem; }
 .compare-workspace { max-width: 1080px; }
 .compare-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }

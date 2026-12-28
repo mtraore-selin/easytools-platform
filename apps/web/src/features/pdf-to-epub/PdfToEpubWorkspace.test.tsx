@@ -18,6 +18,7 @@ it("prévisualise les pages extraites et permet de modifier le titre avant de t�
   });
   const user = userEvent.setup();
   render(<PdfToEpubWorkspace />);
+  await user.click(screen.getByRole("radio", { name: "Texte adaptable" }));
   await user.upload(screen.getByLabelText("Choisir un fichier PDF"), source);
   expect(await screen.findByText("2 pages de texte récupérées sur 3.")).toBeVisible();
   expect(screen.getByText("Début")).toBeVisible();
@@ -35,6 +36,7 @@ it("propose l’OCR pour un document sans texte", async () => {
   vi.mocked(extractPdfTextPages).mockResolvedValue({ totalPages: 1, pages: [] });
   const user = userEvent.setup();
   render(<PdfToEpubWorkspace />);
+  await user.click(screen.getByRole("radio", { name: "Texte adaptable" }));
   await user.upload(screen.getByLabelText("Choisir un fichier PDF"), source);
   expect(await screen.findByText(/Aucun texte sélectionnable trouvé/)).toBeVisible();
   expect(screen.getByRole("link", { name: /OCR/ })).toBeVisible();
@@ -47,6 +49,7 @@ it("permet d’annuler l’extraction et de changer de document après une erreu
     .mockRejectedValueOnce(new Error("PDF illisible"));
   const user = userEvent.setup();
   render(<PdfToEpubWorkspace />);
+  await user.click(screen.getByRole("radio", { name: "Texte adaptable" }));
   const dropZone = screen.getByText("Déposez un PDF ici").parentElement!;
   fireEvent.dragOver(dropZone);
   fireEvent.drop(dropZone, { dataTransfer: { files: [source, source] } });
