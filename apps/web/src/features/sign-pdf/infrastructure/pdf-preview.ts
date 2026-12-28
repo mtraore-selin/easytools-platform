@@ -2,6 +2,7 @@ import { removePdfTool } from "@easytools/tool-manifest";
 import type { PDFDocumentLoadingTask } from "pdfjs-dist/types/src/display/api";
 
 import { assertUnencryptedPdf, waitForPdf } from "../../pdf-shared/local-extraction-pdf";
+import { positionPdfText, type PositionedPdfText } from "../../pdf-shared/positioned-pdf-text";
 
 const MAX_PREVIEW_EDGE = 1200;
 
@@ -30,15 +31,21 @@ export interface ExportPdfPreview extends PdfPreview {
   render(pageNumber: number, canvas: HTMLCanvasElement, signal: AbortSignal, maxEdge?: number): Promise<RenderedPdfPage>;
 }
 
+interface TextExportPdfPreview extends ExportPdfPreview {
+  render(pageNumber: number, canvas: HTMLCanvasElement, signal: AbortSignal, maxEdge?: number):
+    Promise<RenderedPdfPage & { text: readonly PositionedPdfText[] }>;
+}
+
 function abortError(): DOMException {
   return new DOMException("Aperçu annulé.", "AbortError");
 }
 
 export function openPdfPreview(file: File, signal: AbortSignal, purpose: "ocr"): Promise<OcrPdfPreview>;
 export function openPdfPreview(file: File, signal: AbortSignal, purpose: "word"): Promise<ExportPdfPreview>;
+export function openPdfPreview(file: File, signal: AbortSignal, purpose: "epub"): Promise<TextExportPdfPreview>;
 export function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "export"): Promise<PdfPreview>;
-export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "ocr" | "export" | "word"):
-  Promise<OcrPdfPreview & ExportPdfPreview> {
+export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: "compare" | "redact" | "ocr" | "export" | "word" | "epub"):
+  Promise<OcrPdfPreview & TextExportPdfPreview> {
   if (purpose && file.size > removePdfTool.limits.maxFileBytes) throw new Error("Le PDF dépasse la limite de 25 Mo.");
   const [pdfjs, bytes] = await waitForPdf(Promise.all([import("pdfjs-dist"), file.arrayBuffer()]), signal);
   signal.throwIfAborted();
@@ -128,7 +135,7 @@ export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: 
           if (!Number.isFinite(largestEdge) || largestEdge <= 0 || source.width <= 0 || source.height <= 0) {
             throw new Error("Les dimensions de cette page ne permettent pas de l’afficher.");
           }
-          const scaleLimit = purpose === "ocr" || purpose === "word" ? 3 : purpose === "redact" || purpose === "export" ? 2 : 1;
+          const scaleLimit = purpose === "ocr" || purpose === "word" ? 3 : purpose === "redact" || purpose === "export" || purpose === "epub" ? 2 : 1;
           const viewport = page.getViewport({ scale: Math.min(scaleLimit, maxEdge / largestEdge) });
           const width = Math.max(1, Math.round(viewport.width));
           const height = Math.max(1, Math.round(viewport.height));
@@ -145,8 +152,10 @@ export async function openPdfPreview(file: File, signal: AbortSignal, purpose?: 
           try {
             await render.promise;
             combined.throwIfAborted();
+            const text = purpose === "epub"
+              ? positionPdfText(await waitForPdf(page.getTextContent(), combined), viewport, canvas, pdfjs) : [];
             return {
-              width, height, pageWidth: source.width, pageHeight: source.height,
+              width, height, text, pageWidth: source.width, pageHeight: source.height,
               convertToPdfPoint: (x: number, y: number) => viewport.convertToPdfPoint(x / scaleX, y / scaleY),
             };
           } catch (error) {

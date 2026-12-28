@@ -8,16 +8,21 @@ export async function extractPdfText(
   onPage: (page: number, total: number) => void,
 ): Promise<{ text: string; pagesWithText: number; totalPages: number }> {
   const { pages, totalPages } = await extractPdfTextPages(file, signal, onPage);
-  return { text: pages.join("\n\n"), pagesWithText: pages.length, totalPages };
+  return { text: pages.map(({ text }) => text).join("\n\n"), pagesWithText: pages.length, totalPages };
 }
 
-async function extractPdfTextPages(
+export interface PdfTextPage {
+  readonly number: number;
+  readonly text: string;
+}
+
+export async function extractPdfTextPages(
   file: File,
   signal: AbortSignal,
   onPage: (page: number, total: number) => void,
-): Promise<{ pages: string[]; totalPages: number }> {
+): Promise<{ pages: PdfTextPage[]; totalPages: number }> {
   return withLocalExtractionPdf(file, signal, async (pdf, _, operation) => {
-    const pages: string[] = [];
+    const pages: PdfTextPage[] = [];
     let remaining = maxCharacters;
     for (let number = 1; number <= pdf.numPages; number++) {
       onPage(number, pdf.numPages);
@@ -42,7 +47,7 @@ async function extractPdfTextPages(
         page.cleanup();
       }
       const text = fragments.join("").trim();
-      if (text) pages.push(text);
+      if (text) pages.push({ number, text });
     }
     return { pages, totalPages: pdf.numPages };
   });
