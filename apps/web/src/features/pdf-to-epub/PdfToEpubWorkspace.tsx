@@ -150,7 +150,7 @@ export function PdfToEpubWorkspace() {
             <input type="radio" name="epub-mode" checked={mode === "fixed"} onChange={() => changeMode("fixed")} aria-describedby="epub-mode-fixed-help" />
             <span>Conserver la mise en page</span>
           </label>
-          <p id="epub-mode-fixed-help">Chaque page devient une image avec ses couleurs, graphiques et proportions. Le texte fait partie de l’image.</p>
+          <p id="epub-mode-fixed-help">Conserve les couleurs, graphiques et proportions. Si le PDF contient du texte sélectionnable, vous pouvez le copier dans les lecteurs compatibles.</p>
           <label>
             <input type="radio" name="epub-mode" checked={mode === "text"} onChange={() => changeMode("text")} aria-describedby="epub-mode-text-help" />
             <span>Texte adaptable</span>
