@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarkdownToPdfWorkspace } from "../../../../features/markdown-to-pdf/MarkdownToPdfWorkspace";
+import { MarkdownWorkspace } from "../../../../features/markdown-shared/MarkdownWorkspace";
 
 export const metadata: Metadata = {
   title: { absolute: "Convertir un Markdown en PDF · EasyConvert" },
@@ -13,7 +13,7 @@ export default function MarkdownToPdfPage() {
         <h1 id="page-title">Convertir un Markdown en PDF</h1>
         <p className="hero-copy">Importez un fichier ou collez votre Markdown. Vérifiez le rendu puis enregistrez-le en PDF, directement dans votre navigateur.</p>
       </section>
-      <MarkdownToPdfWorkspace />
+      <MarkdownWorkspace />
     </main>
   );
 }

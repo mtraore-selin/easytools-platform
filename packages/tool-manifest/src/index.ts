@@ -647,6 +647,16 @@ export const markdownToPdfTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.markdownToPdf.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const markdownToWordTool = {
+  id: "markdown-to-word",
+  category: "convert",
+  path: "/fr/outils/markdown-en-word",
+  executionMode: "local",
+  acceptedMimeTypes: markdownToPdfTool.acceptedMimeTypes,
+  limits: markdownToPdfTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.markdownToWord.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -655,7 +665,7 @@ export const tools = [
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
-  markdownToPdfTool, powerpointToPdfTool, wordToPdfTool,
+  markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, wordToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

@@ -1,36 +1,39 @@
 "use client";
 
 import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { downloadBlob } from "../pdf-shared/download-blob";
 import { markdownFits, markdownFrameHtml, markdownSizeError, readMarkdown, renderMarkdown } from "./printable-markdown";
 
-export function MarkdownToPdfWorkspace() {
+export function MarkdownWorkspace({ format = "pdf" }: { format?: "pdf" | "word" }) {
   const [filename, setFilename] = useState("");
   const [source, setSource] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [frameReady, setFrameReady] = useState(false);
-  const importing = useRef(false);
+  const active = useRef(false);
   const preview = useRef<HTMLIFrameElement>(null);
   const deferredSource = useDeferredValue(source);
   const ready = frameReady && !!source.trim() && source === deferredSource && !busy;
+  const isWord = format === "word";
+  const documentName = filename.replace(/\.[^.]+$/, "").trim() || "Document Markdown";
 
   useEffect(() => {
     const target = preview.current?.contentDocument?.getElementById("markdown-document");
     if (target) {
-      target.ownerDocument.title = filename.replace(/\.[^.]+$/, "") || "Document Markdown";
+      target.ownerDocument.title = documentName;
       target.innerHTML = deferredSource.trim()
         ? renderMarkdown(deferredSource)
         : '<p class="empty-preview">Votre document apparaîtra ici.</p>';
     }
-  }, [deferredSource, filename, frameReady]);
+  }, [deferredSource, documentName, frameReady]);
 
   async function load(files: FileList | null) {
-    if (importing.current || !files?.length) return;
+    if (active.current || !files?.length) return;
     if (files.length !== 1) {
       setError("Choisissez un seul fichier à la fois.");
       return;
     }
-    importing.current = true;
+    active.current = true;
     setBusy(true);
     setError("");
     try {
@@ -41,7 +44,23 @@ export function MarkdownToPdfWorkspace() {
       setError(reason instanceof Error ? reason.message : "Impossible de lire ce fichier.");
     } finally {
       setBusy(false);
-      importing.current = false;
+      active.current = false;
+    }
+  }
+
+  async function downloadWord() {
+    if (!ready || active.current) return;
+    active.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const { createMarkdownWordDocument } = await import("../markdown-to-word/markdown-word-document");
+      downloadBlob(createMarkdownWordDocument(source), `${documentName}.docx`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Impossible de créer le document Word.");
+    } finally {
+      active.current = false;
+      setBusy(false);
     }
   }
 
@@ -80,7 +99,7 @@ export function MarkdownToPdfWorkspace() {
             {error && <p className="error-panel" role="alert">{error}</p>}
           </div>
           <div className="markdown-preview">
-            <h3 className="markdown-label">Aperçu du PDF</h3>
+            <h3 className="markdown-label">{isWord ? "Aperçu du contenu" : "Aperçu du PDF"}</h3>
             <p className="muted">Les images référencées sont remplacées par leur texte alternatif.</p>
             <iframe ref={preview} className="markdown-print-preview" title="Aperçu du Markdown"
               sandbox="allow-same-origin allow-modals" srcDoc={markdownFrameHtml}
@@ -91,11 +110,12 @@ export function MarkdownToPdfWorkspace() {
           </div>
         </div>
         <div className="primary-actions merge-actions">
-          <button type="button" className="merge-button" disabled={!ready} onClick={() => preview.current?.contentWindow?.print()}>
-            Enregistrer en PDF
+          <button type="button" className="merge-button" disabled={!ready}
+            onClick={isWord ? () => void downloadWord() : () => preview.current?.contentWindow?.print()}>
+            {isWord ? "Télécharger le document Word" : "Enregistrer en PDF"}
           </button>
         </div>
-        <p className="muted">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».</p>
+        {!isWord && <p className="muted">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».</p>}
       </div>
     </section>
   );
