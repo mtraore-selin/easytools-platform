@@ -95,7 +95,9 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - [LaTeX en PDF](http://localhost:3000/fr/outils/latex-en-pdf) compile un fichier .tex autonome avec PDFLaTeX et les paquets de TeX Live Basic.
 - [Excel en CSV](http://localhost:3000/fr/outils/excel-en-csv) exporte une feuille visible par fichier, avec un séparateur virgule ou point-virgule et les valeurs enregistrées des formules.
 - [Word en Markdown](http://localhost:3000/fr/outils/word-en-markdown) exporte le texte et la structure d’un DOCX. Le résultat peut être retouché avant le téléchargement.
-- [EasyDev](http://localhost:3000/fr/developpeurs) propose XML ↔ JSON, YAML ↔ JSON et le codage/décodage Base64 du texte UTF-8.
+- [EasyDev](http://localhost:3000/fr/developpeurs) propose XML ↔ JSON, YAML ↔ JSON, Base64, l’inspection de JWT et le chiffrement local de texte ou de fichiers jusqu’à 10 Mo.
+
+Le format binaire `.easycrypt` commence par `ETC1` (AES‑256‑GCM, version 1), un octet de mode (0 pour une phrase UTF‑8 avec PBKDF2‑HMAC‑SHA‑256 à 600 000 itérations, 1 pour une clé de 32 octets), 16 octets de sel puis 12 octets d’IV. Cet en-tête est authentifié comme données associées. Il précède le contenu chiffré et son tag de 16 octets. Le contenu avant chiffrement commence par la longueur du nom de fichier sur deux octets en ordre réseau (zéro pour du texte), le nom UTF‑8, puis les données. Le secret reste en mémoire pendant l’utilisation de l’outil et doit être conservé séparément du fichier.
 
 Les fichiers et le texte sont traités dans le navigateur. Au premier lancement de `dev` ou `build`, les fichiers épinglés de TeX Live Basic et les modèles vocaux Piper sont téléchargés et vérifiés. Les moteurs sont servis par l’application et chargés à la demande. [Sources FFmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) · [Sources TeXlyre BusyTeX](https://github.com/TeXlyre/texlyre-busytex-build)
 

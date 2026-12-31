@@ -3,7 +3,7 @@ import {
   compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToCsvTool, excelToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, htmlToPdfTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, mediaTools, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
-  jwtDecoderTool, orientImageTool, pdfToEpubTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
+  jwtDecoderTool, localEncryptionTool, orientImageTool, pdfToEpubTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
   pngToJpgTool, powerpointToPdfTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
   resizeImageTool, rotatePdfTool, signPdfTool,
@@ -153,12 +153,14 @@ export const toolModules: Record<Category, ToolModule> = {
     path: "/fr/developpeurs",
     title: "Outils pour développeurs",
     description: "Convertissez vos données structurées directement dans votre navigateur.",
-    home: { description: "Convertissez vos données et inspectez vos jetons JWT.", cta: "Voir les outils développeurs", featured: ["xml-json", "yaml-json", "jwt-decoder"] },
+    home: { description: "Convertissez vos données, inspectez vos JWT et chiffrez vos fichiers.", cta: "Voir les outils développeurs", featured: ["xml-json", "jwt-decoder", "local-encryption"] },
     groups: [{ title: "Formats de données", items: [
       { tool: xmlJsonTool, label: "Convertir XML ↔ JSON" },
       { tool: yamlJsonTool, label: "Convertir YAML ↔ JSON" },
       { tool: base64Tool, label: "Encoder ou décoder du Base64" },
       { tool: jwtDecoderTool, label: "Décoder un jeton JWT" },
+    ] }, { title: "Protection des données", items: [
+      { tool: localEncryptionTool, label: "Chiffrer et déchiffrer des données" },
     ] }],
   },
 };

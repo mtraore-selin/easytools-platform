@@ -755,6 +755,16 @@ export const jwtDecoderTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.jwtDecoder.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const localEncryptionTool = {
+  id: "local-encryption",
+  category: "dev",
+  path: "/fr/outils/chiffrer-donnees",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 1, maxFileBytes: 10 * 1024 * 1024, maxTotalBytes: 10 * 1024 * 1024 },
+  privacy: { uploadsFiles: false, messageKey: "tools.localEncryption.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -764,7 +774,7 @@ export const tools = [
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
   htmlToPdfTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
-  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, textToAudioTool, base64Tool, jwtDecoderTool, ...mediaTools,
+  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool, ...mediaTools,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
