@@ -657,6 +657,17 @@ export const markdownToWordTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.markdownToWord.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+const maxHtmlBytes = 2 * 1024 * 1024;
+export const htmlToPdfTool = {
+  id: "html-to-pdf",
+  category: "convert",
+  path: "/fr/outils/html-en-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["text/html"],
+  limits: { maxFiles: 1, maxFileBytes: maxHtmlBytes, maxTotalBytes: maxHtmlBytes },
+  privacy: { uploadsFiles: false, messageKey: "tools.htmlToPdf.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -665,7 +676,7 @@ export const tools = [
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
-  markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, wordToPdfTool,
+  htmlToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, wordToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

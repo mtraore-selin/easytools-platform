@@ -1,10 +1,10 @@
 "use client";
 
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { downloadBlob } from "../pdf-shared/download-blob";
-import { markdownFits, markdownFrameHtml, markdownSizeError, readMarkdown, renderMarkdown } from "./printable-markdown";
+import { readSourceFile, sourceFits, sourceFormats } from "./source-formats";
 
-export function MarkdownWorkspace({ format = "pdf" }: { format?: "pdf" | "word" }) {
+export function DocumentSourceWorkspace({ format = "pdf" }: { format?: "pdf" | "word" | "html-pdf" }) {
   const [filename, setFilename] = useState("");
   const [source, setSource] = useState("");
   const [busy, setBusy] = useState(false);
@@ -15,17 +15,22 @@ export function MarkdownWorkspace({ format = "pdf" }: { format?: "pdf" | "word" 
   const deferredSource = useDeferredValue(source);
   const ready = frameReady && !!source.trim() && source === deferredSource && !busy;
   const isWord = format === "word";
-  const documentName = filename.replace(/\.[^.]+$/, "").trim() || "Document Markdown";
+  const sourceFormat = format === "html-pdf" ? sourceFormats.html : sourceFormats.markdown;
+  const documentName = filename.replace(/\.[^.]+$/, "").trim() || `Document ${sourceFormat.name}`;
+
+  const attachPreview = useCallback((frame: HTMLIFrameElement | null) => {
+    preview.current = frame;
+    if (frame?.contentDocument?.getElementById(sourceFormat.targetId)) setFrameReady(true);
+  }, [sourceFormat.targetId]);
 
   useEffect(() => {
-    const target = preview.current?.contentDocument?.getElementById("markdown-document");
+    const target = preview.current?.contentDocument?.getElementById(sourceFormat.targetId);
     if (target) {
       target.ownerDocument.title = documentName;
-      target.innerHTML = deferredSource.trim()
-        ? renderMarkdown(deferredSource)
-        : '<p class="empty-preview">Votre document apparaîtra ici.</p>';
+      if (deferredSource.trim()) sourceFormat.render(deferredSource, target);
+      else target.innerHTML = '<p class="empty-preview">Votre document apparaîtra ici.</p>';
     }
-  }, [deferredSource, documentName, frameReady]);
+  }, [deferredSource, documentName, frameReady, sourceFormat]);
 
   async function load(files: FileList | null) {
     if (active.current || !files?.length) return;
@@ -38,7 +43,7 @@ export function MarkdownWorkspace({ format = "pdf" }: { format?: "pdf" | "word" 
     setError("");
     try {
       const file = files[0];
-      setSource(await readMarkdown(file));
+      setSource(await readSourceFile(file, sourceFormat));
       setFilename(file.name);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Impossible de lire ce fichier.");
@@ -65,32 +70,32 @@ export function MarkdownWorkspace({ format = "pdf" }: { format?: "pdf" | "word" 
   }
 
   return (
-    <section className="workspace markdown-workspace" aria-labelledby="markdown-workspace-title" data-ready={frameReady}>
+    <section className="workspace source-workspace" aria-labelledby="source-workspace-title" data-ready={frameReady}>
       <div className="workspace-card">
-        <h2 id="markdown-workspace-title">Préparez votre document</h2>
-        <div className="markdown-layout">
-          <div className="markdown-editor">
-            <label htmlFor="markdown-source" className="markdown-label">Texte Markdown</label>
-            <div className="markdown-import" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
+        <h2 id="source-workspace-title">Préparez votre document</h2>
+        <div className="source-layout">
+          <div className="source-editor">
+            <label htmlFor="document-source" className="source-label">{format === "html-pdf" ? "Code HTML" : "Texte Markdown"}</label>
+            <div className="source-import" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
               event.preventDefault();
               void load(event.dataTransfer.files);
             }}>
               <label className="file-button">
                 Importer un fichier
-                <input className="sr-only" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain"
-                  aria-describedby="markdown-formats" disabled={busy} onChange={(event) => {
+                <input className="sr-only" type="file" accept={sourceFormat.accept}
+                  aria-describedby="source-formats" disabled={busy} onChange={(event) => {
                     void load(event.currentTarget.files);
                     event.currentTarget.value = "";
                   }} />
               </label>
-              <p id="markdown-formats" className="muted">.md, .markdown ou .txt · 512 Ko maximum</p>
+              <p id="source-formats" className="muted">{sourceFormat.fileLabel} · {sourceFormat.sizeLabel} maximum · UTF-8</p>
             </div>
-            {filename && <p className="loaded-document markdown-filename" role="status">{filename}</p>}
-            <textarea id="markdown-source" placeholder="Collez ou saisissez votre Markdown ici…" value={source} disabled={busy}
+            {filename && <p className="loaded-document source-filename" role="status">{filename}</p>}
+            <textarea id="document-source" placeholder={`Collez ou saisissez votre ${sourceFormat.name} ici…`} value={source} disabled={busy}
               onChange={(event) => {
                 const next = event.target.value;
-                if (!markdownFits(next)) {
-                  setError(markdownSizeError);
+                if (!sourceFits(next, sourceFormat)) {
+                  setError(`Le document dépasse ${sourceFormat.sizeLabel}.`);
                   return;
                 }
                 setError("");
@@ -98,15 +103,12 @@ export function MarkdownWorkspace({ format = "pdf" }: { format?: "pdf" | "word" 
               }} />
             {error && <p className="error-panel" role="alert">{error}</p>}
           </div>
-          <div className="markdown-preview">
-            <h3 className="markdown-label">{isWord ? "Aperçu du contenu" : "Aperçu du PDF"}</h3>
-            <p className="muted">Les images référencées sont remplacées par leur texte alternatif.</p>
-            <iframe ref={preview} className="markdown-print-preview" title="Aperçu du Markdown"
-              sandbox="allow-same-origin allow-modals" srcDoc={markdownFrameHtml}
-              onLoad={(event) => {
-                const doc = event.currentTarget.contentDocument;
-                if (doc?.getElementById("markdown-document")) setFrameReady(true);
-              }} />
+          <div className="source-preview">
+            <h3 className="source-label">{isWord ? "Aperçu du contenu" : "Aperçu du PDF"}</h3>
+            <p className="muted">{sourceFormat.previewHint}</p>
+            <iframe ref={attachPreview} className="source-print-preview" title={`Aperçu du ${sourceFormat.name}`}
+              sandbox="allow-same-origin allow-modals" srcDoc={sourceFormat.frame}
+              onLoad={(event) => attachPreview(event.currentTarget)} />
           </div>
         </div>
         <div className="primary-actions merge-actions">
