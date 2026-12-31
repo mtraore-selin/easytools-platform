@@ -14,6 +14,10 @@ it("démarre la synthèse dans un worker puis propose l’écoute et le téléch
   fireEvent.change(screen.getByRole("textbox", { name: "Texte à lire" }), { target: { value: "Hello" } });
   fireEvent.click(action);
   expect(worker.postMessage).toHaveBeenCalledWith({ text: "Hello", language: "en-us" });
+  expect(screen.getByRole("status")).toHaveTextContent("Chargement de la voix");
+  act(() => worker.onmessage(new MessageEvent("message", { data: { ready: true } })));
+  expect(screen.getByRole("status")).toHaveTextContent("Synthèse vocale en cours");
+  expect(worker.terminate).not.toHaveBeenCalled();
   act(() => worker.onmessage(new MessageEvent("message", { data: { waveform: new Uint8Array([1, 2]) } })));
   expect(screen.getByRole("link", { name: "Télécharger le WAV" })).toHaveAttribute("download", "lecture.wav");
   expect(worker.terminate).toHaveBeenCalled();

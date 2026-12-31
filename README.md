@@ -97,7 +97,9 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - [Word en Markdown](http://localhost:3000/fr/outils/word-en-markdown) exporte le texte et la structure d’un DOCX. Le résultat peut être retouché avant le téléchargement.
 - [EasyDev](http://localhost:3000/fr/developpeurs) propose XML ↔ JSON, YAML ↔ JSON et le codage/décodage Base64 du texte UTF-8.
 
-Les fichiers et le texte sont traités dans le navigateur. Au premier lancement de `dev` ou `build`, les fichiers épinglés de TeX Live Basic sont téléchargés et vérifiés. Les moteurs sont servis par l’application et chargés à la demande. [Sources FFmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm), [sources TeXlyre BusyTeX](https://github.com/TeXlyre/texlyre-busytex-build) et [sources eSpeak NG pour le navigateur](https://github.com/ianmarmour/espeak-ng.js).
+Les fichiers et le texte sont traités dans le navigateur. Au premier lancement de `dev` ou `build`, les fichiers épinglés de TeX Live Basic et les modèles vocaux Piper sont téléchargés et vérifiés. Les moteurs sont servis par l’application et chargés à la demande. [Sources FFmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) · [Sources TeXlyre BusyTeX](https://github.com/TeXlyre/texlyre-busytex-build)
+
+La synthèse vocale utilise Piper avec ONNX Runtime. Le navigateur charge uniquement le modèle de la langue choisie (environ 63 Mo), ainsi que le phonémiseur. [Phonémiseur Piper WASM et sources de compilation](https://github.com/diffusionstudio/piper-wasm) · [Voix française SIWIS](https://huggingface.co/rhasspy/piper-voices/blob/8d2c956a41f53fda9e69322732b123196795ab29/fr/fr_FR/siwis/medium/MODEL_CARD) · [Voix anglaise LJSpeech](https://huggingface.co/rhasspy/piper-voices/blob/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/ljspeech/medium/MODEL_CARD) · [Licence eSpeak NG](apps/web/public/licenses/espeak-ng-1.0.2.txt)
 
 ## Vérification
 

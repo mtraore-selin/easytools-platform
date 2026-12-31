@@ -190,6 +190,9 @@ importers:
       '@arshad-shah/qpdf-wasm':
         specifier: 0.1.0
         version: 0.1.0
+      '@diffusionstudio/piper-wasm':
+        specifier: 1.0.0
+        version: 1.0.0
       '@easytools/tool-manifest':
         specifier: workspace:*
         version: link:../../packages/tool-manifest
@@ -211,9 +214,6 @@ importers:
       docx-preview:
         specifier: 0.4.1
         version: 0.4.1
-      espeak-ng:
-        specifier: 1.0.2
-        version: 1.0.2
       fflate:
         specifier: 0.8.4
         version: 0.8.4
@@ -397,6 +397,9 @@ packages:
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
+
+  '@diffusionstudio/piper-wasm@1.0.0':
+    resolution: {integrity: sha512-4Hgh7wJ1PuGEVgVi1CpducESnyXwjFRJN4zXjYRpxgquM+Zh6Eqq8ZaiGpCKm4yXvT1Y2SPQXbv0dEckFD9NaQ==}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -1863,9 +1866,6 @@ packages:
     peerDependenciesMeta:
       jiti:
         optional: true
-
-  espeak-ng@1.0.2:
-    resolution: {integrity: sha512-Xe4YC7d/+O06zYpsqrJ3LpbETdL/IO8JrnAmWcQEMoRFmMLWU+2y2HnpEkOCnqZfb40MBDVyP4ppfusKdWbPcQ==}
 
   espree@10.4.0:
     resolution: {integrity: sha512-j6PAQ2uUr79PZhBjP5C5fhl8e39FmRnOjsD5lGnWrFU8i2G776tBK7+nP8KuQUTTyAZUwfQqXAgrVH5MbH9CYQ==}
@@ -3367,6 +3367,8 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
+  '@diffusionstudio/piper-wasm@1.0.0': {}
+
   '@emnapi/runtime@1.11.3':
     dependencies:
       tslib: 2.9.1
@@ -4762,8 +4764,6 @@ snapshots:
       optionator: 0.9.4
     transitivePeerDependencies:
       - supports-color
-
-  espeak-ng@1.0.2: {}
 
   espree@10.4.0:
     dependencies:
