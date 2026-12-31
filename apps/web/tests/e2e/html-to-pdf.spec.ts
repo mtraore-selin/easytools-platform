@@ -3,7 +3,8 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 test("imprime le HTML avec ses styles intégrés et son texte sélectionnable", async ({ page, context }) => {
   await page.goto("/fr/convertir");
-  await page.getByRole("link", { name: "Convertir un HTML en PDF" }).click();
+  await expect(page.getByRole("link", { name: "Convertir un HTML en PDF" })).toHaveAttribute("href", "/fr/outils/html-en-pdf");
+  await page.goto("/fr/outils/html-en-pdf");
   const workspace = page.getByRole("region", { name: "Préparez votre document" });
   await expect(workspace).toHaveAttribute("data-ready", "true");
   const origin = new URL(page.url()).origin;

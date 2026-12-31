@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { downloadBlob } from "../pdf-shared/download-blob";
 import { readSourceFile, sourceFits, sourceFormats } from "./source-formats";
 
@@ -17,6 +17,11 @@ export function DocumentSourceWorkspace({ format = "pdf" }: { format?: "pdf" | "
   const isWord = format === "word";
   const sourceFormat = format === "html-pdf" ? sourceFormats.html : sourceFormats.markdown;
   const documentName = filename.replace(/\.[^.]+$/, "").trim() || `Document ${sourceFormat.name}`;
+
+  const attachPreview = useCallback((frame: HTMLIFrameElement | null) => {
+    preview.current = frame;
+    if (frame?.contentDocument?.getElementById(sourceFormat.targetId)) setFrameReady(true);
+  }, [sourceFormat.targetId]);
 
   useEffect(() => {
     const target = preview.current?.contentDocument?.getElementById(sourceFormat.targetId);
@@ -101,12 +106,9 @@ export function DocumentSourceWorkspace({ format = "pdf" }: { format?: "pdf" | "
           <div className="source-preview">
             <h3 className="source-label">{isWord ? "Aperçu du contenu" : "Aperçu du PDF"}</h3>
             <p className="muted">{sourceFormat.previewHint}</p>
-            <iframe ref={preview} className="source-print-preview" title={`Aperçu du ${sourceFormat.name}`}
+            <iframe ref={attachPreview} className="source-print-preview" title={`Aperçu du ${sourceFormat.name}`}
               sandbox="allow-same-origin allow-modals" srcDoc={sourceFormat.frame}
-              onLoad={(event) => {
-                const doc = event.currentTarget.contentDocument;
-                if (doc?.getElementById(sourceFormat.targetId)) setFrameReady(true);
-              }} />
+              onLoad={(event) => attachPreview(event.currentTarget)} />
           </div>
         </div>
         <div className="primary-actions merge-actions">
