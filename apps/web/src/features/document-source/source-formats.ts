@@ -1,10 +1,12 @@
-import { htmlToPdfTool, markdownToPdfTool } from "@easytools/tool-manifest";
+import { htmlToPdfTool, markdownToPdfTool, txtToPdfTool } from "@easytools/tool-manifest";
 import { htmlFrameHtml, renderPrintableHtml } from "../html-to-pdf/printable-html";
 import { markdownFrameHtml, renderMarkdown } from "../markdown-shared/printable-markdown";
+import { textFrameHtml } from "../txt-to-pdf/printable-text";
 
 export const sourceFormats = {
   html: {
     name: "HTML",
+    editorLabel: "Code HTML",
     accept: ".html,.htm,text/html",
     extensions: /\.(?:html?)$/i,
     fileLabel: ".html ou .htm",
@@ -17,6 +19,7 @@ export const sourceFormats = {
   },
   markdown: {
     name: "Markdown",
+    editorLabel: "Texte Markdown",
     accept: ".md,.markdown,.txt,text/markdown,text/plain",
     extensions: /\.(?:md|markdown|txt)$/i,
     fileLabel: ".md, .markdown ou .txt",
@@ -27,6 +30,21 @@ export const sourceFormats = {
     targetId: "markdown-document",
     render(source: string, target: HTMLElement) {
       target.innerHTML = renderMarkdown(source);
+    },
+  },
+  txt: {
+    name: "TXT",
+    editorLabel: "Texte brut",
+    accept: ".txt,text/plain",
+    extensions: /\.txt$/i,
+    fileLabel: ".txt",
+    maxBytes: txtToPdfTool.limits.maxFileBytes,
+    sizeLabel: "512 Ko",
+    previewHint: "Les retraits et les sauts de ligne sont conservés. Les lignes longues se replient à la largeur de la page.",
+    frame: textFrameHtml,
+    targetId: "text-document",
+    render(source: string, target: HTMLElement) {
+      target.textContent = source;
     },
   },
 };

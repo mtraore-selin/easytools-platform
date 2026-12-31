@@ -86,6 +86,7 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - Markdown en PDF : <http://localhost:3000/fr/outils/markdown-en-pdf>. Importez un fichier UTF-8 ou collez du Markdown, prévisualisez les titres, tableaux et blocs de code, puis enregistrez le PDF depuis la fenêtre d’impression. Le rendu local utilise [markdown-it](apps/web/public/licenses/markdown-it-15.2.2.txt).
 - Markdown en Word : <http://localhost:3000/fr/outils/markdown-en-word>. Importez ou collez du Markdown, vérifiez l’aperçu et téléchargez un DOCX dont le texte et les tableaux sont modifiables. Les images référencées sont remplacées par leur texte alternatif.
 - HTML en PDF : <http://localhost:3000/fr/outils/html-en-pdf>. Importez un fichier UTF-8 ou collez du HTML. Le rendu local utilise les styles intégrés et les images encodées dans le document. Enregistrez le PDF depuis la fenêtre d’impression.
+- TXT en PDF : <http://localhost:3000/fr/outils/txt-en-pdf>. Importez un fichier texte UTF-8 ou collez du texte brut, vérifiez l’aperçu et enregistrez un PDF A4 au texte sélectionnable depuis la fenêtre d’impression.
 
 ## Vérification
 

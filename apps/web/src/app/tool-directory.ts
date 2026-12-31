@@ -7,7 +7,7 @@ import {
   pngToJpgTool, powerpointToPdfTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
   resizeImageTool, rotatePdfTool, signPdfTool,
-  splitPdfTool, svgToPngTool, tools,
+  splitPdfTool, svgToPngTool, tools, txtToPdfTool,
   watermarkImageTool, watermarkPdfTool, webpToPngTool, wordToPdfTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
 
@@ -122,6 +122,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: markdownToPdfTool, label: "Convertir un Markdown en PDF" },
         { tool: markdownToWordTool, label: "Convertir un Markdown en Word" },
         { tool: htmlToPdfTool, label: "Convertir un HTML en PDF" },
+        { tool: txtToPdfTool, label: "Convertir un TXT en PDF" },
       ] },
     ],
   },
