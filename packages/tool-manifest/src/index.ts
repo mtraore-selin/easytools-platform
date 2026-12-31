@@ -678,6 +678,17 @@ export const txtToPdfTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.txtToPdf.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+const maxCsvBytes = 2 * 1024 * 1024;
+export const csvToExcelTool = {
+  id: "csv-to-excel",
+  category: "convert",
+  path: "/fr/outils/csv-en-excel",
+  executionMode: "local",
+  acceptedMimeTypes: ["text/csv", "text/tab-separated-values", "text/plain"],
+  limits: { maxFiles: 1, maxFileBytes: maxCsvBytes, maxTotalBytes: maxCsvBytes },
+  privacy: { uploadsFiles: false, messageKey: "tools.csvToExcel.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -686,7 +697,7 @@ export const tools = [
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
-  htmlToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
+  csvToExcelTool, htmlToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

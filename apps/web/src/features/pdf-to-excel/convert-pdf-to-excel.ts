@@ -1,6 +1,6 @@
 import { extractStyledPdf } from "../pdf-to-word/infrastructure/extract-styled-pdf";
 import { detectWordTable } from "../pdf-to-word/infrastructure/word-table";
-import { createExcelWorkbook, type ExcelTable } from "./excel-workbook";
+import { createExcelWorkbook, type ExcelTable } from "../excel-shared/excel-workbook";
 
 export async function convertPdfToExcel(file: File, signal: AbortSignal, onPage: (page: number, total: number) => void) {
   const { pages, pageNumbers } = await extractStyledPdf(file, signal, onPage, "geometry");

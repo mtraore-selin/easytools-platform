@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { downloadBlob } from "../pdf-shared/download-blob";
 import type { convertPdfToExcel } from "./convert-pdf-to-excel";
-import { excelColumn } from "./excel-workbook";
+import { excelColumn } from "../excel-shared/excel-workbook";
 
 type ExcelResult = Awaited<ReturnType<typeof convertPdfToExcel>>;
 const previewRows = 12;

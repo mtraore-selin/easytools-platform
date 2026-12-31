@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { sampleExcel } from "../../../tests/fixtures/excel";
-import { createExcelWorkbook } from "../pdf-to-excel/excel-workbook";
+import { createExcelWorkbook } from "../excel-shared/excel-workbook";
 import { excelFrameHtml, renderPrintableSheets } from "./printable-excel";
 import { readPrintableExcel } from "./read-printable-excel";
 
