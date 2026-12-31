@@ -120,11 +120,12 @@ test("trouve un outil par action ou format et retrouve le catalogue en effaçant
   await page.setViewportSize(desktop ? { width: 1440, height: 900 } : { width: 390, height: 844 });
   await page.goto("/");
   const search = page.getByRole("searchbox", { name: "Rechercher un outil" });
+  const searchStatus = page.getByRole("main").getByRole("status");
   await search.fill("detourer");
-  await expect(page.getByRole("status")).toHaveText("1 outil trouvé");
+  await expect(searchStatus).toHaveText("1 outil trouvé");
   await expect(page.getByRole("link", { name: /Supprimer l’arrière-plan/ })).toBeVisible();
   await search.fill("outil introuvable");
-  await expect(page.getByRole("status")).toHaveText(/Aucun outil trouvé/);
+  await expect(searchStatus).toHaveText(/Aucun outil trouvé/);
   await page.getByRole("button", { name: "Effacer la recherche" }).click();
   await expect(search).toHaveValue("");
   await expect(search).toBeFocused();
@@ -139,7 +140,7 @@ test("trouve un outil par action ou format et retrouve le catalogue en effaçant
   await expect(page.getByRole("heading", { name: "Outils image", level: 1 })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("design-image-catalog.png"), animations: "disabled" });
   await search.fill("webp jpg");
-  await expect(page.getByRole("status")).toHaveText("1 outil trouvé");
+  await expect(searchStatus).toHaveText("1 outil trouvé");
   await page.getByRole("link", { name: /Convertir un JPG ou PNG en WebP/ }).press("Enter");
   await expect(page).toHaveURL(/\/fr\/outils\/image-en-webp$/);
   await expect(page.getByText("Choisir un fichier JPG ou PNG")).toBeInViewport();

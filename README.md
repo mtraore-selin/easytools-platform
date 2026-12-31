@@ -84,6 +84,7 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - Excel en PDF : <http://localhost:3000/fr/outils/excel-en-pdf>. Sélectionnez les feuilles XLSX à imprimer et vérifiez les cellules dans l’aperçu. Chaque feuille sélectionnée commence sur une nouvelle page. Les formules utilisent les résultats enregistrés.
 - PowerPoint en PDF : <http://localhost:3000/fr/outils/powerpoint-en-pdf>. Parcourez les diapositives visibles et enregistrez leur rendu statique en PDF, avec une diapositive par page et aux proportions du PPTX. Le rendu local utilise [PPTXjs](apps/web/public/licenses/pptxjs-2.0.0.txt).
 - Markdown en PDF : <http://localhost:3000/fr/outils/markdown-en-pdf>. Importez un fichier UTF-8 ou collez du Markdown, prévisualisez les titres, tableaux et blocs de code, puis enregistrez le PDF depuis la fenêtre d’impression. Le rendu local utilise [markdown-it](apps/web/public/licenses/markdown-it-15.2.2.txt).
+- Markdown en Word : <http://localhost:3000/fr/outils/markdown-en-word>. Importez ou collez du Markdown, vérifiez l’aperçu et téléchargez un DOCX dont le texte et les tableaux sont modifiables. Les images référencées sont remplacées par leur texte alternatif.
 
 ## Vérification
 

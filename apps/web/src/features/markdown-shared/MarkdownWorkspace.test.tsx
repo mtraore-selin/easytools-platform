@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { MarkdownToPdfWorkspace } from "./MarkdownToPdfWorkspace";
+import { MarkdownWorkspace } from "./MarkdownWorkspace";
 
 it("met à jour l’aperçu et conserve le document si un import échoue", async () => {
-  render(<MarkdownToPdfWorkspace />);
+  render(<MarkdownWorkspace />);
   const preview = screen.getByTitle<HTMLIFrameElement>("Aperçu du Markdown");
   const document = preview.contentDocument!;
   const target = document.createElement("main");
