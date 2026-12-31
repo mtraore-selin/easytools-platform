@@ -668,6 +668,16 @@ export const htmlToPdfTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.htmlToPdf.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const txtToPdfTool = {
+  id: "txt-to-pdf",
+  category: "convert",
+  path: "/fr/outils/txt-en-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["text/plain"],
+  limits: markdownToPdfTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.txtToPdf.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -676,7 +686,7 @@ export const tools = [
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
-  htmlToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, wordToPdfTool,
+  htmlToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

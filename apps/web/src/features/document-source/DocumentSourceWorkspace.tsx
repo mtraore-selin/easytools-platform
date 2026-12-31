@@ -4,7 +4,7 @@ import { useCallback, useDeferredValue, useEffect, useRef, useState } from "reac
 import { downloadBlob } from "../pdf-shared/download-blob";
 import { readSourceFile, sourceFits, sourceFormats } from "./source-formats";
 
-export function DocumentSourceWorkspace({ format = "pdf" }: { format?: "pdf" | "word" | "html-pdf" }) {
+export function DocumentSourceWorkspace({ format = "pdf" }: { format?: "pdf" | "word" | "html-pdf" | "txt-pdf" }) {
   const [filename, setFilename] = useState("");
   const [source, setSource] = useState("");
   const [busy, setBusy] = useState(false);
@@ -15,7 +15,7 @@ export function DocumentSourceWorkspace({ format = "pdf" }: { format?: "pdf" | "
   const deferredSource = useDeferredValue(source);
   const ready = frameReady && !!source.trim() && source === deferredSource && !busy;
   const isWord = format === "word";
-  const sourceFormat = format === "html-pdf" ? sourceFormats.html : sourceFormats.markdown;
+  const sourceFormat = sourceFormats[format === "html-pdf" ? "html" : format === "txt-pdf" ? "txt" : "markdown"];
   const documentName = filename.replace(/\.[^.]+$/, "").trim() || `Document ${sourceFormat.name}`;
 
   const attachPreview = useCallback((frame: HTMLIFrameElement | null) => {
@@ -28,7 +28,7 @@ export function DocumentSourceWorkspace({ format = "pdf" }: { format?: "pdf" | "
     if (target) {
       target.ownerDocument.title = documentName;
       if (deferredSource.trim()) sourceFormat.render(deferredSource, target);
-      else target.innerHTML = '<p class="empty-preview">Votre document apparaîtra ici.</p>';
+      else target.innerHTML = '<span class="empty-preview">Votre document apparaîtra ici.</span>';
     }
   }, [deferredSource, documentName, frameReady, sourceFormat]);
 
@@ -75,7 +75,7 @@ export function DocumentSourceWorkspace({ format = "pdf" }: { format?: "pdf" | "
         <h2 id="source-workspace-title">Préparez votre document</h2>
         <div className="source-layout">
           <div className="source-editor">
-            <label htmlFor="document-source" className="source-label">{format === "html-pdf" ? "Code HTML" : "Texte Markdown"}</label>
+            <label htmlFor="document-source" className="source-label">{sourceFormat.editorLabel}</label>
             <div className="source-import" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
               event.preventDefault();
               void load(event.dataTransfer.files);
