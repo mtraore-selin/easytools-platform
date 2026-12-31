@@ -7,6 +7,7 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
   "font-src 'self' data:",
   "connect-src 'self'",
   "worker-src 'self' blob:",
@@ -48,6 +49,15 @@ const nextConfig: NextConfig = {
       headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
     }, {
       source: "/heic/convert.worker.js",
+      headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
+    }, {
+      source: "/media/ffmpeg/worker.js",
+      headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
+    }, {
+      source: "/speech/synthesize.worker.js",
+      headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
+    }, {
+      source: "/latex/busytex/busytex_worker.js",
       headers: [{ key: "Content-Security-Policy", value: wasmWorkerContentSecurityPolicy }],
     }, {
       source: "/background-removal/remove.worker.mjs",

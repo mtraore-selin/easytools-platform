@@ -58,10 +58,10 @@ body > main { flex: 1 0 auto; width: 100%; }
   min-height: 66px;
   padding: 0 clamp(1rem, 3vw, 2rem);
 }
-.site-brand { align-items: center; display: flex; flex: 0 0 auto; gap: 1rem; }
+.site-brand { align-items: center; display: flex; flex: 0 1 auto; gap: 1rem; min-width: 0; }
 .home-link { align-items: center; color: var(--ink); display: flex; font-weight: 800; gap: .6rem; justify-content: center; min-height: 44px; min-width: 44px; text-decoration: none; }
 .home-link:hover .brand-wordmark { text-decoration: underline; text-underline-offset: .2em; }
-.module-links { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; display: flex; gap: .15rem; padding: 2px; }
+.module-links { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-wrap: wrap; gap: .15rem; min-width: 0; padding: 2px; }
 .module-links a { align-items: center; border-radius: 7px; color: var(--ink); display: flex; font-size: .9rem; font-weight: 750; min-height: 44px; padding: .35rem .65rem; text-decoration: none; white-space: nowrap; }
 .module-links a:hover { background: var(--white); }
 .module-links a[aria-current] { background: var(--navy); color: var(--white); }
@@ -173,6 +173,9 @@ body > main { flex: 1 0 auto; width: 100%; }
 .module-tint--pdf { --module-tint: #fff3ef; --module-color: #9c2c22; }
 .module-tint--image { --module-tint: #e7f6f1; --module-color: #145e50; }
 .module-tint--convert { --module-tint: #eaf0ff; --module-color: #2b4a81; }
+.module-tint--audio { --module-tint: #f2ecfa; --module-color: #62428a; }
+.module-tint--student { --module-tint: #faf0dc; --module-color: #735320; }
+.module-tint--dev { --module-tint: #e6f4f8; --module-color: #22566b; }
 .module-card-heading { background: var(--module-tint); border-radius: 12px; padding: clamp(1rem, 3vw, 1.3rem); }
 .module-card h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); letter-spacing: -.03em; line-height: 1.2; margin: 0; }
 .module-card-heading p { margin: .4rem 0 0; }
@@ -661,9 +664,15 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 }
 @media (max-width: 450px) {
   .module-links a, .tool-menu-trigger { font-size: .82rem; padding-inline: .38rem; }
+  .site-brand { max-width: 100%; }
   .tool-menu-trigger { gap: .4rem; }
   .reorder-actions { margin-inline-start: 0; }
 }
+.media-preview { display: block; width: 100%; max-height: 28rem; object-fit: contain; margin-top: 1rem; }
+.latex-editor textarea { width: 100%; }
+.latex-log { max-height: 18rem; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
+.data-controls { display: flex; flex-wrap: wrap; gap: .75rem; }
+.csv-workspace .excel-preview-scroll td { white-space: pre-wrap; vertical-align: top; }
 @media (max-width: 540px) {
   .header-inner:has(.tool-nav) { flex-wrap: wrap; gap: .25rem .5rem; padding-block: .3rem; }
   .tool-nav { justify-content: flex-end; width: 100%; }

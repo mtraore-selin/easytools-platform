@@ -138,7 +138,7 @@ function cellText(cell: Element, style: CellStyle | undefined, shared: string[],
   }
 }
 
-function readSheet(xml: Document, name: string, styles: CellStyle[], shared: string[], date1904: boolean, remaining: number) {
+function readSheet(xml: Document, name: string, styles: CellStyle[], shared: string[], date1904: boolean, remaining: number, csv: boolean) {
   const body = child(xml.documentElement, "sheetData");
   const values = new Map<number, PrintableCell>();
   const hiddenRows = new Set<number>();
@@ -165,6 +165,17 @@ function readSheet(xml: Document, name: string, styles: CellStyle[], shared: str
     }
   }
   if (!values.size) return null;
+  if (csv) {
+    const area = lastRow * lastColumn;
+    if (area > remaining) throw new Error("Le classeur dépasse la limite de 100 000 cellules exportables.");
+    return {
+      area, uncached, sheet: {
+        name, widths: [],
+        rows: Array.from({ length: lastRow }, (_, row) =>
+          Array.from({ length: lastColumn }, (_, column) => values.get(key(row + 1, column + 1)) ?? { text: "" })),
+      } satisfies PrintableSheet,
+    };
+  }
   const merged = all(xml, "mergeCell").flatMap((element) => {
     const [start, end] = (element.getAttribute("ref") ?? "").split(":");
     const top = reference(start), bottom = reference(end ?? start);
@@ -217,7 +228,7 @@ function readSheet(xml: Document, name: string, styles: CellStyle[], shared: str
   };
 }
 
-export async function readPrintableExcel(file: File, signal: AbortSignal) {
+export async function readPrintableExcel(file: File, signal: AbortSignal, mode: "print" | "csv" = "print") {
   if (file.size > excelToPdfTool.limits.maxFileBytes) throw new Error("Le classeur dépasse 25 Mo.");
   const entries = await readDocumentZip(new Uint8Array(await file.arrayBuffer()), signal, {
     invalid: invalidExcel, tooLarge: "Le classeur est trop volumineux une fois décompressé.",
@@ -240,7 +251,7 @@ export async function readPrintableExcel(file: File, signal: AbortSignal) {
   const flags = all(workbook, "workbookPr")[0];
   const date1904 = flags?.getAttribute("date1904") === "1" || flags?.getAttribute("date1904") === "true";
   const sheets: PrintableSheet[] = [];
-  let remaining = maxCells;
+  let remaining = mode === "csv" ? 100_000 : maxCells;
   let uncached = false;
   for (const sheet of all(workbook, "sheet")) {
     signal.throwIfAborted();
@@ -248,12 +259,14 @@ export async function readPrintableExcel(file: File, signal: AbortSignal) {
     const id = Array.from(sheet.attributes).find((attribute) => attribute.localName === "id")?.value;
     const relation = relations.get(id ?? "");
     if (!relation?.kind.endsWith("/worksheet")) continue;
-    const result = readSheet(readXml(entries[relation.path]), sheet.getAttribute("name") ?? "Feuille", styles, shared, date1904, remaining);
+    const result = readSheet(readXml(entries[relation.path]), sheet.getAttribute("name") ?? "Feuille", styles, shared, date1904, remaining, mode === "csv");
     if (!result) continue;
     remaining -= result.area;
     uncached ||= result.uncached;
     sheets.push(result.sheet);
   }
-  if (!sheets.length) throw new Error("Le classeur ne contient aucune feuille visible avec des cellules à imprimer.");
+  if (!sheets.length) throw new Error(mode === "csv"
+    ? "Le classeur ne contient aucune donnée dans ses feuilles visibles."
+    : "Le classeur ne contient aucune feuille visible avec des cellules à imprimer.");
   return { sheets, uncached };
 }

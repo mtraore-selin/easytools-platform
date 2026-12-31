@@ -88,6 +88,17 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - HTML en PDF : <http://localhost:3000/fr/outils/html-en-pdf>. Importez un fichier UTF-8 ou collez du HTML. Le rendu local utilise les styles intégrés et les images encodées dans le document. Enregistrez le PDF depuis la fenêtre d’impression.
 - TXT en PDF : <http://localhost:3000/fr/outils/txt-en-pdf>. Importez un fichier texte UTF-8 ou collez du texte brut, vérifiez l’aperçu et enregistrez un PDF A4 au texte sélectionnable depuis la fenêtre d’impression.
 
+### Conversions supplémentaires
+
+- [EasyAudio](http://localhost:3000/fr/audio) propose MP4 → MP3, MOV/AVI/WebM → MP4, WAV → MP3, l’extraction audio en MP3 et vidéo → GIF. Les fichiers d’entrée sont limités à 50 Mo. Les GIF utilisent les 15 premières secondes.
+- [Texte en audio](http://localhost:3000/fr/outils/texte-en-audio) génère un WAV en français ou en anglais, jusqu’à 5 000 caractères.
+- [LaTeX en PDF](http://localhost:3000/fr/outils/latex-en-pdf) compile un fichier .tex autonome avec PDFLaTeX et les paquets de TeX Live Basic.
+- [Excel en CSV](http://localhost:3000/fr/outils/excel-en-csv) exporte une feuille visible par fichier, avec un séparateur virgule ou point-virgule et les valeurs enregistrées des formules.
+- [Word en Markdown](http://localhost:3000/fr/outils/word-en-markdown) exporte le texte et la structure d’un DOCX. Le résultat peut être retouché avant le téléchargement.
+- [EasyDev](http://localhost:3000/fr/developpeurs) propose XML ↔ JSON, YAML ↔ JSON et le codage/décodage Base64 du texte UTF-8.
+
+Les fichiers et le texte sont traités dans le navigateur. Au premier lancement de `dev` ou `build`, les fichiers épinglés de TeX Live Basic sont téléchargés et vérifiés. Les moteurs sont servis par l’application et chargés à la demande. [Sources FFmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm), [sources TeXlyre BusyTeX](https://github.com/TeXlyre/texlyre-busytex-build) et [sources eSpeak NG pour le navigateur](https://github.com/ianmarmour/espeak-ng.js).
+
 ## Vérification
 
 ```bash
