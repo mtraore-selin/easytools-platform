@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MarkdownWorkspace } from "../../../../features/markdown-shared/MarkdownWorkspace";
+import { DocumentSourceWorkspace } from "../../../../features/document-source/DocumentSourceWorkspace";
 
 export const metadata: Metadata = {
   title: { absolute: "Convertir un Markdown en Word · EasyConvert" },
@@ -13,7 +13,7 @@ export default function MarkdownToWordPage() {
         <h1 id="page-title">Convertir un Markdown en Word</h1>
         <p className="hero-copy">Importez un fichier ou collez votre Markdown. Vérifiez le contenu dans l’aperçu puis téléchargez un document Word modifiable.</p>
       </section>
-      <MarkdownWorkspace format="word" />
+      <DocumentSourceWorkspace format="word" />
     </main>
   );
 }

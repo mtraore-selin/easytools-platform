@@ -1,5 +1,4 @@
 import MarkdownIt from "markdown-it";
-import { markdownToPdfTool } from "@easytools/tool-manifest";
 
 const markdown = new MarkdownIt({ html: false });
 
@@ -39,24 +38,6 @@ export const markdownFrameHtml = `<!doctype html>
   }
 </style></head>
 <body><main id="markdown-document"></main></body></html>`;
-
-const encoder = new TextEncoder();
-const maxBytes = markdownToPdfTool.limits.maxFileBytes;
-export const markdownSizeError = "Le document dépasse 512 Ko.";
-
-export function markdownFits(source: string) {
-  return source.length <= maxBytes && encoder.encode(source).length <= maxBytes;
-}
-
-export async function readMarkdown(file: File) {
-  if (!/\.(?:md|markdown|txt)$/i.test(file.name)) throw new Error("Choisissez un fichier .md, .markdown ou .txt.");
-  if (file.size > maxBytes) throw new Error(markdownSizeError);
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
-  } catch {
-    throw new Error("Impossible de lire ce fichier. Choisissez un document Markdown enregistré en UTF-8.");
-  }
-}
 
 export function renderMarkdown(source: string) {
   return markdown.render(source);

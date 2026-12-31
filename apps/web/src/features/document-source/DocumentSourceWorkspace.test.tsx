@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { MarkdownWorkspace } from "./MarkdownWorkspace";
+import { DocumentSourceWorkspace } from "./DocumentSourceWorkspace";
 
 it("met à jour l’aperçu et conserve le document si un import échoue", async () => {
-  render(<MarkdownWorkspace />);
+  render(<DocumentSourceWorkspace />);
   const preview = screen.getByTitle<HTMLIFrameElement>("Aperçu du Markdown");
   const document = preview.contentDocument!;
   const target = document.createElement("main");
