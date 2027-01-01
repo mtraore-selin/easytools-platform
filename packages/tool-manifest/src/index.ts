@@ -727,6 +727,15 @@ export const yamlJsonTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.yamlJson.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const jsonFormatTool = {
+  ...xmlJsonTool,
+  id: "json-format",
+  path: "/fr/outils/formater-json",
+  acceptedMimeTypes: ["application/json"],
+  limits: { maxFiles: 1, maxFileBytes: 512 * 1024, maxTotalBytes: 512 * 1024 },
+  privacy: { uploadsFiles: false, messageKey: "tools.jsonFormat.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const textToAudioTool = {
   id: "text-to-audio",
   category: "audio",
@@ -785,7 +794,7 @@ export const tools = [
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
   csvToExcelTool, htmlToPdfTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
-  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool, ...mediaTools,
+  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, jsonFormatTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool, ...mediaTools,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
