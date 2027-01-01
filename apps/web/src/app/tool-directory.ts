@@ -4,7 +4,7 @@ import {
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, htmlToPdfTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, mediaTools, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
   jsonFormatTool, jwtDecoderTool, localEncryptionTool, orientImageTool, pdfToEpubTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
-  pngToJpgTool, powerpointToPdfTool, protectPdfTool, qrCodeTool,
+  pngToJpgTool, powerpointToPdfTool, protectPdfTool, qrCodeTool, qrReaderTool,
   redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
   resizeImageTool, rotatePdfTool, signPdfTool,
   splitPdfTool, svgToPngTool, textToAudioTool, tools, txtToPdfTool,
@@ -169,9 +169,12 @@ export const toolModules: Record<Category, ToolModule> = {
     name: "EasyBusiness",
     path: "/fr/entreprises",
     title: "Outils professionnels",
-    description: "Créez un QR code pour partager un lien ou un texte.",
-    home: { description: "Partagez un lien ou un texte avec un QR code.", cta: "Voir les outils professionnels", featured: ["qr-code"] },
-    groups: [{ title: "QR codes", items: [{ tool: qrCodeTool, label: "Créer un QR code" }] }],
+    description: "Créez un QR code ou lisez celui d’une image.",
+    home: { description: "Créez et lisez des QR codes.", cta: "Voir les outils professionnels", featured: ["qr-code", "qr-reader"] },
+    groups: [{ title: "QR codes", items: [
+      { tool: qrCodeTool, label: "Créer un QR code" },
+      { tool: qrReaderTool, label: "Lire un QR code" },
+    ] }],
   },
 };
 

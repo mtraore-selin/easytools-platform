@@ -9,6 +9,7 @@ const icons: Record<string, string> = {
   "catalog-dev": "M8 6l-6 6 6 6m8-12 6 6-6 6m-2-15-4 18",
   "catalog-business": "M3 8h18v12H3zm5 0V4h8v4M3 13h18m-11 0v2h4v-2",
   "qr-code": "M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4v4h-3m-4-1v1m7-7v.01",
+  "qr-reader": "M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M3 12h18",
   "epub-to-pdf": "M3 5h4a5 5 0 0 1 5 5v10a5 5 0 0 0-5-4H3zm9 5a5 5 0 0 1 5-5h4v11h-4a5 5 0 0 0-5 4",
   "pdf-to-word": "M6 3h7l5 5v13H6zM13 3v5h5m-9 4 1 5 2-3 2 3 1-5",
   "compress-image": "M4 4l5 5m0-4v4H5m15 11-5-5m0 4v-4h4M15 5v4h4M9 19v-4H5",

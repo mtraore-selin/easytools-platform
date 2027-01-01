@@ -24,6 +24,7 @@
     "@tesseract.js-data/fra": "1.0.0",
     "docx-preview": "0.4.1",
     "fflate": "0.8.4",
+    "jsqr": "1.4.0",
     "libheif-js": "1.23.7",
     "mammoth": "1.13.1",
     "markdown-it": "15.2.2",
