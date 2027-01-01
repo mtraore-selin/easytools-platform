@@ -25,7 +25,12 @@ it("génère un aperçu personnalisé et exporte un PDF à la taille de la carte
   expect(fillText).toHaveBeenCalledWith("Camille Laurent", 65, 189);
   fireEvent.change(screen.getByLabelText("Nom complet"), { target: { value: "Zoé Évrard" } });
   fireEvent.change(screen.getByLabelText("Adresse e-mail"), { target: { value: "zoe@example.com" } });
-  fireEvent.change(screen.getByRole("combobox", { name: "Couleurs" }), { target: { value: "ivory" } });
+  const navy = screen.getByRole("radio", { name: "Bleu nuit" });
+  const ivory = screen.getByRole("radio", { name: "Ivoire" });
+  expect(navy).toBeChecked();
+  fireEvent.click(ivory);
+  expect(ivory).toBeChecked();
+  expect(navy).not.toBeChecked();
   expect(fillText).toHaveBeenCalledWith("Zoé Évrard", 65, 189);
   expect(fillText).toHaveBeenCalledWith("zoe@example.com", 65, 357);
   fireEvent.click(download);
