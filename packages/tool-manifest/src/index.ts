@@ -27,6 +27,7 @@ export type ToolManifestEntry = ToolManifestBase & (
   | { readonly category: "audio" }
   | { readonly category: "student" }
   | { readonly category: "dev" }
+  | { readonly category: "business" }
 );
 
 export const mergePdfTool = {
@@ -785,6 +786,16 @@ export const csvToExcelTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.csvToExcel.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const qrCodeTool = {
+  id: "qr-code",
+  category: "business",
+  path: "/fr/outils/creer-qr-code",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 0, maxFileBytes: 0, maxTotalBytes: 0 },
+  privacy: { uploadsFiles: false, messageKey: "tools.qrCode.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -794,7 +805,7 @@ export const tools = [
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
   csvToExcelTool, htmlToPdfTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
-  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, jsonFormatTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool, ...mediaTools,
+  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, jsonFormatTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool, qrCodeTool, ...mediaTools,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

@@ -4,7 +4,7 @@ import {
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, htmlToPdfTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, mediaTools, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
   jsonFormatTool, jwtDecoderTool, localEncryptionTool, orientImageTool, pdfToEpubTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
-  pngToJpgTool, powerpointToPdfTool, protectPdfTool,
+  pngToJpgTool, powerpointToPdfTool, protectPdfTool, qrCodeTool,
   redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
   resizeImageTool, rotatePdfTool, signPdfTool,
   splitPdfTool, svgToPngTool, textToAudioTool, tools, txtToPdfTool,
@@ -164,6 +164,14 @@ export const toolModules: Record<Category, ToolModule> = {
     ] }, { title: "Protection des données", items: [
       { tool: localEncryptionTool, label: "Chiffrer et déchiffrer des données" },
     ] }],
+  },
+  business: {
+    name: "EasyBusiness",
+    path: "/fr/entreprises",
+    title: "Outils professionnels",
+    description: "Créez un QR code pour partager un lien ou un texte.",
+    home: { description: "Partagez un lien ou un texte avec un QR code.", cta: "Voir les outils professionnels", featured: ["qr-code"] },
+    groups: [{ title: "QR codes", items: [{ tool: qrCodeTool, label: "Créer un QR code" }] }],
   },
 };
 
