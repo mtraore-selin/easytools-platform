@@ -54,21 +54,34 @@ export function BusinessCardWorkspace() {
                   }} />
               </label>
             ))}
-            <label className="sign-page">Couleurs
-              <select value={theme} disabled={busy} onChange={(event) => {
-                setTheme(event.target.value as CardTheme);
-                setStatus("");
-                setError("");
-              }}>
-                {Object.entries(cardThemes).map(([id, value]) => <option value={id} key={id}>{value.label}</option>)}
-              </select>
-            </label>
           </div>
           <div className="business-card-preview">
             <h3>{example ? "Exemple de carte" : "Aperçu de la carte"}</h3>
             <canvas ref={canvas} width={cardWidthPx} height={cardHeightPx} role="img"
               aria-label={example ? "Exemple de carte de visite" : "Aperçu de votre carte de visite"} />
             <p className="muted">85 × 55 mm · Recto</p>
+            <fieldset className="business-card-themes" disabled={busy}>
+              <legend>Couleurs</legend>
+              <div>
+                {Object.entries(cardThemes).map(([id, { label, paper, ink, accent, muted }]) => (
+                  <label key={id}>
+                    <input type="radio" name="card-theme" value={id} checked={theme === id}
+                      onChange={() => {
+                        setTheme(id as CardTheme);
+                        setStatus("");
+                        setError("");
+                      }} />
+                    <svg aria-hidden="true" viewBox="0 0 85 55">
+                      <rect width="85" height="55" fill={paper} />
+                      <path d="M0 0h3v55H0zM9 8h21v3H9zM9 29h11v1H9z" fill={accent} />
+                      <path d="M9 15h49v5H9z" fill={ink} />
+                      <path d="M9 23h29M9 36h36M9 41h24M9 46h32" stroke={muted} strokeWidth="2" />
+                    </svg>
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
         </div>
         {error && <p className="error-panel" role="alert">{error}</p>}
