@@ -7,6 +7,9 @@ test-results/
 apps/web/public/ocr/
 apps/web/public/heic/libheif/
 apps/web/public/background-removal/runtime/
+apps/web/public/media/ffmpeg/
+apps/web/public/speech/runtime/
+apps/web/public/latex/busytex/
 .DS_Store
 *.log
 *.tsbuildinfo

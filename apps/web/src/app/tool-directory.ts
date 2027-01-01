@@ -1,14 +1,14 @@
 import {
-  adjustImageColorsTool, assembleImagesTool, borderImageTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
-  compressPdfTool, cropImageTool, csvToExcelTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool,
+  adjustImageColorsTool, assembleImagesTool, base64Tool, borderImageTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
+  compressPdfTool, cropImageTool, csvToExcelTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToCsvTool, excelToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
-  grayscaleImageTool, heicToJpgTool, htmlToPdfTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, markdownToPdfTool, markdownToWordTool, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
-  orientImageTool, pdfToEpubTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
+  grayscaleImageTool, heicToJpgTool, htmlToPdfTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, mediaTools, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
+  jwtDecoderTool, localEncryptionTool, orientImageTool, pdfToEpubTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
   pngToJpgTool, powerpointToPdfTool, protectPdfTool,
   redactPdfTool, removeImageBackgroundTool, removeImageMetadataTool, removePdfTool, reorderPdfTool, resizeImageBatchTool,
   resizeImageTool, rotatePdfTool, signPdfTool,
-  splitPdfTool, svgToPngTool, tools, txtToPdfTool,
-  watermarkImageTool, watermarkPdfTool, webpToPngTool, wordToPdfTool, type ToolManifestEntry,
+  splitPdfTool, svgToPngTool, textToAudioTool, tools, txtToPdfTool,
+  watermarkImageTool, watermarkPdfTool, webpToPngTool, wordToMarkdownTool, wordToPdfTool, xmlJsonTool, yamlJsonTool, type ToolManifestEntry,
 } from "@easytools/tool-manifest";
 
 type Category = ToolManifestEntry["category"];
@@ -124,8 +124,45 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: htmlToPdfTool, label: "Convertir un HTML en PDF" },
         { tool: txtToPdfTool, label: "Convertir un TXT en PDF" },
         { tool: csvToExcelTool, label: "Convertir un CSV en Excel" },
+        { tool: excelToCsvTool, label: "Convertir un Excel en CSV" },
+        { tool: wordToMarkdownTool, label: "Convertir un Word en Markdown" },
       ] },
     ],
+  },
+  audio: {
+    name: "EasyAudio",
+    path: "/fr/audio",
+    title: "Audio et vidéo",
+    description: "Convertissez vos fichiers audio et vidéo directement dans votre navigateur.",
+    home: { description: "Changez de format ou récupérez la piste audio.", cta: "Voir les outils audio et vidéo", featured: ["mp4-en-mp3", "mov-en-mp4", "video-en-gif"] },
+    groups: [
+      { title: "Convertir en MP3", items: mediaTools.filter(({ output }) => output === "mp3").map((tool) => ({ tool, label: tool.label })) },
+      { title: "Convertir une vidéo", items: mediaTools.filter(({ output }) => output !== "mp3").map((tool) => ({ tool, label: tool.label })) },
+      { title: "Synthèse vocale", items: [{ tool: textToAudioTool, label: "Convertir du texte en audio" }] },
+    ],
+  },
+  student: {
+    name: "EasyStudent",
+    path: "/fr/etudes",
+    title: "Outils pour les études",
+    description: "Préparez vos documents de cours et de révision.",
+    home: { description: "Compilez vos documents LaTeX directement dans le navigateur.", cta: "Voir les outils pour les études", featured: ["latex-to-pdf"] },
+    groups: [{ title: "Documents de cours", items: [{ tool: latexToPdfTool, label: "Convertir un LaTeX en PDF" }] }],
+  },
+  dev: {
+    name: "EasyDev",
+    path: "/fr/developpeurs",
+    title: "Outils pour développeurs",
+    description: "Convertissez vos données structurées directement dans votre navigateur.",
+    home: { description: "Convertissez vos données, inspectez vos JWT et chiffrez vos fichiers.", cta: "Voir les outils développeurs", featured: ["xml-json", "jwt-decoder", "local-encryption"] },
+    groups: [{ title: "Formats de données", items: [
+      { tool: xmlJsonTool, label: "Convertir XML ↔ JSON" },
+      { tool: yamlJsonTool, label: "Convertir YAML ↔ JSON" },
+      { tool: base64Tool, label: "Encoder ou décoder du Base64" },
+      { tool: jwtDecoderTool, label: "Décoder un jeton JWT" },
+    ] }, { title: "Protection des données", items: [
+      { tool: localEncryptionTool, label: "Chiffrer et déchiffrer des données" },
+    ] }],
   },
 };
 

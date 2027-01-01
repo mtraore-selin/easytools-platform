@@ -1,3 +1,7 @@
+import { mediaTools } from "./media-tools";
+
+export { mediaTools, type MediaTool } from "./media-tools";
+
 export type ToolExecutionMode = "local" | "server" | "hybrid";
 
 interface ToolManifestBase {
@@ -20,6 +24,9 @@ export type ToolManifestEntry = ToolManifestBase & (
   | { readonly category: "pdf"; readonly limits: ToolManifestBase["limits"] & { readonly maxPages: number } }
   | { readonly category: "image"; readonly limits: ToolManifestBase["limits"] & { readonly maxPixels: number } }
   | { readonly category: "convert"; readonly limits: ToolManifestBase["limits"] & { readonly maxPages?: number } }
+  | { readonly category: "audio" }
+  | { readonly category: "student" }
+  | { readonly category: "dev" }
 );
 
 export const mergePdfTool = {
@@ -678,6 +685,86 @@ export const txtToPdfTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.txtToPdf.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const latexToPdfTool = {
+  id: "latex-to-pdf",
+  category: "student",
+  path: "/fr/outils/latex-en-pdf",
+  executionMode: "local",
+  acceptedMimeTypes: ["text/x-tex", "application/x-tex", "text/plain"],
+  limits: markdownToPdfTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.latexToPdf.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const excelToCsvTool = {
+  ...excelToPdfTool,
+  id: "excel-to-csv",
+  path: "/fr/outils/excel-en-csv",
+  privacy: { uploadsFiles: false, messageKey: "tools.excelToCsv.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const wordToMarkdownTool = {
+  ...wordToPdfTool,
+  id: "word-to-markdown",
+  path: "/fr/outils/word-en-markdown",
+  privacy: { uploadsFiles: false, messageKey: "tools.wordToMarkdown.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const xmlJsonTool = {
+  id: "xml-json",
+  category: "dev",
+  path: "/fr/outils/xml-json",
+  executionMode: "local",
+  acceptedMimeTypes: ["application/xml", "application/json"],
+  limits: markdownToPdfTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.xmlJson.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const yamlJsonTool = {
+  ...xmlJsonTool,
+  id: "yaml-json",
+  path: "/fr/outils/yaml-json",
+  acceptedMimeTypes: ["application/yaml", "application/json"],
+  privacy: { uploadsFiles: false, messageKey: "tools.yamlJson.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const textToAudioTool = {
+  id: "text-to-audio",
+  category: "audio",
+  path: "/fr/outils/texte-en-audio",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 0, maxFileBytes: 0, maxTotalBytes: 0 },
+  privacy: { uploadsFiles: false, messageKey: "tools.textToAudio.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const base64Tool = {
+  ...xmlJsonTool,
+  id: "base64",
+  path: "/fr/outils/base64",
+  acceptedMimeTypes: ["text/plain"],
+  privacy: { uploadsFiles: false, messageKey: "tools.base64.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const jwtDecoderTool = {
+  id: "jwt-decoder",
+  category: "dev",
+  path: "/fr/outils/decoder-jwt",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 0, maxFileBytes: 0, maxTotalBytes: 0 },
+  privacy: { uploadsFiles: false, messageKey: "tools.jwtDecoder.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const localEncryptionTool = {
+  id: "local-encryption",
+  category: "dev",
+  path: "/fr/outils/chiffrer-donnees",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 1, maxFileBytes: 10 * 1024 * 1024, maxTotalBytes: 10 * 1024 * 1024 },
+  privacy: { uploadsFiles: false, messageKey: "tools.localEncryption.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 const maxCsvBytes = 2 * 1024 * 1024;
 export const csvToExcelTool = {
   id: "csv-to-excel",
@@ -697,7 +784,8 @@ export const tools = [
   enhanceImageTool, grayscaleImageTool, cropImageTool, orientImageTool, imageToWebpTool, watermarkImageTool, compareImagesTool,
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
-  csvToExcelTool, htmlToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
+  csvToExcelTool, htmlToPdfTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
+  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool, ...mediaTools,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

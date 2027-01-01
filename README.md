@@ -89,6 +89,21 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - TXT en PDF : <http://localhost:3000/fr/outils/txt-en-pdf>. Importez un fichier texte UTF-8 ou collez du texte brut, vérifiez l’aperçu et enregistrez un PDF A4 au texte sélectionnable depuis la fenêtre d’impression.
 - CSV en Excel : <http://localhost:3000/fr/outils/csv-en-excel>. Vérifiez le séparateur et l’aperçu des colonnes, puis téléchargez un classeur XLSX. Le parseur local [Papa Parse](apps/web/public/licenses/papaparse-5.7.2.txt) prend en charge les cellules entre guillemets, y compris les retours à la ligne.
 
+### Conversions supplémentaires
+
+- [EasyAudio](http://localhost:3000/fr/audio) propose MP4 → MP3, MOV/AVI/WebM → MP4, WAV → MP3, l’extraction audio en MP3 et vidéo → GIF. Les fichiers d’entrée sont limités à 50 Mo. Les GIF utilisent les 15 premières secondes.
+- [Texte en audio](http://localhost:3000/fr/outils/texte-en-audio) génère un WAV en français ou en anglais, jusqu’à 5 000 caractères.
+- [LaTeX en PDF](http://localhost:3000/fr/outils/latex-en-pdf) compile un fichier .tex autonome avec PDFLaTeX et les paquets de TeX Live Basic.
+- [Excel en CSV](http://localhost:3000/fr/outils/excel-en-csv) exporte une feuille visible par fichier, avec un séparateur virgule ou point-virgule et les valeurs enregistrées des formules.
+- [Word en Markdown](http://localhost:3000/fr/outils/word-en-markdown) exporte le texte et la structure d’un DOCX. Le résultat peut être retouché avant le téléchargement.
+- [EasyDev](http://localhost:3000/fr/developpeurs) propose XML ↔ JSON, YAML ↔ JSON, Base64, l’inspection de JWT et le chiffrement local de texte ou de fichiers jusqu’à 10 Mo.
+
+Le format binaire `.easycrypt` commence par `ETC1` (AES‑256‑GCM, version 1), un octet de mode (0 pour une phrase UTF‑8 avec PBKDF2‑HMAC‑SHA‑256 à 600 000 itérations, 1 pour une clé de 32 octets), 16 octets de sel puis 12 octets d’IV. Cet en-tête est authentifié comme données associées. Il précède le contenu chiffré et son tag de 16 octets. Le contenu avant chiffrement commence par la longueur du nom de fichier sur deux octets en ordre réseau (zéro pour du texte), le nom UTF‑8, puis les données. Le secret reste en mémoire pendant l’utilisation de l’outil et doit être conservé séparément du fichier.
+
+Les fichiers et le texte sont traités dans le navigateur. Au premier lancement de `dev` ou `build`, les fichiers épinglés de TeX Live Basic et les modèles vocaux Piper sont téléchargés et vérifiés. Les moteurs sont servis par l’application et chargés à la demande. [Sources FFmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) · [Sources TeXlyre BusyTeX](https://github.com/TeXlyre/texlyre-busytex-build)
+
+La synthèse vocale utilise Piper avec ONNX Runtime. Le navigateur charge uniquement le modèle de la langue choisie (environ 63 Mo), ainsi que le phonémiseur. [Phonémiseur Piper WASM et sources de compilation](https://github.com/diffusionstudio/piper-wasm) · [Voix française SIWIS](https://huggingface.co/rhasspy/piper-voices/blob/8d2c956a41f53fda9e69322732b123196795ab29/fr/fr_FR/siwis/medium/MODEL_CARD) · [Voix anglaise LJSpeech](https://huggingface.co/rhasspy/piper-voices/blob/8d2c956a41f53fda9e69322732b123196795ab29/en/en_US/ljspeech/medium/MODEL_CARD) · [Licence eSpeak NG](apps/web/public/licenses/espeak-ng-1.0.2.txt)
+
 ## Vérification
 
 ```bash

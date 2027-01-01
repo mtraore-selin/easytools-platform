@@ -7,7 +7,7 @@ import { toolModules } from "./tool-directory";
 export default function HomePage() {
   return (
     <main id="contenu" className="directory-page tool-catalog tools-home">
-      <DirectoryHeading title="Que voulez-vous faire ?" description="Travaillez sur vos PDF, vos images et vos documents directement dans votre navigateur." />
+      <DirectoryHeading title="Que voulez-vous faire ?" description="Travaillez sur vos documents, images, fichiers audio et vidéos directement dans votre navigateur." />
       <ToolDiscovery>
         <div className="module-grid">
           {(Object.keys(toolModules) as (keyof typeof toolModules)[]).map((id) => {
