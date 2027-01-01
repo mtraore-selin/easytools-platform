@@ -675,6 +675,15 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .latex-log { max-height: 18rem; white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; }
 .data-controls { display: flex; flex-wrap: wrap; gap: .75rem; }
 .qr-preview { display: block; width: min(100%, 18rem); height: auto; margin: 1rem auto 0; border: 1px solid var(--line); border-radius: 12px; }
+.business-card-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem; align-items: start; }
+.business-card-fields { display: grid; gap: .75rem; }
+.business-card-preview { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 1rem; }
+.business-card-preview h3 { margin: 0 0 .75rem; }
+.business-card-preview canvas { display: block; width: 100%; height: auto; }
+.business-card-preview p { margin: .65rem 0 0; }
+@media (max-width: 700px) {
+  .business-card-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
 .csv-workspace .excel-preview-scroll td { white-space: pre-wrap; vertical-align: top; }
 @media (max-width: 540px) {
   .header-inner:has(.tool-nav) { flex-wrap: wrap; gap: .25rem .5rem; padding-block: .3rem; }

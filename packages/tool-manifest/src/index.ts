@@ -806,6 +806,16 @@ export const qrReaderTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.qrReader.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const businessCardTool = {
+  id: "business-card",
+  category: "business",
+  path: "/fr/outils/creer-carte-visite",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 0, maxFileBytes: 0, maxTotalBytes: 0 },
+  privacy: { uploadsFiles: false, messageKey: "tools.businessCard.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -816,7 +826,7 @@ export const tools = [
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
   csvToExcelTool, htmlToPdfTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
   excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, jsonFormatTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool,
-  qrCodeTool, qrReaderTool, ...mediaTools,
+  qrCodeTool, qrReaderTool, businessCardTool, ...mediaTools,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
