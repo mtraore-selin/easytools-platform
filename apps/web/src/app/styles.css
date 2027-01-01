@@ -521,6 +521,7 @@ body:has(.module-links a[href="/fr/images"][aria-current="true"]) :is(.drop-zone
 .excel-preview-scroll tr:last-child td { border-block-end: 0; }
 .excel-preview-scroll tr > :last-child { border-inline-end: 0; }
 .excel-preview > .muted { font-size: .88rem; }
+.csv-workspace .excel-preview-scroll td { white-space: pre-wrap; vertical-align: top; }
 .excel-print-sheets { max-height: 16rem; overflow: auto; }
 .excel-print-sheets label span { min-width: 0; overflow-wrap: anywhere; }
 .pdf-epub-result { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }

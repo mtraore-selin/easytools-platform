@@ -1,6 +1,6 @@
 import {
   adjustImageColorsTool, assembleImagesTool, base64Tool, borderImageTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
-  compressPdfTool, cropImageTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToCsvTool, excelToPdfTool,
+  compressPdfTool, cropImageTool, csvToExcelTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToCsvTool, excelToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, htmlToPdfTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, mediaTools, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
   jwtDecoderTool, localEncryptionTool, orientImageTool, pdfToEpubTool, pdfToExcelTool, pdfToImagesTool, pdfToPowerPointTool, pdfToWordTool,
@@ -123,6 +123,7 @@ export const toolModules: Record<Category, ToolModule> = {
         { tool: markdownToWordTool, label: "Convertir un Markdown en Word" },
         { tool: htmlToPdfTool, label: "Convertir un HTML en PDF" },
         { tool: txtToPdfTool, label: "Convertir un TXT en PDF" },
+        { tool: csvToExcelTool, label: "Convertir un CSV en Excel" },
         { tool: excelToCsvTool, label: "Convertir un Excel en CSV" },
         { tool: wordToMarkdownTool, label: "Convertir un Word en Markdown" },
       ] },

@@ -1,6 +1,6 @@
 import { strFromU8, unzipSync } from "fflate";
 import { expect, it } from "vitest";
-import { createExcelWorkbook, excelColumn } from "./excel-workbook";
+import { createExcelWorkbook, excelColumn } from "../excel-shared/excel-workbook";
 
 it("conserve les codes et les expressions comme texte, et exporte les montants calculables", async () => {
   const values = ["00127", "1\u202f234,50", "−3.25", "=2+2", "1,234", "0,125", "1234567890123456", "<Échap> & _x0041_"];

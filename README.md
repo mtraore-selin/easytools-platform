@@ -87,6 +87,7 @@ Le détourage utilise le [modèle U²-NetP distribué par rembg](https://github.
 - Markdown en Word : <http://localhost:3000/fr/outils/markdown-en-word>. Importez ou collez du Markdown, vérifiez l’aperçu et téléchargez un DOCX dont le texte et les tableaux sont modifiables. Les images référencées sont remplacées par leur texte alternatif.
 - HTML en PDF : <http://localhost:3000/fr/outils/html-en-pdf>. Importez un fichier UTF-8 ou collez du HTML. Le rendu local utilise les styles intégrés et les images encodées dans le document. Enregistrez le PDF depuis la fenêtre d’impression.
 - TXT en PDF : <http://localhost:3000/fr/outils/txt-en-pdf>. Importez un fichier texte UTF-8 ou collez du texte brut, vérifiez l’aperçu et enregistrez un PDF A4 au texte sélectionnable depuis la fenêtre d’impression.
+- CSV en Excel : <http://localhost:3000/fr/outils/csv-en-excel>. Vérifiez le séparateur et l’aperçu des colonnes, puis téléchargez un classeur XLSX. Le parseur local [Papa Parse](apps/web/public/licenses/papaparse-5.7.2.txt) prend en charge les cellules entre guillemets, y compris les retours à la ligne.
 
 ### Conversions supplémentaires
 
