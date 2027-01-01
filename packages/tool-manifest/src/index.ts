@@ -796,6 +796,16 @@ export const qrCodeTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.qrCode.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const qrReaderTool = {
+  id: "qr-reader",
+  category: "business",
+  path: "/fr/outils/lire-qr-code",
+  executionMode: "local",
+  acceptedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
+  limits: jpgToPngTool.limits,
+  privacy: { uploadsFiles: false, messageKey: "tools.qrReader.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -805,7 +815,8 @@ export const tools = [
   adjustImageColorsTool, assembleImagesTool, borderImageTool, compressImageBatchTool, resizeImageBatchTool, removeImageMetadataTool, ocrImageTool,
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
   csvToExcelTool, htmlToPdfTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
-  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, jsonFormatTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool, qrCodeTool, ...mediaTools,
+  excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, jsonFormatTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool,
+  qrCodeTool, qrReaderTool, ...mediaTools,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {
