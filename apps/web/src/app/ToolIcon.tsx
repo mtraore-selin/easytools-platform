@@ -10,6 +10,7 @@ const icons: Record<string, string> = {
   "catalog-business": "M3 8h18v12H3zm5 0V4h8v4M3 13h18m-11 0v2h4v-2",
   "qr-code": "M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4v4h-3m-4-1v1m7-7v.01",
   "qr-reader": "M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M3 12h18",
+  "currency-converter": "M3 7h18l-4-4M21 17H3l4 4",
   "contract": "M5 3h14v18H5zM8 7h8M8 11h6M8 17l3-3v3l3-2 2 2",
   "business-card": "M3 5h18v14H3zm5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-2 4c0-3 4-3 4 0m3-6h5m-5 4h5",
   "epub-to-pdf": "M3 5h4a5 5 0 0 1 5 5v10a5 5 0 0 0-5-4H3zm9 5a5 5 0 0 1 5-5h4v11h-4a5 5 0 0 0-5 4",
