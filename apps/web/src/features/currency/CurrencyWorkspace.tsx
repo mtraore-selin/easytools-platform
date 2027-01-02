@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { parseAmount, type Rates } from "./rates";
-import styles from "./currency.module.css";
+import styles from "../converter-shared/converter.module.css";
 
 const names = new Intl.DisplayNames("fr", { type: "currency" });
 const precision = new Intl.NumberFormat("fr-FR", { maximumSignificantDigits: 7 });

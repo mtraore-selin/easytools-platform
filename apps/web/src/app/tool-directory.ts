@@ -1,5 +1,5 @@
 import {
-  adjustImageColorsTool, assembleImagesTool, base64Tool, borderImageTool, businessCardTool, contractTool, currencyTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
+  adjustImageColorsTool, assembleImagesTool, base64Tool, borderImageTool, businessCardTool, contractTool, currencyTool, unitTool, calculatorTool, vatTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
   compressPdfTool, cropImageTool, csvToExcelTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToCsvTool, excelToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, htmlToPdfTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, mediaTools, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
@@ -145,9 +145,13 @@ export const toolModules: Record<Category, ToolModule> = {
     name: "EasyStudent",
     path: "/fr/etudes",
     title: "Outils pour les études",
-    description: "Préparez vos documents de cours et de révision.",
-    home: { description: "Compilez vos documents LaTeX directement dans le navigateur.", cta: "Voir les outils pour les études", featured: ["latex-to-pdf"] },
-    groups: [{ title: "Documents de cours", items: [{ tool: latexToPdfTool, label: "Convertir un LaTeX en PDF" }] }],
+    description: "Effectuez des calculs scientifiques, convertissez des unités et préparez vos documents de cours.",
+    home: { description: "Calculez, convertissez des unités et compilez vos documents LaTeX.", cta: "Voir les outils pour les études", featured: ["latex-to-pdf", "unit-converter", "scientific-calculator"] },
+    groups: [{ title: "Calculs et mesures", items: [
+      { tool: calculatorTool, label: "Calculatrice scientifique" },
+      { tool: unitTool, label: "Convertir des unités" },
+    ] },
+    { title: "Documents de cours", items: [{ tool: latexToPdfTool, label: "Convertir un LaTeX en PDF" }] }],
   },
   dev: {
     name: "EasyDev",
@@ -169,14 +173,17 @@ export const toolModules: Record<Category, ToolModule> = {
     name: "EasyBusiness",
     path: "/fr/entreprises",
     title: "Outils professionnels",
-    description: "Convertissez des devises, créez vos QR codes, vos cartes de visite et vos contrats.",
+    description: "Calculez la TVA, convertissez des devises et créez vos QR codes, vos cartes de visite et vos contrats.",
     home: { description: "Convertissez des devises et préparez vos contrats, cartes de visite et QR codes.", cta: "Voir les outils professionnels", featured: ["qr-code", "business-card", "contract"] },
     groups: [{ title: "QR codes", items: [
       { tool: qrCodeTool, label: "Créer un QR code" },
       { tool: qrReaderTool, label: "Lire un QR code" },
     ] }, { title: "Cartes de visite", items: [{ tool: businessCardTool, label: "Créer une carte de visite" }] },
     { title: "Contrats", items: [{ tool: contractTool, label: "Générer un contrat" }] },
-    { title: "Devises", items: [{ tool: currencyTool, label: "Convertir des devises" }] }],
+    { title: "Calculs", items: [
+      { tool: currencyTool, label: "Convertir des devises" },
+      { tool: vatTool, label: "Calculer la TVA" },
+    ] }],
   },
 };
 
