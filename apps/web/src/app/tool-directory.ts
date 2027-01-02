@@ -1,5 +1,5 @@
 import {
-  adjustImageColorsTool, assembleImagesTool, base64Tool, borderImageTool, businessCardTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
+  adjustImageColorsTool, assembleImagesTool, base64Tool, borderImageTool, businessCardTool, contractTool, compareImagesTool, comparePdfTool, compressImageBatchTool, compressImageTool,
   compressPdfTool, cropImageTool, csvToExcelTool, enhanceImageTool, epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToCsvTool, excelToPdfTool,
   extractPdfImagesTool, extractPdfTextTool, extractPdfTool,
   grayscaleImageTool, heicToJpgTool, htmlToPdfTool, imagesToPdfTool, imageToWebpTool, jpgToPngTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, mediaTools, mergePdfTool, numberPdfTool, ocrImageTool, ocrPdfTool,
@@ -169,12 +169,13 @@ export const toolModules: Record<Category, ToolModule> = {
     name: "EasyBusiness",
     path: "/fr/entreprises",
     title: "Outils professionnels",
-    description: "Créez et lisez des QR codes ou préparez votre carte de visite.",
-    home: { description: "Partagez vos coordonnées grâce aux QR codes et aux cartes de visite.", cta: "Voir les outils professionnels", featured: ["qr-code", "qr-reader", "business-card"] },
+    description: "Créez et lisez des QR codes, préparez vos cartes de visite et personnalisez vos contrats.",
+    home: { description: "Préparez vos contrats, cartes de visite et QR codes.", cta: "Voir les outils professionnels", featured: ["qr-code", "business-card", "contract"] },
     groups: [{ title: "QR codes", items: [
       { tool: qrCodeTool, label: "Créer un QR code" },
       { tool: qrReaderTool, label: "Lire un QR code" },
-    ] }, { title: "Cartes de visite", items: [{ tool: businessCardTool, label: "Créer une carte de visite" }] }],
+    ] }, { title: "Cartes de visite", items: [{ tool: businessCardTool, label: "Créer une carte de visite" }] },
+    { title: "Contrats", items: [{ tool: contractTool, label: "Générer un contrat" }] }],
   },
 };
 

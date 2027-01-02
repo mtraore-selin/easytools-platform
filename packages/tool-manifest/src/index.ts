@@ -816,6 +816,16 @@ export const businessCardTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.businessCard.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const contractTool = {
+  id: "contract",
+  category: "business",
+  path: "/fr/outils/generer-contrat",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 0, maxFileBytes: 0, maxTotalBytes: 0 },
+  privacy: { uploadsFiles: false, messageKey: "tools.contract.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -826,7 +836,7 @@ export const tools = [
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
   csvToExcelTool, htmlToPdfTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
   excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, jsonFormatTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool,
-  qrCodeTool, qrReaderTool, businessCardTool, ...mediaTools,
+  qrCodeTool, qrReaderTool, businessCardTool, contractTool, ...mediaTools,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

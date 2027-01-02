@@ -1,0 +1,33 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import { ContractWorkspace } from "./ContractWorkspace";
+
+it("conserve chaque brouillon et imprime uniquement le contrat complété", () => {
+  render(<ContractWorkspace />);
+  const frame = screen.getByTitle("Aperçu du contrat") as HTMLIFrameElement;
+  const preview = frame.contentDocument!.body;
+  const print = vi.spyOn(frame.contentWindow!, "print").mockImplementation(() => {});
+  const pdf = screen.getByRole("button", { name: "Enregistrer en PDF" });
+  expect(pdf).toBeDisabled();
+  const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  fill("Prestataire", "Atelier <b>Été</b>");
+  expect(preview).toHaveTextContent("Atelier <b>Été</b>");
+  expect(preview.querySelector("b")).toBeNull();
+  fireEvent.click(screen.getByLabelText("Vente"));
+  expect(screen.getByLabelText("Vendeur")).toHaveValue("");
+  expect(preview).toHaveTextContent("Contrat de vente");
+  fireEvent.click(screen.getByLabelText("Confidentialité"));
+  expect(preview).toHaveTextContent("Accord de confidentialité");
+  fireEvent.click(screen.getByLabelText("Prestation"));
+  expect(screen.getByLabelText("Prestataire")).toHaveValue("Atelier <b>Été</b>");
+  fill("Client", "Camille");
+  fill("Objet du contrat", "Création du site");
+  fill("Durée et échéances", "Trois mois");
+  fill("Prix et modalités de paiement", "500 €");
+  fill("Lieu de signature", "Paris");
+  fill("Date de signature", "2027-01-02");
+  expect(preview).toHaveTextContent("Fait à Paris, le 02/01/2027");
+  expect(preview).not.toHaveTextContent("Clauses complémentaires");
+  fireEvent.click(pdf);
+  expect(print).toHaveBeenCalledOnce();
+});
