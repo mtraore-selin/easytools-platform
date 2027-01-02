@@ -836,6 +836,36 @@ export const currencyTool = {
   privacy: { uploadsFiles: false, messageKey: "tools.currency.privacy.local" },
 } as const satisfies ToolManifestEntry;
 
+export const vatTool = {
+  id: "vat-calculator",
+  category: "business",
+  path: "/fr/outils/calculer-tva",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 0, maxFileBytes: 0, maxTotalBytes: 0 },
+  privacy: { uploadsFiles: false, messageKey: "tools.vat.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const unitTool = {
+  id: "unit-converter",
+  category: "student",
+  path: "/fr/outils/convertir-unites",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 0, maxFileBytes: 0, maxTotalBytes: 0 },
+  privacy: { uploadsFiles: false, messageKey: "tools.unit.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
+export const calculatorTool = {
+  id: "scientific-calculator",
+  category: "student",
+  path: "/fr/outils/calculatrice-scientifique",
+  executionMode: "local",
+  acceptedMimeTypes: [],
+  limits: { maxFiles: 0, maxFileBytes: 0, maxTotalBytes: 0 },
+  privacy: { uploadsFiles: false, messageKey: "tools.calculator.privacy.local" },
+} as const satisfies ToolManifestEntry;
+
 export const tools = [
   mergePdfTool, splitPdfTool, compressPdfTool, removePdfTool, extractPdfTool,
   reorderPdfTool, rotatePdfTool, signPdfTool, watermarkPdfTool, numberPdfTool, extractPdfImagesTool, extractPdfTextTool,
@@ -846,7 +876,7 @@ export const tools = [
   epubToPdfTool, epubToPowerPointTool, epubToWordTool, excelToPdfTool, pdfToEpubTool, pdfToExcelTool, pdfToPowerPointTool, pdfToWordTool,
   csvToExcelTool, htmlToPdfTool, latexToPdfTool, markdownToPdfTool, markdownToWordTool, powerpointToPdfTool, txtToPdfTool, wordToPdfTool,
   excelToCsvTool, wordToMarkdownTool, xmlJsonTool, yamlJsonTool, jsonFormatTool, textToAudioTool, base64Tool, jwtDecoderTool, localEncryptionTool,
-  qrCodeTool, qrReaderTool, businessCardTool, contractTool, currencyTool, ...mediaTools,
+  qrCodeTool, qrReaderTool, businessCardTool, contractTool, currencyTool, vatTool, unitTool, calculatorTool, ...mediaTools,
 ] as const;
 
 export function getToolCategory(pathname: string): ToolManifestEntry["category"] {

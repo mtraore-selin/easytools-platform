@@ -18,3 +18,21 @@
   .pair { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
   .pair button { justify-self: center; transform: rotate(90deg); }
 }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.choices legend { padding: 0 0 .45rem; font-weight: 650; }
+.choices label {
+  display: flex; flex: auto; align-items: center; justify-content: center; gap: .45rem;
+  padding: .5rem .75rem; min-height: 44px; cursor: pointer; font-weight: 600;
+  color: var(--ink); border: 1px solid #aeb8cc; border-radius: 9px;
+}
+.choices input { margin: 0; accent-color: var(--navy); }
+.choices label:hover { background: var(--paper); }
+.choices label:has(:checked) { background: var(--ink); border-color: var(--ink); color: white; }
+.choices label:has(:focus-visible) { outline: 3px solid #3478f6; outline-offset: 2px; }
+.stack { display: grid; gap: 1.25rem; }
+.stack > * { min-width: 0; margin: 0; }
+.stack .pair { margin: 0; }
+.summary { display: grid; gap: .75rem; margin: 0; font-variant-numeric: tabular-nums; }
+.summary div { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.summary dd { margin: 0; color: var(--ink); font-weight: 650; overflow-wrap: anywhere; }
+.summary div:last-child { padding-top: .75rem; border-top: 1px solid var(--line); font-size: 1.3rem; font-weight: 700; color: var(--ink); }
